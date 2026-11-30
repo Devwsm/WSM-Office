@@ -58,7 +58,9 @@ class DashboardController extends Controller
                     // dashboard.show($key) dan nunjukin placeholder "Modul
                     // ini belum dibangun" walau halaman aslinya sudah ada.)
                     'route' => match ($key) {
-                        'work' => route('dashboard.work.index'),
+                        // 2026-11-30: pintu masuk Work Control = Timeline Calendar
+                        // (bukan Memo Forum). Memo Forum tetap ada di sidebar & tab bar.
+                        'work' => route('dashboard.work.calendar'),
                         'kpi' => route('dashboard.kpi.index'),
                         'contracts' => route('dashboard.contracts.index'),
                         'payroll' => route('dashboard.payroll.index'),

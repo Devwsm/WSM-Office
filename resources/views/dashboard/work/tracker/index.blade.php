@@ -75,7 +75,7 @@
         @keydown.escape.window="taskModalOpen = false; sectionDelete = null; viewersModal = null">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3.5">
             <div>
-                <a href="{{ route('dashboard.work.index') }}" class="text-[11px] font-extrabold text-muted">← Work
+                <a href="{{ route('dashboard.work.calendar') }}" class="text-[11px] font-extrabold text-muted">← Work
                     Control</a>
                 <h2 class="mt-2 text-3xl font-black leading-[0.98] tracking-tight sm:text-[36px]">Work Tracker</h2>
                 <p class="mt-1 text-[13px] text-muted">Task per project, dikelompokkan per section.</p>
@@ -764,8 +764,8 @@
         }
 
         /* Item di dalam section: responsif mengikuti LEBAR AREA KONTEN (container query), bukan
-                               lebar layar — sidebar dashboard makan ~260px. Tabel 9 kolom butuh ~1100px; di bawah itu
-                               tiap item jadi kartu 4 kolom, dan di bawah 640px jadi 2 kolom. */
+                                   lebar layar — sidebar dashboard makan ~260px. Tabel 9 kolom butuh ~1100px; di bawah itu
+                                   tiap item jadi kartu 4 kolom, dan di bawah 640px jadi 2 kolom. */
         .wt-tablewrap {
             container-type: inline-size;
         }

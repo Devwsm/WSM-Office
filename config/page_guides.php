@@ -153,9 +153,11 @@ return [
                 'Yang bisa dilakukan' => [
                     ['Baca pesan', 'pesan terbaru ada di atas, lengkap dengan nama, email, waktu kirim, dan isi pesan.'],
                     ['Tandai Dibaca', 'menghapus badge "Baru" dari pesan itu.'],
+                    ['Hapus', 'menghapus pesan secara permanen setelah kamu mengonfirmasi di pop-up. Penghapusan tercatat di Audit Log (nama pengirim dan waktu kirim, tanpa isi pesan).'],
                 ],
                 'Perlu diketahui' => [
                     'Angka merah di menu "Pesan Kontak" pada sidebar adalah jumlah pesan yang masih berstatus Baru. Angkanya turun setiap kali kamu menandai pesan sebagai dibaca.',
+                    'Pesan yang sudah dihapus tidak bisa dikembalikan.',
                     'Halaman ini belum punya fitur balas. Untuk membalas, kirim email langsung ke alamat pengirim.',
                     'Kalau pesan banyak, daftar dibagi per halaman (20 pesan per halaman).',
                 ],

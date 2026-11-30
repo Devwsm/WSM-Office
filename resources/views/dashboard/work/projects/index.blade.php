@@ -28,7 +28,7 @@
 
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3.5">
         <div>
-            <a href="{{ route('dashboard.work.index') }}" class="text-[11px] font-extrabold text-muted">← Work Control</a>
+            <a href="{{ route('dashboard.work.calendar') }}" class="text-[11px] font-extrabold text-muted">← Work Control</a>
             <h2 class="mt-2 text-3xl font-black leading-[0.98] tracking-tight sm:text-[36px]">Projects</h2>
             <p class="mt-1 text-[13px] text-muted">Kelola project master. Task-nya dikerjakan di Work Tracker.</p>
         </div>
@@ -86,7 +86,8 @@
                     @endif
                     <span class="rounded-full bg-[#f2f0eb] px-2 py-1">{{ $project->items_total }} item</span>
                     @if (($project->visibility ?? 'all') !== 'all')
-                        <span class="rounded-full bg-[#ffe9b8] px-2 py-1 text-[#6b4d00]">Terlihat: {{ $project->visibilityLabel() }}</span>
+                        <span class="rounded-full bg-[#ffe9b8] px-2 py-1 text-[#6b4d00]">Terlihat:
+                            {{ $project->visibilityLabel() }}</span>
                     @endif
                 </div>
 

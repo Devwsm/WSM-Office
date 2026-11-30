@@ -208,6 +208,16 @@ jobs:
           ssh wsm "set -e; cd '$PUBLIC_DIR'; rm -rf .build-new; mkdir .build-new; tar -xzf - -C .build-new" < /tmp/build.tar.gz
           ssh wsm "set -e; cd '$PUBLIC_DIR'; rm -rf build.old; if [ -d build ]; then mv build build.old; fi; mv .build-new/build build; rm -rf .build-new build.old; echo 'Build terpasang'"
 
+      # 2026-11-30: favicon, ikon aplikasi, dan gambar Open Graph (public/aset +
+      # public/favicon.ico) ikut dikirim ke public_html. Sebelumnya hanya folder
+      # build/ yang dikirim, jadi file statis lain di public/ tidak pernah sampai.
+      - name: Kirim aset publik ke public_html
+        run: |
+          set -euo pipefail
+          tar -czf /tmp/aset.tar.gz -C public aset favicon.ico
+          ssh wsm "set -e; cd '$PUBLIC_DIR'; rm -rf .aset-new; mkdir .aset-new; tar -xzf - -C .aset-new" < /tmp/aset.tar.gz
+          ssh wsm "set -e; cd '$PUBLIC_DIR'; rm -rf aset.old; if [ -d aset ]; then mv aset aset.old; fi; mv .aset-new/aset aset; mv -f .aset-new/favicon.ico favicon.ico; rm -rf .aset-new aset.old; echo 'Aset publik terpasang'"
+
       - name: Migrate & cache di server
         run: |
           ssh wsm "set -e

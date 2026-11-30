@@ -19,6 +19,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    @include('partials.brand-icons')
+    @include('partials.og-meta', [
+        'ogTitle' => ($title ?? 'WSM Office System') . ' — Whisnu Santika Musik',
+    ])
     <title>{{ $title ?? 'WSM Office System' }} — Whisnu Santika Musik</title>
     {{-- Penanda JS: animasi masuk (data-reveal) cuma menyembunyikan elemen kalau JS jalan. --}}
     <script>

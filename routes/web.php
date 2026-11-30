@@ -232,6 +232,7 @@ Route::middleware(['auth', 'role:owner,developer', 'dashboard.unlocked'])->prefi
     // lihat, sampai ada keputusan lanjutan mau didelegasikan ke mana.
     Route::get('/pesan-kontak', [ContactMessageController::class, 'index'])->name('contact-messages.index');
     Route::post('/pesan-kontak/{contactMessage}/baca', [ContactMessageController::class, 'markRead'])->name('contact-messages.markRead');
+    Route::delete('/pesan-kontak/{contactMessage}', [ContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
 
     // Fase 4 (rekap absensi) ada di grup 'attendance.recap.' di bawah,
     // bareng Manajer & HRD — Fase 5 & 7 (approval izin/cuti/lembur) ada

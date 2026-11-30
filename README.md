@@ -126,24 +126,31 @@ php artisan test
 
 SQLite `:memory:`; `public/hot` dan `public/build` tidak perlu ada. `phpunit.xml` mengunci `WOS_PREVIEW_MODE=true` dan `WOS_ENTRY_POPUPS=false`, jadi isi `.env` lokal tidak memengaruhi hasil. Untuk MySQL, buat database kosong khusus tes lalu `DB_CONNECTION=mysql DB_DATABASE=wsm_test DB_USERNAME=... DB_PASSWORD=... php artisan test` (jangan arahkan ke database aplikasi, `RefreshDatabase` menghapus isinya).
 
-**Hasil terakhir:** 690 tes lulus (dijalankan lokal, 2026-11-23). Pipeline deploy menjalankan `php artisan test` di job "Tes" dan job deploy hanya jalan kalau semuanya hijau (5.1). Tetap jalankan lokal sebelum push supaya tidak menunggu Actions.
+**Hasil terakhir:** 707 tes lulus (dijalankan lokal, 2026-11-30). Pipeline deploy menjalankan `php artisan test` di job "Tes" dan job deploy hanya jalan kalau semuanya hijau (5.1). Tetap jalankan lokal sebelum push supaya tidak menunggu Actions.
 
-| File tes (`tests/Feature`)                                                                    | Mencakup                                                                                                                                                                                                |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PublicPagesTest`, `AuthenticationTest`                                                       | Halaman publik, form lamar/kontak; login/batas salah password per email+IP, redirect per role, ganti password, kunci dashboard                                                                          |
-| `AttendanceFlowTest`, `OfficeAttendanceRulesTest`                                             | Geofence, WFH, lapangan/gigs multi-sesi, selfie, auto-close; blok kurang jam dan saklar tutup-otomatis                                                                                                  |
-| `EmployeeRequestsTest`, `ApprovalFlowTest`, `AttendanceRecapTest`                             | Cuti/lembur/koreksi; wewenang approval atasan vs Owner; cakupan rekap, ringkasan, koreksi manual                                                                                                        |
-| `OwnerAreaTest`, `DeveloperRoleTest`, `PasswordResetTest`                                     | CRUD karyawan, akses modul, pengaturan kantor; aturan akun Owner/Developer; reset password IT                                                                                                           |
-| `EmployeeAppTest`, `PersonalizationTest`                                                      | Home, KPI, memo, matriks modul; foto profil, Personal Colors, Kelompok Tim, editor Beranda Publik                                                                                                       |
-| `WorkControlTest`, `WorkControlRevisionTest`, `TimelineCalendarTest`, `WorkReminderTest`      | Memo, Project & Work Tracker, MoM, Kalender (ritme 7 hari, popup harian, drag & drop), visibility section, Reminder                                                                                     |
-| `MyWorkItemUpdateTest`                                                                        | PIC mengubah status & catatan task sendiri dari Home: hak akses (non-PIC ditolak), audit log, daftar selesai                                                                                            |
-| `WorkVisibilityTest`, `WorkMultiPicTest`, `WorkSectionManagementTest`, `ProjectSheetSyncTest` | Visibilitas project per tim, PIC 1 + 2 tambahan, section per project, download/sinkron sheet                                                                                                            |
-| `TeamOverviewTest`, `ManagementModulesTest`, `RecruitmentTest`, `PayrollRulesTest`            | Tim Saya manajer; KPI, kontrak, payroll, budget, royalty, legal, audit, changelog; rekrutmen; aturan hitung payroll                                                                                     |
-| `BudgetReportTest`, `BudgetTrackerTest`, `ExportImportTest`                                   | Laporan dan tracker budget (akses per kategori), semua export/import                                                                                                                                    |
-| `AccessMatrixTest`, `PrivateFileAccessTest`, `PageGuideTest`, `EntryPopupsTest`               | Matriks akses URL × akun, akses file private, panduan di semua halaman dashboard, popup preview                                                                                                         |
-| `PresenceMonitorTest`                                                                         | Monitor Login: akses, pelacakan halaman, heartbeat, status, login/logout, filter, respons AJAX                                                                                                          |
-| `AuditTrailTest`, `AuditCoverageTest`, `AuditPrivacyTest`                                     | Audit Log: nilai lama → baru, login, auto-close, jaring pengaman, filter halaman; penjaga semua route pengubah data; aturan privasi (IP, catatan, jam & menit), pembersihan log lama, migrasi pembersih |
-| `ExampleTest` (Feature dan Unit)                                                              | Stub bawaan; versi Feature memakai `RefreshDatabase` karena Beranda membaca `office_settings`                                                                                                           |
+| Folder (`tests/Feature/…`) | Mencakup                                                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Access/`                  | Matriks akses URL × akun (`PageAccessMatrixTest`), role Developer, akses modul view vs manage, akses file private                                                                     |
+| `Approval/`                | Wewenang approval atasan untuk izin/cuti, lembur, dan koreksi presensi                                                                                                                |
+| `Attendance/`              | Absen masuk/pulang (`ClockInOutTest`), tutup-otomatis sesi lupa pulang, riwayat bulanan, Rekap Absensi, aturan absensi kantor                                                         |
+| `Audit/`                   | Audit Log: pencatatan nilai lama → baru, privasi (IP, isi catatan), dan penjaga cakupan route                                                                                         |
+| `Auth/`                    | Login, batas percobaan login, logout, ganti password (+ modal), Kunci Dashboard, reset password oleh IT                                                                               |
+| `Budget/`                  | Project Budgeting: tracker (akses per kategori), laporan/PDF, dan anggaran dasar                                                                                                      |
+| `Dashboard/`               | Pengelompokan sidebar dashboard                                                                                                                                                       |
+| `Employee/`                | App Mode: Home, Memo & Inbox, Profil, foto profil, warna pribadi, My Work Tracker, navigasi ke dashboard                                                                              |
+| `It/`                      | Monitor Login, Audit Log (halaman), System Change Log                                                                                                                                 |
+| `Management/`              | KPI, Kontrak, Royalty, Dokumen Legal                                                                                                                                                  |
+| `Manager/`                 | Team Overview manajer (Absensi Tim + Progress Kerja Tim)                                                                                                                              |
+| `Owner/`                   | Manajemen karyawan, akses dashboard per modul, Pengaturan Kantor, Pesan Kontak (baca/hapus), Struktur Organisasi, Kelompok Tim, editor beranda publik                                 |
+| `Payroll/`                 | Halaman Payroll dan aturan hitung gaji                                                                                                                                                |
+| `Public/`                  | Beranda/tentang/layanan, karir, form lamar, form kontak, 404                                                                                                                          |
+| `Recruitment/`             | Lowongan, pipeline pelamar, convert ke akun karyawan                                                                                                                                  |
+| `Requests/`                | Pengajuan karyawan: izin/cuti, lembur, koreksi presensi                                                                                                                               |
+| `System/`                  | Export Center, Import Center, Panduan Halaman, Popup Preview, tampilan HP, favicon & gambar OG (`BrandAssetsTest`)                                                                    |
+| `Work/`                    | Memo Forum, Projects, Work Tracker (task, filter, edit satuan, section, visibility), Timeline Calendar (bulan/tahun/ritme/drag/modal), MoM, PIC ganda, Reminder, sinkron Google Sheet |
+| `tests/Unit/`              | Tes murni tanpa database (`PresenceLabelTest`)                                                                                                                                        |
+
+Aturan penamaan: satu kelas = satu fitur atau satu halaman, nama berakhiran `Test`, tanpa tanggal/nomor revisi di nama file. Tes baru ditaruh di folder fiturnya; kalau fiturnya belum punya folder, buat folder baru di `tests/Feature/`.
 
 Pendukung: `tests/TestCase.php` (mematikan Vite; meniru kolom `DATE` MySQL serta fungsi `FIELD()`/`DATE_FORMAT()` di SQLite, hanya di tes) dan `tests/Concerns/CreatesWsmFixtures.php` (5 akun standar + pengaturan kantor + waktu dibekukan ke Senin 2026-09-21).
 
@@ -212,7 +219,8 @@ routes/
 
 docs/server/index.php       # Salinan public/index.php versi server (sudah `usePublicPath`); ikut di-upload ke ~/wsm-office/docs
 .github/workflows/deploy.yml  # Auto-deploy GitHub Actions → SSH ke cPanel (Bab 5)
-tests/                      # 40 file tes Feature + 1 Unit (Bab 3)
+tests/                      # Feature per folder fitur + Unit (Bab 3)
+public/aset/                # Favicon, ikon aplikasi, site.webmanifest, dan gambar Open Graph (ikut dikirim deploy)
 ```
 
 ---
@@ -319,6 +327,7 @@ Migrasi dan cache dijalankan langsung lewat `ssh` oleh langkah "Migrate & cache 
 
 Browser tidak memakai CSS Tailwind dan JavaScript Alpine apa adanya; Vite merakitnya menjadi file jadi di `public/build/`. Server tidak dipakai menjalankan Vite, jadi rakitannya dibuat GitHub Actions (`npm run build`) lalu dikirim otomatis ke `public_html/<domain>/build`.
 
+- Favicon, ikon aplikasi, dan gambar Open Graph ada di `public/aset/` (+ `public/favicon.ico`). Deploy mengirimnya ke `public_html` lewat langkah "Kirim aset publik" di `deploy.yml`; tag-nya dipasang oleh `resources/views/partials/brand-icons.blade.php` dan `og-meta.blade.php`. Mengganti ikon cukup mengganti file di folder itu.
 - `public/hot` (penanda dev-server Vite) **tidak boleh** ada di server: kalau ada, Laravel mencari CSS/JS ke localhost dan halaman tampil tanpa gaya. `public/hot` dan `public/fonts-manifest.dev.json` di-`.gitignore` dan tidak ikut pipeline.
 - `public/index.php` di server **wajib** memanggil `$app->usePublicPath(__DIR__)` agar `@vite` membaca manifest dari `public_html/<domain>/build`, bukan dari `~/wsm-office/public/build`. Salinan yang benar ada di `docs/server/index.php`.
 - Setelah mengubah class Tailwind di view, tampilan production baru berubah lewat build ulang (otomatis di Actions).

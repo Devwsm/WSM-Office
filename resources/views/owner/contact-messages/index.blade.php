@@ -3,7 +3,8 @@
     ---------------------------------------------------------------------
     Fase 1 (susulan, 2026-09-13) — listing pesan dari form Kontak
     publik. Status baru/dibaca ditandai lewat tombol "Tandai Dibaca"
-    per-baris, gak ada edit/hapus (read-only selain status baca).
+    per-baris. 2026-11-30: ditambah tombol Hapus (popup konfirmasi
+    SweetAlert lewat data-confirm; tercatat di Audit Log).
     ---------------------------------------------------------------------
 --}}
 @extends('layouts.app', ['title' => 'Pesan Kontak', 'navActive' => 'contact-messages'])
@@ -32,13 +33,23 @@
                             <p class="text-[11px] text-muted">{{ $message->email }} ·
                                 {{ $message->created_at->translatedFormat('d M Y, H:i') }}</p>
                         </div>
-                        @if ($message->status === 'baru')
-                            <form method="POST" action="{{ route('owner.contact-messages.markRead', $message) }}">
+                        <div class="flex flex-wrap items-center gap-2">
+                            @if ($message->status === 'baru')
+                                <form method="POST" action="{{ route('owner.contact-messages.markRead', $message) }}">
+                                    @csrf
+                                    <button type="submit" class="btn-wsm-white py-2! px-3.5! text-xs">Tandai
+                                        Dibaca</button>
+                                </form>
+                            @endif
+                            <form method="POST" action="{{ route('owner.contact-messages.destroy', $message) }}"
+                                data-confirm="Pesan dari {{ $message->name }} akan dihapus permanen dan tidak bisa dikembalikan."
+                                data-confirm-title="Hapus pesan ini?" data-confirm-button="Ya, hapus"
+                                data-confirm-danger="1">
                                 @csrf
-                                <button type="submit" class="btn-wsm-white py-2! px-3.5! text-xs">Tandai
-                                    Dibaca</button>
+                                @method('DELETE')
+                                <button type="submit" class="btn-wsm-red py-2! px-3.5! text-xs">Hapus</button>
                             </form>
-                        @endif
+                        </div>
                     </div>
                     <p class="mt-3 whitespace-pre-line text-sm text-[#3a362f]">{{ $message->message }}</p>
                 </div>

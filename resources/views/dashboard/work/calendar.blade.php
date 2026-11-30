@@ -77,7 +77,7 @@
 
     <div class="mb-5 flex flex-wrap items-end justify-between gap-3.5">
         <div>
-            <a href="{{ route('dashboard.work.index') }}" class="text-[11px] font-extrabold text-muted">←
+            <a href="{{ route('dashboard.index') }}" class="text-[11px] font-extrabold text-muted">←
                 Dashboard</a>
             <h2 class="mt-2 text-[36px] font-black leading-[0.98] tracking-tight">Timeline Calendar</h2>
             <p class="mt-1 text-[13px] text-muted">Kalender bersama dari deadline Work Tracker seluruh tim —

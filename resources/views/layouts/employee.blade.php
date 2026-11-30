@@ -12,6 +12,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    @include('partials.brand-icons')
     {{-- 2026-09-10 — dibutuhkan buat fetch() auto mark-read Inbox modal
         di bawah (pola sama kayak layouts/app.blade.php buat drag-drop
         Work Tracker board, lihat catatan di situ). --}}

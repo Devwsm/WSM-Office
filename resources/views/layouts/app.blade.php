@@ -23,6 +23,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    @include('partials.brand-icons')
     {{-- Audit ronde 6 (2026-09-09) — dibutuhkan Work Tracker board buat
         fetch() PATCH drag-drop (dashboard/work/tracker/index.blade.php).
         SEBELUMNYA gak ada meta csrf-token sama sekali di layout ini

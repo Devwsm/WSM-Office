@@ -12,7 +12,7 @@
 @section('content')
     <div class="mb-5 flex flex-wrap items-end justify-between gap-3.5">
         <div>
-            <a href="{{ route('dashboard.work.index') }}" class="text-[11px] font-extrabold text-muted">←
+            <a href="{{ route('dashboard.index') }}" class="text-[11px] font-extrabold text-muted">←
                 Dashboard</a>
             <h2 class="mt-2 text-[36px] font-black leading-[0.98] tracking-tight">Rapat & Action Item</h2>
             <p class="mt-1 text-[13px] text-muted">MoM terstruktur — attendee asli, action item per-PIC, bisa
