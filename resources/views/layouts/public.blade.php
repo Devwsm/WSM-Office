@@ -6,6 +6,11 @@
     (cuma brand mark), navigasi utamanya ada di floating pill nav yang
     nempel di tengah-bawah layar (mirip pola bottom-nav internal tool,
     tapi versi horizontal untuk marketing site).
+
+    2026-11-30 — situs publik sekarang murni informasi: tombol "Masuk"
+    dihapus dari navigasi, dan popup "uji coba" tidak lagi dipasang di
+    sini. Karyawan masuk lewat alamat langsung /login (route `login`
+    tetap ada, halaman login-nya sendiri yang memuat popup bila perlu).
     ---------------------------------------------------------------------
 --}}
 <!DOCTYPE html>
@@ -66,19 +71,15 @@
         </div>
     </footer>
 
-    <nav class="floating-nav-wsm">
+    <nav class="floating-nav-wsm" aria-label="Navigasi utama">
         @foreach ($navItems as $item)
             <a href="{{ route($item['route']) }}"
-                class="floating-nav-wsm-item {{ request()->routeIs($item['route']) ? 'active' : '' }}">
+                class="floating-nav-wsm-item {{ request()->routeIs($item['route']) ? 'active' : '' }}"
+                @if (request()->routeIs($item['route'])) aria-current="page" @endif>
                 {{ $item['label'] }}
             </a>
         @endforeach
-        <span class="floating-nav-wsm-divider"></span>
-        <a href="{{ route('login') }}" class="floating-nav-wsm-cta">Masuk</a>
     </nav>
-
-    {{-- Popup informasi preview (README Bab 4.2 no. 8) — tampil sekali per tab browser. --}}
-    @include('partials.entry-popups', ['door' => 'public'])
 </body>
 
 </html>

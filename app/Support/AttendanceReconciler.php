@@ -49,6 +49,25 @@ class AttendanceReconciler
      */
     public function reconcile(int $userId): void
     {
+        $this->reconcileUsers([$userId]);
+    }
+
+    /**
+     * 2026-11-30 — versi banyak user. Sebelumnya reconcile hanya jalan saat
+     * karyawan itu sendiri membuka aplikasi, jadi Rekap Absensi, halaman
+     * Tim, dan Payroll bisa menampilkan sesi "lupa pulang" milik orang yang
+     * belum membuka aplikasi lagi. Dipanggil dari halaman-halaman itu.
+     *
+     * @param  iterable<int>  $userIds
+     */
+    public function reconcileUsers(iterable $userIds): void
+    {
+        $ids = collect($userIds)->map(fn($id) => (int) $id)->unique()->values();
+
+        if ($ids->isEmpty()) {
+            return;
+        }
+
         // 2026-09-29 — saklar di Pengaturan Kantor. Kalau dimatikan, sesi
         // yang lupa pulang dibiarkan terbuka (tampil "Lupa Absen Pulang")
         // dan dibereskan lewat pengajuan koreksi presensi.
@@ -59,7 +78,7 @@ class AttendanceReconciler
         $today = Carbon::today();
 
         $openSessions = Attendance::query()
-            ->where('user_id', $userId)
+            ->whereIn('user_id', $ids)
             ->whereNull('clock_out_at')
             ->whereDate('date', '<=', $today)
             ->get();
@@ -71,8 +90,9 @@ class AttendanceReconciler
         $setting = OfficeSetting::current();
         $now = Carbon::now();
 
-        DB::transaction(function () use ($openSessions, $setting, $userId, $today, $now) {
+        DB::transaction(function () use ($openSessions, $setting, $today, $now) {
             foreach ($openSessions as $attendance) {
+                $userId = (int) $attendance->user_id;
                 $dateString = $attendance->date->toDateString();
                 $isToday = $attendance->date->isSameDay($today);
                 $overtimeApproved = OvertimeRequest::approvedFor($userId, $dateString) !== null;

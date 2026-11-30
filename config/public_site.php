@@ -170,6 +170,16 @@ return [
         ['title' => 'Operasional Tim', 'text' => 'Jadwal, tugas, absensi, dan anggaran proyek tim di balik layar.'],
     ],
 
+    // ---- Halaman Kontak ------------------------------------------------------
+    // Isi alamat/telepon/email resmi di sini. Yang masih kosong (null) TIDAK
+    // ditampilkan di halaman Kontak, jadi tidak ada lagi teks "placeholder"
+    // yang terlihat pengunjung. Situs resmi & media sosial tampil otomatis.
+    'contact' => [
+        'address' => null,
+        'phone' => null,
+        'email' => null,
+    ],
+
     'socials' => [
         ['label' => 'Instagram', 'url' => 'https://www.instagram.com/whisnusantika'],
         ['label' => 'YouTube', 'url' => 'https://youtube.com/@whisnusantika'],

@@ -33,11 +33,14 @@ class EntryPopupsTest extends TestCase
         $this->officeSetting();
     }
 
-    public function test_popup_muncul_di_halaman_publik_dan_login(): void
+    public function test_popup_muncul_di_halaman_login_tapi_tidak_di_situs_publik(): void
     {
-        $this->get(route('public.home'))
-            ->assertOk()
-            ->assertSee('Masih tahap uji coba', false);
+        // 2026-11-30 — situs publik murni informasi: tidak ada popup "uji coba".
+        foreach (['public.home', 'public.about', 'public.services', 'public.careers', 'public.contact'] as $name) {
+            $this->get(route($name))
+                ->assertOk()
+                ->assertDontSee('Masih tahap uji coba', false);
+        }
 
         $this->get(route('login'))
             ->assertOk()
@@ -134,7 +137,7 @@ class EntryPopupsTest extends TestCase
     {
         Config::set('entry_popups.notice.title', 'Aman <script>alert(1)</script>');
 
-        $this->get(route('public.home'))
+        $this->get(route('login'))
             ->assertOk()
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('Aman', false);

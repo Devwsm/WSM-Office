@@ -47,6 +47,8 @@ class TeamAttendanceController extends Controller
             ->orderBy('name')
             ->get();
 
+        app(\App\Support\AttendanceReconciler::class)->reconcileUsers($users->pluck('id'));
+
         $attendances = Attendance::query()
             ->whereIn('user_id', $users->pluck('id'))
             ->where('date', $today)

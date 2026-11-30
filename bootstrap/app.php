@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureModuleAccess;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\AuditUncoveredChanges;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackPresence;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Paksa ganti password sementara (reset IT / import default) di
         // SEMUA route web, tanpa perlu ditempel per grup.
         $middleware->web(append: [
+            SecurityHeaders::class,
             EnsurePasswordChanged::class,
             TrackPresence::class,
             AuditUncoveredChanges::class,

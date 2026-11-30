@@ -1,2 +1,10 @@
 User-agent: *
-Disallow:
+Disallow: /login
+Disallow: /app/
+Disallow: /dashboard
+Disallow: /owner/
+Disallow: /absensi
+Disallow: /persetujuan
+Disallow: /rekrutmen/
+Disallow: /manajer/
+Disallow: /avatar/

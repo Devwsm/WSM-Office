@@ -111,6 +111,9 @@ class PayrollController extends Controller
 
         $setting = OfficeSetting::current();
 
+        // Sesi lupa-pulang ditutup dulu supaya jam kerja & potongan dihitung dari data final.
+        app(\App\Support\AttendanceReconciler::class)->reconcileUsers($employees->pluck('id'));
+
         $generated = 0;
         $skippedLocked = 0;
 

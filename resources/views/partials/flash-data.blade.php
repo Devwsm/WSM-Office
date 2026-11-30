@@ -8,10 +8,15 @@
     ---------------------------------------------------------------------
 --}}
 <script type="application/json" id="wsm-flash-data">
-    {!! json_encode([
+    {{-- JSON_HEX_*: pesan flash bisa memuat teks buatan pengguna (mis. nama pengirim form Kontak publik);
+        tanpa flag ini "</script>" di dalamnya memutus tag dan jadi XSS. --}}
+{!! json_encode(
+    [
         'status' => session('status'),
         'error' => session('error'),
         'warning' => session('warning'),
         'errors' => $errors->any() ? $errors->all() : [],
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+    ],
+    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT,
+) !!}
 </script>

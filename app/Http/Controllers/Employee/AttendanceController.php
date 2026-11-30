@@ -89,7 +89,14 @@ class AttendanceController extends Controller
             'clock_in_within_radius' => $withinRadius,
             'clock_in_photo' => $photoPath,
         ]);
-        $attendance->save();
+        try {
+            $attendance->save();
+        } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+            // Dua permintaan masuk bersamaan (dua tab/perangkat): yang kedua kalah balapan.
+            PrivateFile::delete($photoPath);
+
+            return back()->with('warning', 'Absen masuk kamu sudah tercatat. Muat ulang halaman untuk melihat statusnya.');
+        }
 
         $message = $nextSessionNumber > 1
             ? "Absen masuk sesi ke-{$nextSessionNumber} berhasil dicatat."

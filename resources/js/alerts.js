@@ -65,30 +65,43 @@ const WsmAlert = {
     success(message, title) {
         return toastWsm.fire({
             icon: "success",
-            title: title || message,
+            titleText: title || message,
             text: title ? message : undefined,
         });
     },
     error(message, title) {
         return toastWsm.fire({
             icon: "error",
-            title: title || message,
+            titleText: title || message,
             text: title ? message : undefined,
         });
     },
     warning(message, title) {
         return toastWsm.fire({
             icon: "warning",
-            title: title || message,
+            titleText: title || message,
             text: title ? message : undefined,
         });
     },
     /** Popup (bukan toast) berisi daftar pesan error validasi, dipakai saat form redirect back dengan $errors. */
     validationSummary(messages) {
-        const items = messages.map((m) => `<li>${m}</li>`).join("");
+        // Pesan bisa memuat teks buatan pengguna -> WAJIB di-escape (SweetAlert merender `html:` apa adanya).
+        const esc = (v) =>
+            String(v).replace(
+                /[&<>"']/g,
+                (c) =>
+                    ({
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#39;",
+                    })[c],
+            );
+        const items = messages.map((m) => `<li>${esc(m)}</li>`).join("");
         return swalWsm.fire({
             icon: "error",
-            title: "Ada isian yang belum sesuai",
+            titleText: "Ada isian yang belum sesuai",
             html: `<ul class="mt-2 list-disc space-y-1 pl-5 text-left">${items}</ul>`,
             confirmButtonText: "Oke, saya perbaiki",
         });
@@ -109,7 +122,7 @@ const WsmAlert = {
         validate = null,
     } = {}) {
         return swalWsm.fire({
-            title,
+            titleText: title,
             text,
             input: inputType,
             inputValue: value,
@@ -132,7 +145,7 @@ const WsmAlert = {
     } = {}) {
         const runner = danger ? swalWsmDanger : swalWsm;
         return runner.fire({
-            title,
+            titleText: title,
             text,
             icon,
             showCancelButton: true,

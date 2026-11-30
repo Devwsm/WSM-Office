@@ -48,6 +48,8 @@ class RecapController extends Controller
         }
 
         $users = $this->scopedUsers();
+        // Tutup otomatis sesi lupa-pulang milik tim yang belum membuka aplikasi lagi.
+        app(\App\Support\AttendanceReconciler::class)->reconcileUsers($users->pluck('id'));
         $attendances = Attendance::query()
             ->whereIn('user_id', $users->pluck('id'))
             ->where('date', $date)
@@ -110,6 +112,8 @@ class RecapController extends Controller
     {
         $scopedIds = $this->scopedUsers()->pluck('id');
         abort_unless($scopedIds->contains($user->id), 403, 'Kamu tidak punya akses ke absensi karyawan ini.');
+
+        app(\App\Support\AttendanceReconciler::class)->reconcile($user->id);
 
         $month = $request->query('bulan', Carbon::now()->format('Y-m'));
 

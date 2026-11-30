@@ -29,7 +29,7 @@ return [
 
     'enabled' => env('WOS_ENTRY_POPUPS', true),
 
-    'preview_mode' => env('WOS_PREVIEW_MODE', true),
+    'preview_mode' => env('WOS_PREVIEW_MODE', false),
 
     'version' => 1,
 
