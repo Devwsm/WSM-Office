@@ -88,7 +88,8 @@
                         </template>
                     </div>
                     <button type="button" x-ref="close" @click="close()" aria-label="Tutup"
-                        class="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-[#ece7dd] transition hover:bg-[#e2dccf]">✕</button>
+                        class="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-[#ece7dd] transition hover:bg-[#e2dccf]"><x-icon
+                            name="x" class="h-4 w-4" /></button>
                 </div>
 
                 <div x-ref="body" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 pt-4">

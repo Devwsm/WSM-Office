@@ -20,9 +20,8 @@
     atau tab baru bikin muncul lagi; teks diubah -> naikkan `version` di
     config biar muncul lagi juga.
 
-    JANGAN include partial ini di layouts/error.blade.php atau
-    dashboard/locked.blade.php (dua-duanya sengaja <html> sendiri, tidak
-    extends layout apa pun) — dan JANGAN render selama user masih wajib
+    JANGAN include partial ini di layouts/error.blade.php (sengaja <html>
+    sendiri, tidak extends layout apa pun) — dan JANGAN render selama user masih wajib
     ganti password (guard-nya ada di layouts/employee.blade.php, lihat
     catatan @unless di situ), biar tidak menumpuk dengan pengalihan
     paksa ke Profil (EnsurePasswordChanged).
@@ -53,7 +52,8 @@
                     class="relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-4xl bg-cream sm:max-w-md sm:rounded-4xl">
 
                     <button type="button" @click="close()" aria-label="Tutup"
-                        class="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-2xl bg-white/90 text-sm font-black text-ink shadow-sm">✕</button>
+                        class="absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-2xl bg-white/90 text-sm font-black text-ink shadow-sm"><x-icon
+                            name="x" class="h-4 w-4" /></button>
 
                     <template x-if="current.type === 'welcome'">
                         @include('partials.entry-popups.welcome')

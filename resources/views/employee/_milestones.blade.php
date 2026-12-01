@@ -26,7 +26,7 @@
     <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         {{-- Lama Bekerja --}}
         <div class="rounded-2xl border border-line bg-cream p-3.5">
-            <span class="text-lg leading-none">⌛</span>
+            <x-icon name="clock" class="h-5 w-5" />
             <p class="mt-1.5 text-xs font-black leading-tight">
                 {{ $serviceLabel ?? 'Lama Bekerja' }}
             </p>
@@ -57,7 +57,7 @@
 
         {{-- Work Anniversary --}}
         <div class="rounded-2xl border border-line bg-cream p-3.5">
-            <span class="text-lg leading-none">✦</span>
+            <x-icon name="star" class="h-5 w-5" />
             <p class="mt-1.5 text-xs font-black leading-tight">
                 @if ($anniversary)
                     {{ $anniversary['years'] }} Tahun

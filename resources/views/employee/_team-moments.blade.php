@@ -30,7 +30,7 @@
                     class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white px-3.5 py-2.5">
                     <div class="min-w-0">
                         <strong class="block truncate text-xs font-black">
-                            {{ $row['type'] === 'birthday' ? '🎂' : '✦' }} {{ $row['user']->name }}
+                            {{ $row['type'] === 'birthday' ? '🎂' : '🎉' }} {{ $row['user']->name }}
                         </strong>
                         <span class="text-[10px] text-muted">
                             {{ $row['type'] === 'birthday' ? 'Birthday' : 'Work Anniversary' }}

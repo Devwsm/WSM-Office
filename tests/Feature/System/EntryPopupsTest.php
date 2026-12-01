@@ -108,19 +108,6 @@ class EntryPopupsTest extends TestCase
             ->assertDontSee('Masih tahap uji coba');
     }
 
-    public function test_popups_do_not_show_on_the_dashboard_lock_screen(): void
-    {
-        $owner = $this->company()['owner'];
-        $this->actingAs($owner)->post(route('dashboard.lock.lock'));
-
-        $this->get(route('owner.dashboard'))
-            ->assertRedirect(route('dashboard.lock.show'));
-
-        $this->get(route('dashboard.lock.show'))
-            ->assertOk()
-            ->assertDontSee('Masih tahap uji coba');
-    }
-
     public function test_popups_do_not_show_while_a_password_change_is_required(): void
     {
         $user = $this->makeUser('karyawan', [], null, ['must_change_password' => true]);

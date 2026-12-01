@@ -29,7 +29,7 @@
         </div>
         <a href="{{ route('employee.workTracker.calendar') }}"
             class="flex-none rounded-2xl border border-line bg-white px-3 py-2 text-[10px] font-extrabold text-ink">
-            ▦ Shared Calendar
+            <x-icon name="calendar" class="mr-1 inline-block h-3.5 w-3.5 align-[-2px]" /> Shared Calendar
         </a>
     </div>
 

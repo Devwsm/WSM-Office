@@ -45,4 +45,18 @@ class DashboardSidebarTest extends TestCase
         $this->assertTrue($ceo < $karyawan && $karyawan < $work, 'Karyawan & Access harus di dalam grup CEO DASHBOARD, sebelum WORK CONTROL.');
         $this->assertSame(1, substr_count($html, 'Karyawan &amp; Access'));
     }
+
+    public function test_dashboard_lock_feature_is_gone(): void
+    {
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('dashboard.lock.show'));
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('dashboard.lock.lock'));
+
+        $this->actingAs($this->p['owner'])->get('/dashboard-lock')->assertNotFound();
+        $this->post('/dashboard-lock/kunci')->assertStatus(404);
+
+        $this->get(route('dashboard.index'))
+            ->assertOk()
+            ->assertDontSee('Kunci Dashboard')
+            ->assertSee('Keluar');
+    }
 }

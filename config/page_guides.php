@@ -139,7 +139,6 @@ return [
                 ],
                 'Perlu diketahui' => [
                     'Kalau di Service Length muncul tulisan "Set join date", isi Tanggal Bergabung di data karyawan yang bersangkutan.',
-                    'Tombol "Kunci Dashboard" di bawah sidebar mengunci sesi kamu. Untuk membukanya lagi perlu memasukkan password akun.',
                     'Tombol "App Saya" di sidebar membawa kamu kembali ke tampilan karyawan (absen, pengajuan, profil).',
                 ],
             ],

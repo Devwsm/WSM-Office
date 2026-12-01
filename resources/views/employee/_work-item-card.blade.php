@@ -106,7 +106,8 @@
                                 {{ $item->title }}</h3>
                         </div>
                         <button type="button" @click="noteOpen = false" aria-label="Tutup"
-                            class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-[#ece7dd]">✕</button>
+                            class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-[#ece7dd]"><x-icon
+                                name="x" class="h-4 w-4" /></button>
                     </div>
 
                     <form method="POST" action="{{ route('employee.workItems.note', $item) }}" class="grid gap-3">

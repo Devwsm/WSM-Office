@@ -174,7 +174,7 @@
 
     @if ($forgottenAttendance)
         <div class="mb-3.5 rounded-wsm-lg border border-[#f1c7c2] bg-[#fff0ee] p-4 text-[#a83d35]">
-            <p class="text-xs font-black">⚠
+            <p class="text-xs font-black"><x-icon name="alert" class="mr-1 inline-block h-3.5 w-3.5 align-[-2px]" />
                 {{ $forgottenAttendance->auto_closed ? 'Absen pulang tanggal' : 'Kamu belum absen pulang tanggal' }}
                 {{ $forgottenAttendance->date->translatedFormat('d F Y') }}
                 {{ $forgottenAttendance->auto_closed ? 'ditutup otomatis sistem' : '' }}</p>
@@ -410,7 +410,8 @@
                             x-text="modalPurpose === 'test' ? 'Test Lokasi' : (modalPurpose === 'clockIn' ? 'Konfirmasi Absen Masuk' : 'Konfirmasi Absen Pulang')">
                         </h3>
                         <button type="button" @click="closeModal()"
-                            class="grid h-9 w-9 place-items-center rounded-2xl bg-[#ece7dd]">✕</button>
+                            class="grid h-9 w-9 place-items-center rounded-2xl bg-[#ece7dd]"><x-icon name="x"
+                                class="h-4 w-4" /></button>
                     </div>
 
                     <div class="wsm-map" x-ref="mapEl"></div>

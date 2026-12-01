@@ -23,7 +23,8 @@
                 <h3 class="text-xl font-black" id="wtProjectFormTitle">Create Project</h3>
             </div>
             <button type="button" @click="open = false"
-                class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-[#ece7dd]">✕</button>
+                class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-[#ece7dd]"><x-icon name="x"
+                    class="h-4 w-4" /></button>
         </div>
 
         @if ($errors->any() && old('name') !== null)

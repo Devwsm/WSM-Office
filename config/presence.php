@@ -73,7 +73,6 @@ return [
         // --- Dashboard ---
         'dashboard.index' => 'Dashboard',
         'dashboard.show' => 'Dashboard',
-        'dashboard.lock.*' => 'Dashboard (terkunci)',
         'dashboard.work.projects.*' => 'Projects',
         'dashboard.work.tracker.*' => 'Work Tracker',
         'dashboard.work.calendar*' => 'Timeline Calendar',

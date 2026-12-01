@@ -73,7 +73,7 @@
                 modul dashboard_access yang di-assign, bisa sampai 10).
                 `<aside>` tingginya fixed (`h-screen`), jadi tanpa
                 `flex-1 overflow-y-auto` di sini, sidebar kepanjangan
-                bakal ke-cut / footer (Kunci Dashboard, Keluar) ke-dorong
+                bakal ke-cut / footer (Keluar) ke-dorong
                 keluar layar / gak bisa di-scroll sama sekali. `min-h-0`
                 WAJIB ada bareng `flex-1` — tanpa itu flexbox gak mau
                 nyusutin nav ini di bawah tinggi kontennya sendiri
@@ -173,19 +173,20 @@
                     <a href="{{ route('owner.dashboard') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ ($navActive ?? '') === 'dashboard' ? 'text-white' : 'text-[#5e5951] hover:bg-white' }}"
                         @style(['background-color: var(--ceo-accent)' => ($navActive ?? '') === 'dashboard'])>
-                        <span class="mr-1.5 inline-block w-4 text-center">◫</span>Executive People Overview
+                        <x-icon name="dashboard" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Executive People
+                        Overview
                     </a>
                     <a href="{{ route('owner.organization') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ ($navActive ?? '') === 'organization' ? 'text-white' : 'text-[#5e5951] hover:bg-white' }}"
                         @style(['background-color: var(--ceo-accent)' => ($navActive ?? '') === 'organization'])>
-                        <span class="mr-1.5 inline-block w-4 text-center">⌘</span>Organization
+                        <x-icon name="network" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Organization
                     </a>
                     {{-- 2026-10-03 — "Karyawan & Access" dipindah dari HR ADMIN ke grup CEO DASHBOARD
                         (permintaan tim: semua halaman khusus Owner satu kelompok). --}}
                     <a href="{{ route('owner.employees.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ ($navActive ?? '') === 'employees' ? 'text-white' : 'text-[#5e5951] hover:bg-white' }}"
                         @style(['background-color: var(--ceo-accent)' => ($navActive ?? '') === 'employees'])>
-                        <span class="mr-1.5 inline-block w-4 text-center">◉</span>Karyawan &amp; Access
+                        <x-icon name="users" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Karyawan &amp; Access
                     </a>
                 @endif
 
@@ -211,12 +212,12 @@
                     <a href="{{ route('dashboard.work.projects.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.work.projects.*') ? 'text-white' : 'text-[#5e5951] hover:bg-white' }}"
                         @style(['background-color: var(--work-accent)' => request()->routeIs('dashboard.work.projects.*')])>
-                        <span class="mr-1.5 inline-block w-4 text-center">+</span>Projects
+                        <x-icon name="folder" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Projects
                     </a>
                     <a href="{{ route('dashboard.work.tracker.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.work.tracker.*') ? 'text-white' : 'text-[#5e5951] hover:bg-white' }}"
                         @style(['background-color: var(--work-accent)' => request()->routeIs('dashboard.work.tracker.*')])>
-                        <span class="mr-1.5 inline-block w-4 text-center">☷</span>Work Tracker
+                        <x-icon name="list-checks" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Work Tracker
                     </a>
                     {{-- 2026-09-15 — dulu ngarah ke employee.workTracker.calendar
                         (App Mode, layouts.employee), jadi klik dari sidebar
@@ -228,17 +229,18 @@
                     <a href="{{ route('dashboard.work.calendar') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.work.calendar') ? 'text-white' : 'text-[#5e5951] hover:bg-white' }}"
                         @style(['background-color: var(--work-accent)' => request()->routeIs('dashboard.work.calendar')])>
-                        <span class="mr-1.5 inline-block w-4 text-center">▦</span>Timeline Calendar
+                        <x-icon name="calendar" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Timeline Calendar
                     </a>
                     <a href="{{ route('dashboard.work.meetings.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.work.meetings.*') ? 'text-white' : 'text-[#5e5951] hover:bg-white' }}"
                         @style(['background-color: var(--work-accent)' => request()->routeIs('dashboard.work.meetings.*')])>
-                        <span class="mr-1.5 inline-block w-4 text-center">≡</span>Rapat &amp; Action Item
+                        <x-icon name="clipboard" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Rapat &amp; Action
+                        Item
                     </a>
                     <a href="{{ route('dashboard.work.index') }}"
                         class="flex items-center justify-between rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs(['dashboard.work.index', 'dashboard.work.create', 'dashboard.work.edit']) ? 'text-white' : 'text-[#5e5951] hover:bg-white' }}"
                         @style(['background-color: var(--work-accent)' => request()->routeIs(['dashboard.work.index', 'dashboard.work.create', 'dashboard.work.edit'])])>
-                        <span><span class="mr-1.5 inline-block w-4 text-center">✦</span>Memo Forum</span>
+                        <span><x-icon name="message" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Memo Forum</span>
                         @php $workUnreadBadge = $u->canManageModule('work') ? \App\Models\MemoThreadMessage::unreadForManagementCount() : 0; @endphp
                         @if ($workUnreadBadge > 0)
                             <span
@@ -254,7 +256,7 @@
                         style="background-color:#fff0ad">{{ $sectionNo }} · FINANCE</p>
                     <a href="{{ route('dashboard.budget.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.budget.*') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                        <span class="mr-1.5 inline-block w-4 text-center">▦</span>Project Budgeting
+                        <x-icon name="wallet" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Project Budgeting
                     </a>
                 @endif
 
@@ -265,7 +267,7 @@
                         style="background-color:#eee3ff">{{ $sectionNo }} · ROYALTY</p>
                     <a href="{{ route('dashboard.royalty.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.royalty.*') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                        <span class="mr-1.5 inline-block w-4 text-center">♪</span>Royalty Dashboard
+                        <x-icon name="music" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Royalty Dashboard
                     </a>
                 @endif
 
@@ -288,29 +290,30 @@
                     @if ($u->canViewModule('people'))
                         <a href="{{ route('attendance.recap.index') }}"
                             class="rounded-2xl px-3.5 py-3 font-extrabold {{ ($navActive ?? '') === 'attendance' ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                            <span class="mr-1.5 inline-block w-4 text-center">⏱</span>Attendance
+                            <x-icon name="clock" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Attendance
                         </a>
                         <a href="{{ route('approval.leave.index') }}"
                             class="rounded-2xl px-3.5 py-3 font-extrabold {{ ($navActive ?? '') === 'approval' ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                            <span class="mr-1.5 inline-block w-4 text-center">↗</span>Requests
+                            <x-icon name="send" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Requests
                         </a>
                     @endif
                     @if ($u->canViewModule('kpi'))
                         <a href="{{ route('dashboard.kpi.index') }}"
                             class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.kpi.*') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                            <span class="mr-1.5 inline-block w-4 text-center">◎</span>KPI &amp; Performance
+                            <x-icon name="target" class="mr-2 inline-block h-4 w-4 align-[-3px]" />KPI &amp;
+                            Performance
                         </a>
                     @endif
                     @if ($u->canViewModule('contracts'))
                         <a href="{{ route('dashboard.contracts.index') }}"
                             class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.contracts.*') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                            <span class="mr-1.5 inline-block w-4 text-center">▤</span>Employee Contracts
+                            <x-icon name="file-text" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Employee Contracts
                         </a>
                     @endif
                     @if ($u->canViewModule('payroll'))
                         <a href="{{ route('dashboard.payroll.index') }}"
                             class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.payroll.*') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                            <span class="mr-1.5 inline-block w-4 text-center">$</span>Payroll
+                            <x-icon name="banknote" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Payroll
                         </a>
                     @endif
                     {{-- "HR / Geo / Color Settings" — padanan Pengaturan Kantor
@@ -321,7 +324,8 @@
                     @if ($u->isOwnerOrDeveloper())
                         <a href="{{ route('owner.office-settings.edit') }}"
                             class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('owner.office-settings.*') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                            <span class="mr-1.5 inline-block w-4 text-center">⚙</span>HR / Geo / Color Settings
+                            <x-icon name="settings" class="mr-2 inline-block h-4 w-4 align-[-3px]" />HR / Geo / Color
+                            Settings
                         </a>
                     @endif
                 @endif
@@ -336,11 +340,11 @@
                         style="background-color:#ffe7d1">{{ $sectionNo }} · LEGAL</p>
                     <a href="{{ route('dashboard.legal.index', ['category' => 'album']) }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.legal.*') && request('category', 'album') === 'album' ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                        <span class="mr-1.5 inline-block w-4 text-center">♪</span>Song / Album Contracts
+                        <x-icon name="music" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Song / Album Contracts
                     </a>
                     <a href="{{ route('dashboard.legal.index', ['category' => 'royalty']) }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.legal.*') && request('category') === 'royalty' ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                        <span class="mr-1.5 inline-block w-4 text-center">▤</span>Royalty Agreements
+                        <x-icon name="file-text" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Royalty Agreements
                     </a>
                 @endif
 
@@ -351,20 +355,20 @@
                         style="background-color:#ece9e3">{{ $sectionNo }} · IT</p>
                     <a href="{{ route('dashboard.it.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.it.index') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                        <span class="mr-1.5 inline-block w-4 text-center">▤</span>Audit Logs
+                        <x-icon name="file-text" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Audit Logs
                     </a>
                     <a href="{{ route('dashboard.it.changelog.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.it.changelog.*') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                        <span class="mr-1.5 inline-block w-4 text-center">⟳</span>System Change Log
+                        <x-icon name="refresh" class="mr-2 inline-block h-4 w-4 align-[-3px]" />System Change Log
                     </a>
                     <a href="{{ route('dashboard.it.presence.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.it.presence.*') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                        <span class="mr-1.5 inline-block w-4 text-center">●</span>Monitor Login
+                        <x-icon name="activity" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Monitor Login
                     </a>
                     @if ($u->canManageModule('it'))
                         <a href="{{ route('dashboard.it.password-resets.index') }}"
                             class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.it.password-resets.*') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                            <span class="mr-1.5 inline-block w-4 text-center">⚿</span>Reset Password
+                            <x-icon name="key" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Reset Password
                         </a>
                     @endif
                 @endif
@@ -380,11 +384,11 @@
                         style="background-color:#dceefb">{{ $sectionNo }} · RECRUITMENT</p>
                     <a href="{{ route('recruitment.applications.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ ($navActive ?? '') === 'applications' ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                        <span class="mr-1.5 inline-block w-4 text-center">✎</span>Pelamar
+                        <x-icon name="user-plus" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Pelamar
                     </a>
                     <a href="{{ route('recruitment.openings.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ ($navActive ?? '') === 'openings' ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                        <span class="mr-1.5 inline-block w-4 text-center">✎</span>Lowongan
+                        <x-icon name="briefcase" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Lowongan
                     </a>
                 @endif
 
@@ -403,26 +407,13 @@
                         style="background-color:#f2f0eb">{{ $sectionNo }} · EXPORT & IMPORT</p>
                     <a href="{{ route('dashboard.export-import.index') }}"
                         class="rounded-2xl px-3.5 py-3 font-extrabold {{ request()->routeIs('dashboard.export-import.*') ? 'bg-ink text-white' : 'text-[#5e5951] hover:bg-white' }}">
-                        <span class="mr-1.5 inline-block w-4 text-center">⇅</span>Export &amp; Import
+                        <x-icon name="arrows-updown" class="mr-2 inline-block h-4 w-4 align-[-3px]" />Export &amp;
+                        Import
                     </a>
                 @endif
             </nav>
 
             <div class="mt-auto border-t border-line pt-3.5">
-                {{-- "Kunci Dashboard" — padanan tombol merah footer sidebar
-                    Owner di prototype (lockOwner()), diadaptasi ke password
-                    akun sendiri. Cuma role yang beneran masuk layouts.app
-                    yang lihat tombol ini (samain sama grup role rute
-                    dashboard.lock.*). --}}
-                <form method="POST" action="{{ route('dashboard.lock.lock') }}" class="mb-2.5"
-                    data-confirm="Kamu perlu masukin password buat buka lagi." data-confirm-title="Kunci dashboard?"
-                    data-confirm-button="Ya, kunci">
-                    @csrf
-                    <button
-                        class="w-full rounded-2xl border border-[#f1c7c2] bg-[#fff0ee] py-2.5 text-xs font-extrabold text-[#a83d35]">
-                        🔒 Kunci Dashboard
-                    </button>
-                </form>
                 <div class="flex items-center gap-2.5 px-1 pb-3">
                     @if (auth()->user()->hasAvatar())
                         <x-avatar :user="auth()->user()" class="h-9 w-9 rounded-xl text-xs" />
@@ -456,7 +447,7 @@
                 <button type="button" @click="sidebarOpen = !sidebarOpen" aria-label="Buka menu"
                     :aria-expanded="sidebarOpen ? 'true' : 'false'"
                     class="grid h-11 w-11 place-items-center rounded-2xl bg-[#ece7dd]">
-                    ☰
+                    <x-icon name="menu" />
                 </button>
                 <h1 class="min-w-0 truncate text-sm font-extrabold">{{ $title ?? 'Dashboard' }}</h1>
                 <div class="w-11 flex-none"></div>

@@ -128,7 +128,6 @@ class ResponsiveShellTest extends TestCase
             $this->assertStringContainsString('viewport-fit=cover', $src, $layout);
         }
         $this->assertStringContainsString('viewport-fit=cover', File::get(resource_path('views/auth/login.blade.php')));
-        $this->assertStringContainsString('viewport-fit=cover', File::get(resource_path('views/dashboard/locked.blade.php')));
     }
 
     public function test_no_view_uses_viewport_units_that_break_on_mobile_browsers(): void

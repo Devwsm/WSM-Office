@@ -34,7 +34,8 @@
                 luar radius ({{ $row->clock_in_distance_meters }}m)</span>
         @endif
         @if ($row->auto_closed)
-            <span class="mt-1 block text-[10px] font-extrabold text-[#a53b33]">⏱ Ditutup otomatis
+            <span class="mt-1 block text-[10px] font-extrabold text-[#a53b33]"><x-icon name="clock"
+                    class="mr-0.5 inline-block h-3 w-3 align-[-2px]" /> Ditutup otomatis
                 sistem (lupa checkout)</span>
         @endif
         @if ($row->wasCorrected())

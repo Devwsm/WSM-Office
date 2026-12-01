@@ -362,7 +362,8 @@
                                     x-text="item ? [item.project, item.section].filter(Boolean).join(' · ') : ''"></h3>
                             </div>
                             <button type="button" @click="closeItem(true)" aria-label="Tutup"
-                                class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-[#ece7dd]">✕</button>
+                                class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-[#ece7dd]"><x-icon
+                                    name="x" class="h-4 w-4" /></button>
                         </div>
 
                         @if ($canManage)

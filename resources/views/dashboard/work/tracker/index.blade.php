@@ -115,7 +115,8 @@
                     placeholder="Cari task, PIC, section, project, catatan…   (tekan / untuk mulai)"
                     class="w-full rounded-2xl border border-line bg-white py-2.5 pl-10 pr-10 text-[13px] font-bold text-ink">
                 <button type="button" id="wtSearchClear" hidden aria-label="Hapus pencarian"
-                    class="absolute right-2 top-1/2 grid h-9 w-9 sm:h-7 sm:w-7 -translate-y-1/2 place-items-center rounded-lg bg-[#ece7dd] text-xs font-black">✕</button>
+                    class="absolute right-2 top-1/2 grid h-9 w-9 sm:h-7 sm:w-7 -translate-y-1/2 place-items-center rounded-lg bg-[#ece7dd] text-xs font-black"><x-icon
+                        name="x" class="h-4 w-4" /></button>
             </label>
             <p id="wtSearchInfo" class="text-[11px] font-extrabold text-muted" aria-live="polite"></p>
         </div>
@@ -541,7 +542,8 @@
                         class="sticky -top-5 z-10 -mx-5 -mt-5 mb-3 flex items-center justify-between bg-cream px-5 pb-2 pt-5">
                         <h3 class="text-lg font-black" id="wtTaskFormTitle">Tambah Task</h3>
                         <button type="button" @click="taskModalOpen = false"
-                            class="grid h-9 w-9 place-items-center rounded-2xl bg-[#ece7dd]">✕</button>
+                            class="grid h-9 w-9 place-items-center rounded-2xl bg-[#ece7dd]"><x-icon name="x"
+                                class="h-4 w-4" /></button>
                     </div>
                     <form id="wtTaskForm" method="POST" action="{{ route('dashboard.work.tracker.items.store') }}"
                         class="grid gap-3">

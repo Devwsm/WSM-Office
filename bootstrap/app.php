@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\EnsureDashboardUnlocked;
 use App\Http\Middleware\EnsureModuleAccess;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\AuditUncoveredChanges;
@@ -22,7 +21,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureRole::class,
             'module' => EnsureModuleAccess::class,
-            'dashboard.unlocked' => EnsureDashboardUnlocked::class,
         ]);
 
         // Paksa ganti password sementara (reset IT / import default) di

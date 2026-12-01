@@ -2,7 +2,7 @@
     partials/brand-icons.blade.php
     ---------------------------------------------------------------------
     2026-11-30 — Favicon & ikon aplikasi WSM Office System. Satu sumber
-    untuk semua layout (public, app, employee, error, login, locked).
+    untuk semua layout (public, app, employee, error, login).
     File gambarnya ada di public/aset/ (+ public/favicon.ico di root,
     karena browser lama otomatis meminta /favicon.ico). Kalau ikon diganti,
     cukup ganti file di public/aset/ — tag di sini tidak perlu diubah.

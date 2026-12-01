@@ -103,7 +103,7 @@
                                 @csrf
                                 <button type="submit" aria-label="Keluar"
                                     class="grid h-10 w-10 place-items-center rounded-2xl bg-[#ece7dd] text-xs font-black">
-                                    ⏻
+                                    <x-icon name="power" class="h-5 w-5" />
                                 </button>
                             </form>
                             <button type="button" aria-label="Inbox"
@@ -118,7 +118,7 @@
                                     });
                                 }"
                                 class="relative grid h-10 w-10 flex-none place-items-center rounded-2xl bg-[#ece7dd] text-sm">
-                                ✉
+                                <x-icon name="mail" class="h-5 w-5" />
                                 @if ($inboxUnreadCount ?? 0)
                                     <span x-show="!inboxOpened" x-cloak
                                         class="absolute -right-1 -top-1.5 grid min-h-4.5 min-w-4.5 place-items-center rounded-full border-2 border-cream bg-[#ef5c50] px-1 text-[8px] font-black text-white">
@@ -157,7 +157,8 @@
                                 <p class="text-xs text-muted">Memo, reminder, dan MoM yang dikirim ke kamu.</p>
                             </div>
                             <button type="button" @click="inboxOpen = false"
-                                class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-[#ece7dd]">✕</button>
+                                class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-[#ece7dd]"><x-icon
+                                    name="x" class="h-4 w-4" /></button>
                         </div>
 
                         <div class="grid gap-2.5">
@@ -224,22 +225,22 @@
         <nav class="bottom-nav-wsm">
             <a href="{{ route('employee.home') }}"
                 class="bottom-nav-wsm-item {{ ($navActive ?? '') === 'home' ? 'active' : '' }}">
-                <span>⌂</span><em class="not-italic">Home</em>
+                <x-icon name="home" class="h-6 w-6" /><em class="not-italic">Home</em>
             </a>
             <a href="{{ route('employee.attendance.history') }}"
                 class="bottom-nav-wsm-item {{ ($navActive ?? '') === 'riwayat' ? 'active' : '' }}">
-                <span>◷</span><em class="not-italic">Riwayat</em>
+                <x-icon name="history" class="h-6 w-6" /><em class="not-italic">Riwayat</em>
             </a>
             <a href="{{ route('employee.home') }}#attendance-card" class="bottom-nav-wsm-item center">
-                <span class="text-lg leading-none">+</span>
+                <x-icon name="plus" class="h-7 w-7 stroke-[2.5]" />
             </a>
             <a href="{{ route('employee.leave.index') }}"
                 class="bottom-nav-wsm-item {{ ($navActive ?? '') === 'pengajuan' ? 'active' : '' }}">
-                <span>↗</span><em class="not-italic">Request</em>
+                <x-icon name="send" class="h-6 w-6" /><em class="not-italic">Request</em>
             </a>
             <a href="{{ route('employee.profile.index') }}"
                 class="bottom-nav-wsm-item {{ ($navActive ?? '') === 'profile' ? 'active' : '' }}">
-                <span>◎</span><em class="not-italic">Profile</em>
+                <x-icon name="user" class="h-6 w-6" /><em class="not-italic">Profile</em>
             </a>
         </nav>
     </div>

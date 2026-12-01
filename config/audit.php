@@ -40,8 +40,6 @@ return [
         // Preferensi pribadi (foto profil, warna tema).
         'employee.profile.avatar.*',
         'employee.profile.theme.*',
-        // Kunci tampilan dashboard (bukan data).
-        'dashboard.lock.*',
         // Pratinjau: tidak menyimpan apa pun (simpan = commit, yang dicatat).
         'dashboard.export-import.import.preview',
         'dashboard.work.tracker.projects.sync.preview',

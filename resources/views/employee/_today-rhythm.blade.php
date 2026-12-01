@@ -25,6 +25,7 @@
             <p class="mt-0.5 text-[11px] text-white/65">{{ $todayRhythm['mode'] }} · {{ $todayRhythm['hours'] }}</p>
         </div>
         <a href="{{ route('employee.workTracker.calendar') }}"
-            class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-white/12 text-base">↗</a>
+            class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-white/12 text-base"><x-icon
+                name="arrow-up-right" class="h-4 w-4" /></a>
     </div>
 @endif
