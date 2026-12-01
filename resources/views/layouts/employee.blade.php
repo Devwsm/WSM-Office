@@ -85,14 +85,14 @@
                         <div class="employee-header-actions flex flex-none items-center gap-1.5 sm:gap-2">
                             @if (auth()->user()->canViewModule('people'))
                                 <a href="{{ route('attendance.recap.index') }}"
-                                    class="employee-header-link grid min-h-10 place-items-center rounded-2xl bg-ink px-3 text-[10px] font-extrabold text-white sm:px-3.5">
+                                    class="employee-header-link grid min-h-10 place-items-center rounded-2xl bg-ink px-3 text-[11px] font-extrabold text-white sm:px-3.5">
                                     <span class="employee-header-link-label">Kelola Tim</span>
                                     <span class="employee-header-link-short" aria-hidden="true">Tim</span>
                                 </a>
                             @endif
                             @if (auth()->user()->hasAnyDashboardAccess())
                                 <a href="{{ route('dashboard.index') }}"
-                                    class="employee-header-link grid min-h-10 place-items-center rounded-2xl border border-line bg-white px-3 text-[10px] font-extrabold text-ink sm:px-3.5">
+                                    class="employee-header-link grid min-h-10 place-items-center rounded-2xl border border-line bg-white px-3 text-[11px] font-extrabold text-ink sm:px-3.5">
                                     <span class="employee-header-link-label">Dashboard</span>
                                     <span class="employee-header-link-short" aria-hidden="true">Menu</span>
                                 </a>
@@ -103,7 +103,7 @@
                                 @csrf
                                 <button type="submit" aria-label="Keluar"
                                     class="grid h-10 w-10 place-items-center rounded-2xl bg-[#ece7dd] text-xs font-black">
-                                    <x-icon name="power" class="h-5 w-5" />
+                                    <x-icon name="power" class="h-4.5 w-4.5" />
                                 </button>
                             </form>
                             <button type="button" aria-label="Inbox"
@@ -118,7 +118,7 @@
                                     });
                                 }"
                                 class="relative grid h-10 w-10 flex-none place-items-center rounded-2xl bg-[#ece7dd] text-sm">
-                                <x-icon name="mail" class="h-5 w-5" />
+                                <x-icon name="mail" class="h-4.5 w-4.5" />
                                 @if ($inboxUnreadCount ?? 0)
                                     <span x-show="!inboxOpened" x-cloak
                                         class="absolute -right-1 -top-1.5 grid min-h-4.5 min-w-4.5 place-items-center rounded-full border-2 border-cream bg-[#ef5c50] px-1 text-[8px] font-black text-white">
@@ -225,22 +225,22 @@
         <nav class="bottom-nav-wsm">
             <a href="{{ route('employee.home') }}"
                 class="bottom-nav-wsm-item {{ ($navActive ?? '') === 'home' ? 'active' : '' }}">
-                <x-icon name="home" class="h-6 w-6" /><em class="not-italic">Home</em>
+                <x-icon name="home" class="h-5 w-5" /><em class="not-italic">Home</em>
             </a>
             <a href="{{ route('employee.attendance.history') }}"
                 class="bottom-nav-wsm-item {{ ($navActive ?? '') === 'riwayat' ? 'active' : '' }}">
-                <x-icon name="history" class="h-6 w-6" /><em class="not-italic">Riwayat</em>
+                <x-icon name="history" class="h-5 w-5" /><em class="not-italic">Riwayat</em>
             </a>
             <a href="{{ route('employee.home') }}#attendance-card" class="bottom-nav-wsm-item center">
-                <x-icon name="plus" class="h-7 w-7 stroke-[2.5]" />
+                <x-icon name="plus" class="h-6 w-6 stroke-[2.5]" />
             </a>
             <a href="{{ route('employee.leave.index') }}"
                 class="bottom-nav-wsm-item {{ ($navActive ?? '') === 'pengajuan' ? 'active' : '' }}">
-                <x-icon name="send" class="h-6 w-6" /><em class="not-italic">Request</em>
+                <x-icon name="send" class="h-5 w-5" /><em class="not-italic">Request</em>
             </a>
             <a href="{{ route('employee.profile.index') }}"
                 class="bottom-nav-wsm-item {{ ($navActive ?? '') === 'profile' ? 'active' : '' }}">
-                <x-icon name="user" class="h-6 w-6" /><em class="not-italic">Profile</em>
+                <x-icon name="user" class="h-5 w-5" /><em class="not-italic">Profile</em>
             </a>
         </nav>
     </div>

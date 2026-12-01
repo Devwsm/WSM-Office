@@ -57,52 +57,67 @@
         @else
             <div class="grid gap-2.5">
                 @foreach ($visibleMemos as $memo)
-                    {{-- Polish (2026-09-13) — tiap memo sekarang kartu sendiri
-                         (bukan list bertumpuk 1 kartu), unread dikasih ring
-                         biru — padanan `.memo-v18-card.unread` di prototype
-                         (border-color #7891ff + inset ring). --}}
-                    <div
-                        class="rounded-2xl border bg-white p-3.5 {{ $memo->isReadBy($me) ? 'border-line' : 'border-brand-blue-light ring-1 ring-brand-blue-light/40' }}">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    @if ($memo->pinned)
-                                        <span class="text-[10px] font-extrabold text-[#a8873d]">📌</span>
-                                    @endif
-                                    <strong class="text-xs">{{ $memo->title }}</strong>
-                                </div>
-                                <span class="text-[10px] text-muted">{{ $memo->creator->name }} ·
-                                    {{ $memo->created_at->translatedFormat('d M Y') }}</span>
-                            </div>
+                    {{-- Tiap pengumuman = kartu yang bisa dibuka (dropdown). Header (tombol)
+                         menampilkan judul, pengirim, cuplikan, jumlah balasan; isi lengkap,
+                         thread balasan, form balas, dan "Sembunyikan" ada di bagian bawah
+                         yang terbuka saat kartu diketuk. Memo yang belum dibaca diberi
+                         ring biru. Status baca tetap otomatis di sisi server
+                         (HomeController::index() -> Memo::markAllReadFor()). --}}
+                    @php
+                        $isRead = $memo->isReadBy($me);
+                        $replyCount = $memo->threadMessages->count();
+                    @endphp
+                    <div x-data="{ open: false }"
+                        class="overflow-hidden rounded-2xl border bg-white {{ $isRead ? 'border-line' : 'border-brand-blue-light ring-1 ring-brand-blue-light/40' }}">
+                        <button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'"
+                            aria-controls="memo-body-{{ $memo->id }}"
+                            class="flex w-full items-start gap-3 p-3.5 text-left">
                             <span
-                                class="flex-none rounded-full px-2 py-0.5 text-[9px] font-extrabold {{ $memo->isReadBy($me) ? 'bg-[#eee8df] text-muted' : 'bg-brand-blue text-white' }}">
-                                {{ $memo->isReadBy($me) ? 'READ' : 'UNREAD' }}
+                                class="mt-0.5 grid h-8 w-8 flex-none place-items-center rounded-xl {{ $memo->pinned ? 'bg-[#fff3d6] text-[#a8873d]' : 'bg-[#f2f0eb] text-ink' }}">
+                                <x-icon name="{{ $memo->pinned ? 'star' : 'message' }}" class="h-4 w-4" />
                             </span>
-                        </div>
-                        <p class="mt-1.5 whitespace-pre-line text-xs text-muted">{{ $memo->content }}</p>
+                            <span class="min-w-0 flex-1">
+                                <span class="flex items-center gap-1.5">
+                                    <strong class="truncate text-[13px] leading-snug">{{ $memo->title }}</strong>
+                                    @unless ($isRead)
+                                        <span class="h-2 w-2 flex-none rounded-full bg-brand-blue" title="Belum dibaca"></span>
+                                    @endunless
+                                </span>
+                                <span class="mt-0.5 block text-[11px] text-muted">{{ $memo->creator->name }} ·
+                                    {{ $memo->created_at->translatedFormat('d M Y') }}</span>
+                                <span x-show="!open"
+                                    class="mt-1 line-clamp-1 text-xs text-muted">{{ $memo->content }}</span>
+                            </span>
+                            <span class="flex flex-none items-center gap-2 pt-0.5">
+                                @if ($replyCount > 0)
+                                    <span
+                                        class="inline-flex items-center gap-1 rounded-full bg-[#f2f0eb] px-2 py-1 text-[10px] font-extrabold text-[#5e5951]">
+                                        <x-icon name="message" class="h-3 w-3" />{{ $replyCount }}
+                                    </span>
+                                @endif
+                                <x-icon name="chevron-down" class="h-4 w-4 text-muted transition-transform"
+                                    ::class="open ? 'rotate-180' : ''" />
+                            </span>
+                        </button>
 
-                        {{-- 2026-09-10 — tombol "Tandai Sudah/Belum Dibaca" manual
-                             DICABUT (permintaan Arga): kartu ini udah kelihatan
-                             penuh isinya begitu Home dibuka, jadi otomatis
-                             ke-mark read server-side (lihat
-                             HomeController::index() -> Memo::markAllReadFor()),
-                             gak perlu aksi manual lagi. "Sembunyikan" tetap ada,
-                             itu aksi beda (nyembunyiin dari daftar, bukan status
-                             baca). --}}
-                        <div class="mt-2 flex gap-3.5">
-                            <form method="POST" action="{{ route('employee.memo.toggleHidden', $memo) }}">
+                        <div x-show="open" x-cloak x-transition.opacity.duration.150ms id="memo-body-{{ $memo->id }}"
+                            class="border-t border-[#eee8df] px-3.5 pb-3.5 pt-3">
+                            <p class="whitespace-pre-line text-[13px] leading-relaxed text-[#4d4943]">{{ $memo->content }}
+                            </p>
+
+                            <form method="POST" action="{{ route('employee.memo.toggleHidden', $memo) }}" class="mt-2.5">
                                 @csrf
                                 <button type="submit"
-                                    class="text-[10px] font-extrabold text-[#5e5951] underline decoration-dotted">
+                                    class="text-[11px] font-extrabold text-[#5e5951] underline decoration-dotted">
                                     Sembunyikan
                                 </button>
                             </form>
-                        </div>
 
-                        @include('memo._thread', [
-                            'memo' => $memo,
-                            'replyRoute' => route('employee.memo.reply', $memo),
-                        ])
+                            @include('memo._thread', [
+                                'memo' => $memo,
+                                'replyRoute' => route('employee.memo.reply', $memo),
+                            ])
+                        </div>
                     </div>
                 @endforeach
             </div>
