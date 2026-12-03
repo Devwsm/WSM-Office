@@ -1687,3 +1687,93 @@ input[type="week"] {
         animation: none;
     }
 }
+
+/*
+ * Public Site v2 — perapian mobile (2026-12-03). Hero 2 kolom sederhana di HP
+ * (tanpa tumpang-tindih), navigasi bawah muat 5 menu tanpa terpotong, dan
+ * tidak ada geseran horizontal akibat kartu yang dimiringkan.
+ */
+.pub-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.pub-stage > :nth-child(n) {
+    grid-column: auto;
+    margin-top: 0;
+    --r: 0deg;
+}
+
+.pub-stage > :nth-child(odd) {
+    --r: -1.5deg;
+}
+
+.pub-stage > :nth-child(even) {
+    --r: 1.5deg;
+    margin-top: 0.5rem;
+}
+
+@media (min-width: 640px) {
+    .pub-stage {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.875rem;
+    }
+
+    .pub-stage > :nth-child(1) {
+        grid-column: 1 / span 4;
+        --r: -2deg;
+        margin-top: 0;
+    }
+
+    .pub-stage > :nth-child(2) {
+        grid-column: 5 / span 2;
+        --r: 3deg;
+        margin-top: 1.5rem;
+    }
+
+    .pub-stage > :nth-child(3) {
+        grid-column: 1 / span 2;
+        --r: 2deg;
+        margin-top: -0.5rem;
+    }
+
+    .pub-stage > :nth-child(4) {
+        grid-column: 3 / span 4;
+        --r: -1.5deg;
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 639px) {
+    .pub-track {
+        grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        padding-inline: 0.25rem;
+    }
+
+    .pub-timeline-item::before {
+        top: 0.4375rem;
+    }
+
+    .pub-contact-shell {
+        border-radius: 28px;
+    }
+}
+
+@media (max-width: 480px) {
+    .floating-nav-wsm {
+        width: calc(100% - 1rem);
+        max-width: none;
+        justify-content: space-between;
+        gap: 0;
+        padding: 0.25rem;
+        bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    .floating-nav-wsm-item {
+        flex: 1 1 auto;
+        padding: 0.625rem 0.25rem;
+        text-align: center;
+        font-size: 11px;
+    }
+}

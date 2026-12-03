@@ -12,7 +12,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     @include('partials.brand-icons')
-    @include('partials.og-meta', ['ogTitle' => 'Masuk — WSM Office System'])
+    @include('partials.og-meta', [
+        'ogTitle' => 'Masuk — WSM Office System',
+        'ogImagePath' => 'aset/og-wsm-office.jpg',
+    ])
     <title>Masuk — WSM Office System</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

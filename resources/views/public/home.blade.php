@@ -38,7 +38,7 @@
                             style="background-color: {{ $card['color'] }}; color: {{ $card['text'] }}">
                             <span class="stat-wsm-label">{{ $card['label'] }}</span>
                             <strong
-                                class="text-[26px] font-black leading-none tracking-tight wrap-break-word sm:text-[34px]">{{ $card['title'] }}</strong>
+                                class="text-[24px] font-black leading-none tracking-tight sm:text-[34px]">{{ $card['title'] }}</strong>
                         </div>
                     </div>
                 @endforeach
@@ -165,7 +165,9 @@
                         </span>
                         <span class="flex items-center gap-3 text-[12px] font-extrabold">
                             <span class="hidden text-muted sm:inline">{{ $release['year'] ?? 'Single' }}</span>
-                            <span class="inline-flex items-center gap-1.5">Dengarkan <span aria-hidden="true"
+                            <span class="inline-flex items-center gap-1.5"><span
+                                    class="hidden sm:inline">Dengarkan</span><span class="sr-only sm:hidden">Dengarkan
+                                    {{ $release['title'] }}</span> <span aria-hidden="true"
                                     class="wsm-link-arrow-glyph">→</span></span>
                         </span>
                     </a>

@@ -22,6 +22,11 @@
     @include('partials.brand-icons')
     @include('partials.og-meta', [
         'ogTitle' => ($title ?? 'WSM Office System') . ' — Whisnu Santika Musik',
+        'ogDescription' =>
+            'Profil Whisnu Santika Musik (WSM): rilisan, layanan, karir, dan kontak tim di balik karya Whisnu Santika.',
+        'ogImagePath' => 'aset/og-wsm-public.jpg',
+        'ogImageAlt' => 'Whisnu Santika Musik — Musik, karya, dan tim di baliknya',
+        'ogSiteName' => 'Whisnu Santika Musik',
     ])
     <title>{{ $title ?? 'WSM Office System' }} — Whisnu Santika Musik</title>
     {{-- Penanda JS: animasi masuk (data-reveal) cuma menyembunyikan elemen kalau JS jalan. --}}
@@ -57,7 +62,7 @@
         ];
     @endphp
 
-    <header class="sticky top-0 z-20 px-4 py-4 sm:px-6">
+    <header class="relative z-20 px-4 py-4 sm:px-6">
         <a href="{{ route('public.home') }}" class="pub-header">
             <div class="grid h-10 w-10 place-items-center rounded-full bg-ink text-[10px] font-black text-white">
                 WSM
@@ -67,7 +72,7 @@
         </a>
     </header>
 
-    <main class="pb-32">
+    <main class="overflow-x-clip pb-32">
         @yield('content')
     </main>
 

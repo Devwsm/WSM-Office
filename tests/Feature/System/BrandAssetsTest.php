@@ -26,6 +26,7 @@ class BrandAssetsTest extends TestCase
             'aset/icon-512.png' => [512, 512],
             'aset/icon-maskable-512.png' => [512, 512],
             'aset/og-wsm-office.jpg' => [1200, 630],
+            'aset/og-wsm-public.jpg' => [1200, 630],
         ];
 
         foreach ($expected as $file => [$width, $height]) {
@@ -37,7 +38,9 @@ class BrandAssetsTest extends TestCase
 
         $this->assertFileExists(public_path('aset/favicon.svg'));
         $this->assertGreaterThan(0, filesize(public_path('favicon.ico')), 'favicon.ico tidak boleh kosong');
-        $this->assertLessThan(300 * 1024, filesize(public_path('aset/og-wsm-office.jpg')), 'gambar OG terlalu besar untuk pratinjau chat');
+        foreach (['aset/og-wsm-office.jpg', 'aset/og-wsm-public.jpg'] as $og) {
+            $this->assertLessThan(300 * 1024, filesize(public_path($og)), "$og terlalu besar untuk pratinjau chat");
+        }
     }
 
     public function test_web_manifest_is_valid_and_points_to_existing_icons(): void
@@ -54,13 +57,14 @@ class BrandAssetsTest extends TestCase
 
     public function test_public_pages_and_login_carry_favicon_and_open_graph_tags(): void
     {
-        foreach (['/', '/tentang-kami', '/login'] as $url) {
+        // Halaman publik memakai gambar OG publik; login (tujuan /dashboard) memakai gambar sistem internal.
+        foreach (['/' => 'og-wsm-public.jpg', '/tentang-kami' => 'og-wsm-public.jpg', '/login' => 'og-wsm-office.jpg'] as $url => $ogFile) {
             $this->get($url)->assertOk()
                 ->assertSee('rel="icon"', false)
                 ->assertSee('aset/favicon.svg', false)
                 ->assertSee('rel="apple-touch-icon"', false)
                 ->assertSee('rel="manifest"', false)
-                ->assertSee('property="og:image" content="' . asset('aset/og-wsm-office.jpg') . '"', false)
+                ->assertSee('property="og:image" content="' . asset('aset/' . $ogFile) . '"', false)
                 ->assertSee('property="og:image:width" content="1200"', false)
                 ->assertSee('name="twitter:card" content="summary_large_image"', false);
         }
