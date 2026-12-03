@@ -13,18 +13,18 @@
     ulang total di sini biar match:
     - Navigasi bulan (←/Today/→) lewat query string ?month=YYYY-MM
     - Filter Project & PIC (dropdown, submit GET biasa — bukan AJAX
-      kayak prototype, konsisten sama pola multi-page WSM-Office)
+        kayak prototype, konsisten sama pola multi-page WSM-Office)
     - "Weekly Rhythm" strip (fokus kerja Senin-Jumat) — hari/fokus
-      hardcoded (lihat WorkTrackerController::WEEKLY_RHYTHM, belum ada
-      UI buat Owner ubah), TAPI jam kerjanya (fix 2026-09-14, "belum
-      pakai data asli") ambil dari OfficeSetting ASLI, bukan angka
-      hardcoded terpisah
+        hardcoded (lihat WorkTrackerController::WEEKLY_RHYTHM, belum ada
+        UI buat Owner ubah), TAPI jam kerjanya (fix 2026-09-14, "belum
+        pakai data asli") ambil dari OfficeSetting ASLI, bukan angka
+        hardcoded terpisah
     - Task berwarna per-project (palet WSM, di-assign deterministik per
-      project_id — BELUM ada kolom `color` asli di tabel projects) +
-      legend warna di bawah. Task item sendiri (judul/PIC) SELALU dari
-      WorkItem::query() beneran, bukan data contoh — kalau kelihatan
-      kosong artinya emang belum ada WorkItem dengan due_date di bulan
-      itu, bukan bug.
+        project_id — BELUM ada kolom `color` asli di tabel projects) +
+        legend warna di bawah. Task item sendiri (judul/PIC) SELALU dari
+        WorkItem::query() beneran, bukan data contoh — kalau kelihatan
+        kosong artinya emang belum ada WorkItem dengan due_date di bulan
+        itu, bukan bug.
 
     Mobile (fix 2026-09-14, "belum responsif") — grid-nya sekarang
     NATIVE 7-kolom yang menyusut ngikutin lebar container App Mode
@@ -123,39 +123,83 @@
          "+N" count kalau kepanjangan. Weekly rhythm strip di atas
          TETAP scroll-horizontal (itu pola kartu carousel biasa, beda
          dari grid tabel yang harus utuh kebaca). --}}
-    <div class="grid grid-cols-7 gap-1 text-center">
-        @foreach (['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as $label)
-            <div class="pb-1 text-[8px] font-black uppercase text-muted sm:text-[10px]">{{ $label }}</div>
-        @endforeach
-    </div>
-    <div class="mb-3.5 grid grid-cols-7 gap-1">
-        @foreach ($weeks as $week)
-            @foreach ($week as $cell)
-                <div
-                    class="min-h-16 overflow-hidden rounded-lg border p-1 sm:min-h-24 sm:rounded-xl sm:p-1.5 {{ $cell['outside'] ? 'border-line/60 bg-[#faf8f3] opacity-40' : ($cell['isToday'] ? 'border-ink ring-2 ring-ink/10 bg-white' : 'border-line bg-white') }}">
-                    <div class="flex items-center justify-between gap-0.5">
-                        <span class="text-[9px] font-black sm:text-[11px]">{{ $cell['date']->day }}</span>
-                        @if ($cell['rhythm'])
-                            <span
-                                class="h-1.5 w-1.5 flex-none rounded-full {{ $cell['rhythm']['mode'] === 'WFH' ? 'bg-brand-blue' : 'bg-[#a39c8f]' }}"
-                                title="{{ $cell['rhythm']['focus'] }} · {{ $cell['rhythm']['mode'] }} · {{ $cell['rhythm']['hours'] }}"></span>
-                        @endif
-                    </div>
-                    <div class="mt-0.5 grid gap-0.5 sm:mt-1">
-                        @foreach ($cell['items']->take(2) as $item)
-                            <div class="truncate rounded px-1 py-0.5 text-[6.5px] font-bold leading-tight sm:text-[8px]"
-                                style="background:{{ $item['color'] }};color:{{ $item['text'] }}"
-                                title="{{ $item['title'] }}{{ $item['pic'] ? ' · ' . $item['pic'] : '' }}">
-                                {{ $item['title'] }}
-                            </div>
-                        @endforeach
-                        @if ($cell['items']->count() > 2)
-                            <span class="text-[6.5px] text-muted sm:text-[8px]">+{{ $cell['items']->count() - 2 }}</span>
-                        @endif
-                    </div>
-                </div>
+    {{-- Popup harian (read-only): data dari controller, bukan fetch — tidak ada endpoint tambahan. --}}
+    <div x-data="{ popup: null, days: @js($dayPopups) }" @keydown.escape.window="popup = null">
+        <div class="grid grid-cols-7 gap-1 text-center">
+            @foreach (['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as $label)
+                <div class="pb-1 text-[8px] font-black uppercase text-muted sm:text-[10px]">{{ $label }}</div>
             @endforeach
-        @endforeach
+        </div>
+        <div class="mb-3.5 grid grid-cols-7 gap-1">
+            @foreach ($weeks as $week)
+                @foreach ($week as $cell)
+                    <button type="button" @click="popup = days['{{ $cell['key'] }}'] ?? null"
+                        aria-label="Lihat agenda {{ $cell['date']->translatedFormat('j F Y') }}"
+                        class="block min-h-16 w-full cursor-pointer overflow-hidden rounded-lg border p-1 text-left sm:min-h-24 sm:rounded-xl sm:p-1.5 {{ $cell['outside'] ? 'border-line/60 bg-[#faf8f3] opacity-40' : ($cell['isToday'] ? 'border-ink ring-2 ring-ink/10 bg-white' : 'border-line bg-white') }}">
+                        <div class="flex items-center justify-between gap-0.5">
+                            <span class="text-[9px] font-black sm:text-[11px]">{{ $cell['date']->day }}</span>
+                            @if ($cell['rhythm'])
+                                <span
+                                    class="h-1.5 w-1.5 flex-none rounded-full {{ $cell['rhythm']['mode'] === 'WFH' ? 'bg-brand-blue' : 'bg-[#a39c8f]' }}"
+                                    title="{{ $cell['rhythm']['focus'] }} · {{ $cell['rhythm']['mode'] }} · {{ $cell['rhythm']['hours'] }}"></span>
+                            @endif
+                        </div>
+                        <div class="mt-0.5 grid gap-0.5 sm:mt-1">
+                            @foreach ($cell['items']->take(2) as $item)
+                                <div class="truncate rounded px-1 py-0.5 text-[6.5px] font-bold leading-tight sm:text-[8px]"
+                                    style="background:{{ $item['color'] }};color:{{ $item['text'] }}"
+                                    title="{{ $item['title'] }}{{ $item['pic'] ? ' · ' . $item['pic'] : '' }}">
+                                    {{ $item['title'] }}
+                                </div>
+                            @endforeach
+                            @if ($cell['items']->count() > 2)
+                                <span
+                                    class="text-[6.5px] text-muted sm:text-[8px]">+{{ $cell['items']->count() - 2 }}</span>
+                            @endif
+                        </div>
+                    </button>
+                @endforeach
+            @endforeach
+        </div>
+
+        {{-- Popup agenda harian: info saja (tanpa edit, tanpa link kelola). --}}
+        <div x-show="popup" x-cloak role="dialog" aria-modal="true" aria-label="Agenda harian"
+            class="fixed inset-0 z-50 grid place-items-end bg-black/40 sm:place-items-center sm:p-4">
+            <div @click.outside="popup = null"
+                class="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-4xl bg-cream p-5 sm:rounded-4xl">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-black uppercase tracking-[0.14em] text-muted">Agenda Harian</p>
+                        <h3 class="text-lg font-black leading-tight" x-text="popup ? popup.label : ''"></h3>
+                    </div>
+                    <button type="button" @click="popup = null" aria-label="Tutup"
+                        class="grid h-8 w-8 flex-none place-items-center rounded-full bg-white text-sm font-black">×</button>
+                </div>
+                <template x-if="popup && popup.rhythm">
+                    <p class="mt-2 rounded-xl bg-white px-3 py-2 text-[11px] font-bold text-[#4e4a43]">
+                        <span x-text="popup.rhythm.focus"></span>
+                        <span class="text-muted"> · <span x-text="popup.rhythm.mode"></span> · <span
+                                x-text="popup.rhythm.hours"></span></span>
+                    </p>
+                </template>
+                <div class="mt-3 grid gap-2">
+                    <template x-if="popup && popup.items.length === 0">
+                        <p class="rounded-xl bg-white px-3 py-4 text-center text-[12px] text-muted">Tidak ada item di
+                            tanggal ini.</p>
+                    </template>
+                    <template x-for="(it, i) in (popup ? popup.items : [])" :key="i">
+                        <div class="rounded-2xl border-l-4 border-black/20 px-3 py-2.5"
+                            :style="`background:${it.color};color:${it.text};${it.done ? 'opacity:.65' : ''}`">
+                            <span class="block text-[12px] font-black leading-snug" x-text="it.title"></span>
+                            <span class="mt-0.5 block text-[10px] font-bold opacity-80"
+                                x-text="[it.project, it.section].filter(Boolean).join(' · ')"></span>
+                            <span class="mt-0.5 block text-[10px] font-bold opacity-80"
+                                x-text="[it.pic ? 'PIC: ' + it.pic : null, it.progress, it.priority, it.focus].filter(Boolean).join(' · ')"></span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
     </div>
 
     {{-- Legend warna project --}}
@@ -163,8 +207,7 @@
         <div class="flex flex-wrap gap-x-3.5 gap-y-1.5">
             @foreach ($projects as $project)
                 <span class="flex items-center gap-1.5 text-[10px] text-muted">
-                    <i class="inline-block h-2 w-2 rounded-full"
-                        style="background:{{ $projectColor($project->id) }}"></i>
+                    <i class="inline-block h-2 w-2 rounded-full" style="background:{{ $projectColor($project->id) }}"></i>
                     {{ $project->name }}
                 </span>
             @endforeach

@@ -7,6 +7,7 @@ use App\Models\OfficeSetting;
 use App\Models\Project;
 use App\Models\User;
 use App\Models\WorkItem;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -125,19 +126,39 @@ class WorkTrackerController extends Controller
                 $dayItems = $itemsByDate->get($dateKey, collect());
 
                 return [
+                    'key' => $dateKey,
                     'date' => $date,
                     'outside' => $date->month !== $anchor->month,
                     'isToday' => $date->isToday(),
                     'rhythm' => $weeklyRhythm[$date->dayOfWeek] ?? null,
+                    // Daftar ini jadi sumber grid DAN popup harian. Hanya field tampilan:
+                    // tanpa id, link, catatan, atau URL ubah — popup ini murni info.
                     'items' => $dayItems->map(fn(WorkItem $item) => [
                         'title' => $item->title,
+                        'project' => $item->project?->name,
+                        'section' => $item->section,
                         'pic' => $item->allPics()->pluck('name')->implode(' · ') ?: null,
+                        'progress' => $item->progress,
+                        'priority' => $item->priority,
+                        'focus' => $item->computedFocus(),
+                        'done' => $item->progress === 'Done',
                         'color' => Project::colorFor($item->project),
                         'text' => Project::contrastTextFor(Project::colorFor($item->project)),
-                    ]),
+                    ])->values(),
                 ];
             });
         });
+
+        // Data popup harian (satu JSON untuk seluruh grid), pola sama dengan Timeline
+        // Calendar dashboard tetapi read-only. Dibangun dari item yang SUDAH lolos
+        // visibleTo() di atas, jadi popup tidak pernah memuat lebih dari yang tampil di grid.
+        $dayPopups = $weeks->flatten(1)->mapWithKeys(fn(array $cell) => [
+            $cell['key'] => [
+                'label' => $cell['date']->translatedFormat('l, j F Y'),
+                'rhythm' => $cell['rhythm'] ? Arr::only($cell['rhythm'], ['focus', 'mode', 'hours']) : null,
+                'items' => $cell['items']->all(),
+            ],
+        ]);
 
         $projects = Project::query()->visibleTo($viewer)->orderBy('name')->get(['id', 'name', 'color']);
         $visibleItemIds = WorkItem::query()->visibleTo($viewer)->select('work_items.id');
@@ -150,6 +171,7 @@ class WorkTrackerController extends Controller
 
         return view('employee.work-tracker.calendar', [
             'weeks' => $weeks,
+            'dayPopups' => $dayPopups,
             'anchor' => $anchor,
             'projects' => $projects,
             'picOptions' => $picOptions,
