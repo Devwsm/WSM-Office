@@ -33,7 +33,8 @@ class PublicSitePagesTest extends TestCase
             ->assertSee('Rilisan pilihan')
             ->assertSee('Aku Harus Pergi')
             ->assertSee('https://mapoffeelings.com/', false)
-            ->assertSee('593', false)
+            ->assertSee('600', false)
+            ->assertSee('477', false)
             ->assertSee('3.3', false);
     }
 

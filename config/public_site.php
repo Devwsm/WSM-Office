@@ -30,11 +30,11 @@ return [
 
     // Angka dari whisnusantika.com. `value` + `suffix` ditampilkan; `decimals`
     // dipakai animasi hitung naik. Perbarui bila angkanya sudah jauh berubah.
-    'stats_note' => 'Angka per Oktober 2026, sumber whisnusantika.com.',
+    'stats_note' => 'Angka per Desember 2026, sumber whisnusantika.com.',
     'stats' => [
-        ['label' => 'YouTube Subscribers', 'value' => 593, 'suffix' => 'K+', 'decimals' => 0],
+        ['label' => 'YouTube Subscribers', 'value' => 600, 'suffix' => 'K+', 'decimals' => 0],
         ['label' => 'Spotify Monthly Listeners', 'value' => 3.3, 'suffix' => 'M+', 'decimals' => 1],
-        ['label' => 'Instagram Followers', 'value' => 443, 'suffix' => 'K+', 'decimals' => 0],
+        ['label' => 'Instagram Followers', 'value' => 477, 'suffix' => 'K+', 'decimals' => 0],
     ],
 
     'album' => [
