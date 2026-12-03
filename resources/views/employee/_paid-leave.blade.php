@@ -31,14 +31,16 @@
     $resetInfo = $me->nextWorkAnniversaryOccurrence();
 @endphp
 
-<div class="mb-3.5 rounded-wsm-lg bg-brand-lime p-4.5 text-[#13220d] sm:p-5">
+<div class="app-deco rounded-wsm-lg bg-brand-lime p-5 text-[#13220d] sm:p-6">
     @if ($me->join_date)
         <div class="grid grid-cols-1 items-center gap-3.5 sm:grid-cols-[1fr_auto]">
             <div>
-                <span class="text-[10px] font-black uppercase tracking-wide text-[#315111]">Paid Leave</span>
-                <strong class="mt-1 block text-[34px] leading-none font-black tracking-[-1px]">{{ $remaining }}
+                <span
+                    class="inline-flex items-center gap-2 rounded-full bg-black/8 px-3 py-1 text-[10px] font-black uppercase tracking-[0.09em] text-[#315111]">Paid
+                    Leave</span>
+                <strong class="mt-3 block text-[40px] leading-none font-black tracking-[-0.04em]">{{ $remaining }}
                     hari</strong>
-                <div class="mt-1.5 text-[11px] leading-relaxed text-[#13220d]/75">
+                <div class="mt-2 text-[11px] leading-relaxed text-[#13220d]/75">
                     dari {{ $entitlement }} hari tersedia · {{ $used }} sudah terpakai<br>
                     Sisa hangus & reset pada anniversary join date:
                     <strong>{{ $resetInfo ? $resetInfo['date']->translatedFormat('d F Y') : '-' }}</strong>

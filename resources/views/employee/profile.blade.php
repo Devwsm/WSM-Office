@@ -166,7 +166,7 @@
     {{-- Security — tombol pembuka modal ganti password. `open` mulai true kalau
         server baru saja menolak isian (error harus tetap kelihatan) atau
         password masih sementara. --}}
-    <div class="card-wsm-white mb-3.5" x-data="{ open: {{ $passwordHasErrors || $user->must_change_password ? 'true' : 'false' }} }" @keydown.escape.window="open = false">
+    <div class="app-card mb-3.5" x-data="{ open: {{ $passwordHasErrors || $user->must_change_password ? 'true' : 'false' }} }" @keydown.escape.window="open = false">
         <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
                 <p class="text-sm font-extrabold">Security</p>
@@ -233,7 +233,7 @@
     {{-- Personal Colors. Teks hex & swatch saling sinkron; halaman ini ikut berubah
         langsung (pratinjau), tapi baru tersimpan setelah "Simpan Warna".
         "Reset" menghapus warna tersimpan dan mengembalikan bawaan WSM. --}}
-    <div class="card-wsm-white mt-3.5" x-data="{
+    <div class="app-card mt-3.5" x-data="{
         colors: @js($colorsInit),
         vars: { background: '--color-cream', primary: '--color-ink', success: '--color-brand-green', attention: '--color-brand-yellow', danger: '--color-brand-red', leave: '--color-brand-lime' },
         valid(v) { return /^#[0-9a-fA-F]{6}$/.test(v || ''); },

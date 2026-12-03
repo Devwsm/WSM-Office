@@ -32,7 +32,7 @@
     </div>
 
     {{-- Form ajukan --}}
-    <div class="card-wsm-white mb-6" x-data="{
+    <div class="app-card mb-6" x-data="{
         type: 'cuti_tahunan',
         start: '',
         end: '',
@@ -52,7 +52,7 @@
             return this.type === 'cuti_tahunan' && this.workDays > {{ $remainingLeave }};
         },
     }">
-        <p class="mb-3.5 text-xs font-extrabold uppercase tracking-wide text-[#5e5952]">Ajukan Baru</p>
+        <p class="app-label mb-3.5">Ajukan Baru</p>
         <form method="POST" action="{{ route('employee.leave.store') }}" class="grid gap-3">
             @csrf
             <select name="type" x-model="type" class="input-wsm">
@@ -81,9 +81,9 @@
     </div>
 
     {{-- Riwayat --}}
-    <p class="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-[#5e5952]">Riwayat Pengajuan</p>
+    <p class="app-label mb-2.5">Riwayat Pengajuan</p>
     @if ($rows->isEmpty())
-        <div class="card-wsm-white text-center">
+        <div class="app-card text-center">
             <p class="text-xs text-muted">Belum ada pengajuan.</p>
         </div>
     @else

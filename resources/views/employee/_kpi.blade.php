@@ -13,9 +13,9 @@
     fitur belum jadi.
     ---------------------------------------------------------------------
 --}}
-<div class="card-wsm-white mb-3.5">
-    <div class="mb-2.5 flex items-center justify-between gap-3">
-        <p class="text-xs font-extrabold uppercase tracking-wide text-[#5e5952]">My KPI</p>
+<div class="app-card">
+    <div class="mb-4 flex items-center justify-between gap-3">
+        <p class="app-label" style="--dot:var(--color-brand-green)">My KPI</p>
         @if ($kpis->isNotEmpty())
             <span class="badge-wsm-blue">{{ $kpis->count() }} active</span>
         @endif
@@ -24,10 +24,10 @@
     @if ($kpis->isEmpty())
         <p class="text-xs text-muted">KPI belum diset oleh Owner / Manajer.</p>
     @else
-        <div class="grid gap-2.5 sm:grid-cols-2">
+        <div class="grid gap-3 sm:grid-cols-2">
             @foreach ($kpis as $kpi)
                 @php $pct = min(100, max(0, $kpi->achievementPct())); @endphp
-                <article class="rounded-2xl border border-line bg-white p-3.5">
+                <article class="app-tile">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <span class="text-[10px] font-extrabold uppercase tracking-wide text-muted">
@@ -45,7 +45,7 @@
                             / {{ \App\Models\Kpi::formatNumber($kpi->target) }} {{ $kpi->unit }}
                         </small>
                     </p>
-                    <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#eee8df]">
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-white">
                         <div class="h-full rounded-full {{ $kpi->progressBarClass() }}"
                             style="width: {{ $pct }}%">
                         </div>

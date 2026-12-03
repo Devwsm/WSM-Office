@@ -18,19 +18,29 @@
 @extends('layouts.employee', ['title' => 'Home', 'navActive' => 'home'])
 
 @section('content')
-    <div class="employee-hero mb-7">
-        <h1 class="text-[44px] font-black leading-[0.98] tracking-tight">Halo, {{ explode(' ', auth()->user()->name)[0] }} 👋
-        </h1>
-        <p class="mt-1 text-[15px] text-muted">{{ now()->translatedFormat('l, d F Y') }}</p>
-        {{-- Fase 8: job title + divisi di bawah tanggal, cuma muncul kalau
-             dua-duanya keisi (kolomnya udah ada dari Fase 2, sebelumnya
-             cuma dipakai di halaman Karyawan Owner & kartu Profile). --}}
+    @php
+        $heroHour = now()->hour;
+        $heroGreet = match (true) {
+            $heroHour < 11 => 'Selamat pagi',
+            $heroHour < 15 => 'Selamat siang',
+            $heroHour < 18 => 'Selamat sore',
+            default => 'Selamat malam',
+        };
+    @endphp
+    <section class="employee-hero app-hero">
+        <p class="app-hero-eyebrow">{{ $heroGreet }} · {{ now()->translatedFormat('l, d F Y') }}</p>
+        <h1 class="app-hero-title">Halo, {{ explode(' ', auth()->user()->name)[0] }} <span class="app-wave">👋</span></h1>
         @if (auth()->user()->job_title || auth()->user()->division)
-            <p class="mt-1 text-[12px] font-semibold text-[#8c8578]">
-                {{ auth()->user()->job_title }}{{ auth()->user()->job_title && auth()->user()->division ? ' · ' : '' }}{{ auth()->user()->division }}
-            </p>
+            <div class="mt-3 flex flex-wrap gap-1.5">
+                @if (auth()->user()->job_title)
+                    <span class="app-chip">{{ auth()->user()->job_title }}</span>
+                @endif
+                @if (auth()->user()->division)
+                    <span class="app-chip">{{ auth()->user()->division }}</span>
+                @endif
+            </div>
         @endif
-    </div>
+    </section>
 
     {{-- Polish (2026-09-13, dari audit prototype v32) -- posisi kartu
          "Info dari Owner" (memo) DIPINDAH ke sini, tepat setelah hero,
@@ -42,9 +52,9 @@
         $visibleMemos = $memos->reject(fn($m) => $m->isHiddenBy($me))->take(4);
         $hiddenMemoCount = $memos->filter(fn($m) => $m->isHiddenBy($me))->count();
     @endphp
-    <div x-data="{ showHidden: false }" class="card-wsm-white">
-        <div class="mb-1.5 flex items-center justify-between gap-3">
-            <p class="text-xs font-extrabold uppercase tracking-wide text-[#5e5952]">Info dari Owner</p>
+    <div x-data="{ showHidden: false }" class="app-card">
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <p class="app-label">Info dari Owner</p>
             @if ($hiddenMemoCount > 0)
                 <button type="button" @click="showHidden = !showHidden"
                     class="text-[10px] font-extrabold text-muted underline decoration-dotted"
@@ -55,7 +65,7 @@
         @if ($memos->isEmpty())
             <p class="text-xs text-muted">Belum ada memo.</p>
         @else
-            <div class="grid gap-2.5">
+            <div class="grid gap-3">
                 @foreach ($visibleMemos as $memo)
                     {{-- Tiap pengumuman = kartu yang bisa dibuka (dropdown). Header (tombol)
                          menampilkan judul, pengirim, cuplikan, jumlah balasan; isi lengkap,
@@ -68,7 +78,7 @@
                         $replyCount = $memo->threadMessages->count();
                     @endphp
                     <div x-data="{ open: false }"
-                        class="overflow-hidden rounded-2xl border bg-white {{ $isRead ? 'border-line' : 'border-brand-blue-light ring-1 ring-brand-blue-light/40' }}">
+                        class="overflow-hidden rounded-3xl border {{ $isRead ? 'border-[#eee8df] bg-[#faf8f3]' : 'border-brand-blue-light bg-white ring-1 ring-brand-blue-light/40' }}">
                         <button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'"
                             aria-controls="memo-body-{{ $memo->id }}"
                             class="flex w-full items-start gap-3 p-3.5 text-left">
@@ -171,9 +181,9 @@
     {{-- Fase 8: banner cuti tim bulan ini — cuti_tahunan & izin_pribadi
          doang (izin_sakit privat, sengaja gak diumumin). --}}
     @if ($teamLeavesThisMonth->isNotEmpty())
-        <div class="mb-3.5 rounded-wsm-lg border border-line bg-white p-4">
-            <p class="text-[11px] font-extrabold uppercase tracking-wide text-[#5e5952]">Cuti Tim Bulan Ini</p>
-            <div class="mt-2 grid gap-1.5">
+        <div class="app-card">
+            <p class="app-label">Cuti Tim Bulan Ini</p>
+            <div class="mt-3 grid gap-2">
                 @foreach ($teamLeavesThisMonth as $leave)
                     <p class="text-xs text-muted">
                         <strong class="text-ink">{{ $leave->user->name }}</strong> — {{ $leave->typeLabel() }},
@@ -188,7 +198,7 @@
     @endif
 
     @if ($forgottenAttendance)
-        <div class="mb-3.5 rounded-wsm-lg border border-[#f1c7c2] bg-[#fff0ee] p-4 text-[#a83d35]">
+        <div class="rounded-3xl border border-[#f1c7c2] bg-[#fff0ee] p-4 text-[#a83d35]">
             <p class="text-xs font-black"><x-icon name="alert" class="mr-1 inline-block h-3.5 w-3.5 align-[-2px]" />
                 {{ $forgottenAttendance->auto_closed ? 'Absen pulang tanggal' : 'Kamu belum absen pulang tanggal' }}
                 {{ $forgottenAttendance->date->translatedFormat('d F Y') }}
@@ -200,9 +210,10 @@
     @endif
 
     @if ($todayLeave)
-        <div class="rounded-wsm-lg bg-brand-blue p-6 text-white mb-3.5">
-            <span class="text-[11px] font-black uppercase tracking-wide text-white/75">Status Kehadiran</span>
-            <p class="mt-3 text-2xl font-black">Kamu sedang {{ $todayLeave->typeLabel() }} hari ini</p>
+        <div class="app-status-card app-deco bg-brand-blue text-white">
+            <span class="app-status-pill">Status Kehadiran</span>
+            <p class="mt-4 text-[26px] leading-tight font-black tracking-tight">Kamu sedang {{ $todayLeave->typeLabel() }}
+                hari ini</p>
             <p class="mt-1 text-xs text-white/70">
                 {{ $todayLeave->start_date->translatedFormat('d M Y') }}
                 @if (!$todayLeave->start_date->isSameDay($todayLeave->end_date))
@@ -216,8 +227,8 @@
     @else
         {{-- Fase 7: ringkasan sesi hari ini, cuma muncul kalau udah ada >1 sesi (mode Lapangan/Gigs) --}}
         @if ($sessions->count() > 1)
-            <div class="card-wsm-white mb-3.5">
-                <p class="mb-2 text-xs font-extrabold uppercase tracking-wide text-[#5e5952]">Sesi Hari Ini</p>
+            <div class="app-card mb-3.5">
+                <p class="app-label mb-2">Sesi Hari Ini</p>
                 <div class="grid gap-1.5">
                     @foreach ($sessions as $session)
                         <div class="flex items-center justify-between text-xs">
@@ -245,7 +256,7 @@
             officeName: {{ \Illuminate\Support\Js::from($officeSetting->office_name) }},
             radiusMeters: {{ \Illuminate\Support\Js::from($officeSetting->radius_meters) }},
             hasClockIn: {{ \Illuminate\Support\Js::from((bool) ($attendance?->clock_in_at && !$attendance?->clock_out_at)) }},
-        })" id="attendance-card" class="mb-3.5 scroll-mt-6">
+        })" id="attendance-card" class="scroll-mt-6">
 
             {{-- Form tersembunyi — hidden input diisi dari JS pas user konfirmasi di modal --}}
             <form x-ref="clockInForm" method="POST" action="{{ route('employee.attendance.clockIn') }}" class="hidden">
@@ -257,7 +268,8 @@
                 <input type="hidden" name="accuracy">
                 <input type="hidden" name="photo">
             </form>
-            <form x-ref="clockOutForm" method="POST" action="{{ route('employee.attendance.clockOut') }}" class="hidden">
+            <form x-ref="clockOutForm" method="POST" action="{{ route('employee.attendance.clockOut') }}"
+                class="hidden">
                 @csrf
                 <input type="hidden" name="lat">
                 <input type="hidden" name="lng">
@@ -267,9 +279,9 @@
 
             @if ($attendance?->clock_out_at && !$canStartNewSession)
                 {{-- Selesai (Kantor/WFH, gak bisa sesi baru) --}}
-                <div class="rounded-wsm-lg bg-[#d7d1c8] p-6 text-[#5e5952]">
-                    <span class="text-[11px] font-black uppercase tracking-wide text-[#5e5952]/75">Status Kehadiran</span>
-                    <p class="mt-3 text-2xl font-black">Absensi Hari Ini Selesai</p>
+                <div class="app-status-card bg-[#e4dfd5] text-[#4a463f]">
+                    <span class="app-status-pill">Status Kehadiran</span>
+                    <p class="mt-4 text-[26px] leading-tight font-black tracking-tight">Absensi Hari Ini Selesai</p>
                     <p class="mt-1 text-xs">
                         Masuk {{ $attendance->clock_in_at->format('H:i') }} · Pulang
                         {{ $attendance->clock_out_at->format('H:i') }}
@@ -290,9 +302,9 @@
                      tombol, (3) metric-grid Working Hours Today/This
                      Month di bawah (tetap posisinya, cuma teksnya
                      dibesarin — lihat komentar metric-grid). --}}
-                <div class="rounded-wsm-lg p-6 text-white" :class="hasClockIn ? 'bg-brand-green' : 'bg-brand-blue'">
-                    <span class="text-[11px] font-black uppercase tracking-wide text-white/75">Status Kehadiran</span>
-                    <p class="mt-3 text-2xl font-black"
+                <div class="app-status-card app-deco text-white" :class="hasClockIn ? 'bg-brand-green' : 'bg-brand-blue'">
+                    <span class="app-status-pill">Status Kehadiran</span>
+                    <p class="mt-4 text-[26px] leading-tight font-black tracking-tight"
                         x-text="hasClockIn ? 'Sedang Bekerja' : (({{ \Illuminate\Support\Js::from($canStartNewSession && $sessions->isNotEmpty()) }}) ? 'Mau Absen Sesi Baru?' : 'Belum Absen')">
                     </p>
                     @if ($attendance?->clock_in_at && !$attendance?->clock_out_at)
@@ -305,31 +317,31 @@
                          44px -> 56px biar proporsinya kerasa kayak
                          prototype (`.clock{font-size:54px}`). --}}
                     <div x-data="liveClock()" class="mt-4 border-t border-white/20 pt-4">
-                        <div class="text-[56px] font-black leading-none tracking-tight" x-text="time">--:--:--</div>
+                        <div class="app-clock" x-text="time">--:--:--</div>
                         <p class="mt-1 text-xs text-white/70">{{ now()->translatedFormat('l, d F Y') }}</p>
                     </div>
                 </div>
 
-                <div class="card-wsm-white mt-3.5">
-                    <p class="mb-3 text-xs font-extrabold uppercase tracking-wide text-[#5e5952]">Menu Absensi</p>
+                <div class="app-card mt-4">
+                    <p class="app-label mb-4">Menu Absensi</p>
 
                     {{-- Pilihan mode, cuma sebelum absen masuk --}}
                     <div class="mode-toggle-wsm" x-show="!hasClockIn">
                         <button type="button" @click="mode = 'kantor'" class="mode-toggle-wsm-btn"
                             :class="mode === 'kantor' ? 'active' : ''">
-                            🏢 Kantor
+                            <span aria-hidden="true">🏢</span> Kantor
                         </button>
                         <button type="button" @click="mode = 'wfh'" class="mode-toggle-wsm-btn"
                             :class="mode === 'wfh' ? 'active' : ''">
-                            🏠 WFH
+                            <span aria-hidden="true">🏠</span> WFH
                         </button>
                         <button type="button" @click="mode = 'lapangan'" class="mode-toggle-wsm-btn"
                             :class="mode === 'lapangan' ? 'active' : ''">
-                            🚗 Lapangan
+                            <span aria-hidden="true">🚗</span> Lapangan
                         </button>
                         <button type="button" @click="mode = 'gigs'" class="mode-toggle-wsm-btn"
                             :class="mode === 'gigs' ? 'active' : ''">
-                            🎤 Gigs
+                            <span aria-hidden="true">🎤</span> Gigs
                         </button>
                     </div>
                     <p class="mt-1.5 text-[11px] text-muted"
@@ -353,7 +365,7 @@
                     @endif
 
                     {{-- Status geo + tombol test lokasi --}}
-                    <div class="geo-status-wsm mt-3.5">
+                    <div class="geo-status-wsm mt-3">
                         <div class="min-w-0">
                             <strong class="block text-xs text-ink">📍 Geo Tag</strong>
                             <span class="mt-0.5 block text-[11px] text-muted" x-show="!geo">
@@ -374,7 +386,7 @@
                     </div>
 
                     {{-- Foto selfie opsional --}}
-                    <div class="mt-3.5 rounded-2xl border border-line bg-white p-3.5">
+                    <div class="mt-3">
                         <div class="flex items-center gap-3">
                             <div
                                 class="grid h-14 w-14 flex-none place-items-center overflow-hidden rounded-2xl bg-[#ece7df] text-[10px] font-black text-muted">
@@ -404,11 +416,11 @@
 
                     {{-- Tombol utama --}}
                     <button type="button" x-show="!hasClockIn" @click="openConfirm('clockIn')" :disabled="geoLoading"
-                        class="mt-4 w-full rounded-wsm bg-ink py-4 text-sm font-extrabold text-white transition hover:bg-black">
+                        class="app-cta mt-5 bg-ink hover:bg-black">
                         Absen Masuk
                     </button>
                     <button type="button" x-show="hasClockIn" @click="openConfirm('clockOut')" :disabled="geoLoading"
-                        class="mt-4 w-full rounded-wsm bg-brand-green py-4 text-sm font-extrabold text-white transition hover:brightness-110">
+                        class="app-cta mt-5 bg-brand-green hover:brightness-110">
                         Absen Pulang
                     </button>
                 </div>
@@ -431,7 +443,7 @@
 
                     <div class="wsm-map" x-ref="mapEl"></div>
 
-                    <div class="mt-3.5 rounded-2xl border border-line bg-white p-3.5">
+                    <div class="mt-3">
                         <template x-if="mode === 'kantor'">
                             <p class="text-xs"
                                 :class="withinRadius === false ? 'text-[#a83d35] font-extrabold' : 'text-ink'">
@@ -477,7 +489,7 @@
          (2026-09-29, revisi) dari text-2xl (24px) ke text-4xl bawaan
          stat-wsm-value (36px) — sebelumnya di-override lebih kecil,
          padahal prototype `.metric-card strong{font-size:38px}`. --}}
-    <div class="mb-3.5 grid grid-cols-2 gap-2.5">
+    <div class="grid grid-cols-2 gap-3">
         {{-- Fix (2026-09-15) — dulu statis, cuma ke-hitung sekali pas
              halaman di-render, jadi diam gak jalan selama "Sedang
              Bekerja" sampai di-refresh manual. Sekarang `x-data` nge-tick
@@ -486,11 +498,13 @@
              fixed) — lihat `workingHoursToday()` di resources/js/attendance.js.
              Kalau gak ada sesi terbuka, angkanya statis kayak semula
              (gak ada yang perlu di-tick). --}}
-        <div class="stat-wsm-yellow min-h-0! p-4!" x-data="workingHoursToday({
+        <div class="stat-wsm-yellow app-metric min-h-0! gap-5" x-data="workingHoursToday({
             baseMinutes: {{ \Illuminate\Support\Js::from($workedMinutesTodayBase) }},
             openClockInAt: {{ \Illuminate\Support\Js::from($openSessionClockInAt) }},
         })">
-            <span class="stat-wsm-label">Working Hours Today</span>
+            <div class="flex items-start justify-between gap-2"><span class="stat-wsm-label">Working Hours
+                    Today</span><span class="app-icon-bubble h-8! w-8!"><x-icon name="clock" class="h-4 w-4" /></span>
+            </div>
             <div>
                 <strong class="stat-wsm-value"><span
                         x-text="hoursLabel">{{ number_format($workedMinutesToday / 60, 1) }}</span><span
@@ -498,8 +512,9 @@
                 <p class="stat-wsm-note mt-1">{{ $sessions->count() }} session</p>
             </div>
         </div>
-        <div class="stat-wsm-green min-h-0! p-4!">
-            <span class="stat-wsm-label">This Month</span>
+        <div class="stat-wsm-green app-metric min-h-0! gap-5">
+            <div class="flex items-start justify-between gap-2"><span class="stat-wsm-label">This Month</span><span
+                    class="app-icon-bubble h-8! w-8!"><x-icon name="calendar" class="h-4 w-4" /></span></div>
             <div>
                 <strong class="stat-wsm-value">{{ $daysPresentThisMonth }}</strong>
                 <p class="stat-wsm-note mt-1">hari tercatat hadir</p>
@@ -536,20 +551,20 @@
          di Home (padanan historyCards(id,5) di prototype), lepas dari
          halaman Riwayat penuh (bottom-nav). Pakai partial yang sama
          dengan employee/attendance/history.blade.php. --}}
-    <div class="employee-section mt-3.5">
-        <div class="mb-2.5 flex items-center justify-between gap-3">
-            <p class="text-xs font-extrabold uppercase tracking-wide text-[#5e5952]">Latest Attendance</p>
+    <div class="employee-section">
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <p class="app-label">Latest Attendance</p>
             <a href="{{ route('employee.attendance.history') }}" class="btn-wsm-white py-2! px-3.5! text-[10px]!">
                 Lihat semua
             </a>
         </div>
 
         @if ($latestAttendance->isEmpty())
-            <div class="card-wsm-white text-center">
+            <div class="app-card text-center">
                 <p class="text-xs text-muted">Belum ada riwayat.</p>
             </div>
         @else
-            <div class="grid gap-2.5">
+            <div class="grid gap-3">
                 @foreach ($latestAttendance as $row)
                     @include('employee.attendance._history-card', [
                         'row' => $row,

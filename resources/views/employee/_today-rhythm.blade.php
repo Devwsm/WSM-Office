@@ -18,14 +18,17 @@
 @endphp
 
 @if ($todayRhythm)
-    <div class="mb-3.5 flex items-center justify-between gap-3 rounded-wsm-lg bg-ink p-4.5 text-white">
+    <div class="app-deco flex items-center justify-between gap-3 rounded-wsm-lg bg-ink p-5 text-white">
         <div class="min-w-0">
-            <span class="text-[10px] font-black uppercase tracking-wide text-white/55">Today's Work Rhythm</span>
-            <p class="mt-1 truncate text-base font-black leading-tight">{{ $todayRhythm['focus'] }}</p>
-            <p class="mt-0.5 text-[11px] text-white/65">{{ $todayRhythm['mode'] }} · {{ $todayRhythm['hours'] }}</p>
+            <span
+                class="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.09em] text-white/60"><i
+                    class="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-lime"></i>Today's Work Rhythm</span>
+            <p class="mt-2 truncate text-xl font-black leading-tight tracking-tight">{{ $todayRhythm['focus'] }}</p>
+            <p class="mt-1 text-[11px] font-semibold text-white/65">{{ $todayRhythm['mode'] }} ·
+                {{ $todayRhythm['hours'] }}</p>
         </div>
         <a href="{{ route('employee.workTracker.calendar') }}"
-            class="grid h-9 w-9 flex-none place-items-center rounded-2xl bg-white/12 text-base"><x-icon
-                name="arrow-up-right" class="h-4 w-4" /></a>
+            class="grid h-10 w-10 flex-none place-items-center rounded-full bg-white/12 text-base transition hover:bg-white/20"
+            aria-label="Buka kalender tim"><x-icon name="arrow-up-right" class="h-4 w-4" /></a>
     </div>
 @endif

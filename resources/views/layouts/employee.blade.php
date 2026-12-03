@@ -219,7 +219,9 @@
                 </div>
             </div>
 
-            @yield('content')
+            <main class="app-stack">
+                @yield('content')
+            </main>
         </div>
 
         <nav class="bottom-nav-wsm">

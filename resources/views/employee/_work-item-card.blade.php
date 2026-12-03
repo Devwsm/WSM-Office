@@ -40,13 +40,13 @@
 @endphp
 
 <article
-    class="mb-2 rounded-2xl border {{ $overdue ? 'border-[#f1c7c2] bg-[#fff8f7]' : ($item->progress === 'Follow Up' ? 'border-[#f3e3ae] bg-[#fffdf6]' : 'border-line bg-white') }} p-3.5">
-    <div class="mb-2 flex items-start justify-between gap-2.5">
+    class="rounded-3xl border border-l-[5px] p-4 {{ $overdue ? 'border-[#f1c7c2] border-l-brand-red bg-[#fff8f7]' : ($item->progress === 'Follow Up' ? 'border-[#f3e3ae] border-l-brand-yellow bg-[#fffdf6]' : ($item->progress === 'Done' ? 'border-line border-l-brand-green bg-white' : ($item->progress === 'On Development' ? 'border-line border-l-brand-blue bg-white' : 'border-line border-l-[#d9d3c8] bg-white'))) }} shadow-[0_14px_30px_-24px_rgba(16,16,16,0.3)]">
+    <div class="mb-3 flex items-start justify-between gap-2.5">
         <div class="min-w-0">
             <p class="text-[10px] font-extrabold uppercase tracking-wide text-muted">
                 {{ $item->project?->name ?? 'General WSM' }} · {{ $item->section }}
             </p>
-            <h3 class="mt-0.5 truncate text-sm font-black">{{ $item->title }}</h3>
+            <h3 class="mt-1 truncate text-[15px] font-black tracking-tight">{{ $item->title }}</h3>
         </div>
         <span class="{{ $progressBadgeClass }} flex-none">{{ $item->progress }}</span>
     </div>
@@ -70,14 +70,15 @@
         $coPics = $item->allPics()->reject(fn($u) => $u->id === auth()->id());
     @endphp
     @if ($coPics->isNotEmpty())
-        <p class="mt-2 text-[10px] font-bold text-muted">Bersama: {{ $coPics->pluck('name')->implode(', ') }}</p>
+        <p class="mt-3 text-[11px] font-bold text-muted">Bersama: {{ $coPics->pluck('name')->implode(', ') }}</p>
     @endif
     @if ($item->notes)
-        <p class="mt-2 text-[11px] leading-relaxed text-[#5e5952]">{{ $item->notes }}</p>
+        <p class="mt-3 rounded-2xl bg-[#f6f3ec] px-3.5 py-3 text-[12px] leading-relaxed text-[#4d4943]">
+            {{ $item->notes }}</p>
     @endif
 
     @if (($editable ?? true) && $item->hasPic((int) auth()->id()))
-        <div class="mt-3 flex items-center gap-2" x-data="{ noteOpen: false }" @keydown.escape.window="noteOpen = false">
+        <div class="mt-4 flex items-center gap-2" x-data="{ noteOpen: false }" @keydown.escape.window="noteOpen = false">
             <form method="POST" action="{{ route('employee.workItems.progress', $item) }}" class="min-w-0 flex-1">
                 @csrf
                 @method('PATCH')

@@ -22,12 +22,11 @@
     ---------------------------------------------------------------------
 --}}
 @if ($teamMoments->isNotEmpty())
-    <div class="card-wsm-white mb-3.5">
-        <p class="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-[#5e5952]">Team Moments</p>
-        <div class="grid gap-2">
+    <div class="app-card">
+        <p class="app-label mb-4" style="--dot:var(--color-brand-red)">Team Moments</p>
+        <div class="grid gap-2.5">
             @foreach ($teamMoments as $row)
-                <div
-                    class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white px-3.5 py-2.5">
+                <div class="app-tile flex items-center justify-between gap-3 py-3!">
                     <div class="min-w-0">
                         <strong class="block truncate text-xs font-black">
                             {{ $row['type'] === 'birthday' ? '🎂' : '🎉' }} {{ $row['user']->name }}
@@ -39,7 +38,8 @@
                             @endif
                         </span>
                     </div>
-                    <strong class="flex-none text-xs">{{ $row['date']->translatedFormat('d M') }}</strong>
+                    <strong
+                        class="flex-none rounded-full bg-white px-2.5 py-1 text-[11px]">{{ $row['date']->translatedFormat('d M') }}</strong>
                 </div>
             @endforeach
         </div>

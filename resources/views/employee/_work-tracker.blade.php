@@ -19,25 +19,25 @@
     notifikasi kondisional kayak Team Moments.
     ---------------------------------------------------------------------
 --}}
-<div id="my-work-tracker" class="employee-section mb-3.5 scroll-mt-4">
-    <div class="employee-section-head mb-2.5 flex items-center justify-between gap-3">
+<div id="my-work-tracker" class="employee-section scroll-mt-4">
+    <div class="employee-section-head mb-4 flex items-center justify-between gap-3">
         <div>
-            <h2 class="text-lg font-black">My Work Tracker</h2>
-            <span class="text-[11px] text-muted">
+            <h2 class="text-xl font-black tracking-tight">My Work Tracker</h2>
+            <span class="mt-0.5 block text-[11px] font-semibold text-muted">
                 {{ $openWorkItems->count() }} open · {{ $doneWorkItemsCount }} done
             </span>
         </div>
         <a href="{{ route('employee.workTracker.calendar') }}"
-            class="flex-none rounded-2xl border border-line bg-white px-3 py-2 text-[10px] font-extrabold text-ink">
+            class="flex-none rounded-full border border-line bg-white px-3.5 py-2.5 text-[11px] font-extrabold text-ink shadow-[0_8px_18px_-14px_rgba(16,16,16,0.4)] transition hover:bg-cream">
             <x-icon name="calendar" class="mr-1 inline-block h-3.5 w-3.5 align-[-2px]" /> Shared Calendar
         </a>
     </div>
 
-    <div>
+    <div class="grid gap-3">
         @forelse ($openWorkItems->take(8) as $item)
             @include('employee._work-item-card', ['item' => $item])
         @empty
-            <div class="card-wsm-white text-center text-xs text-muted">
+            <div class="app-card text-center text-xs text-muted">
                 Tidak ada item aktif.
             </div>
         @endforelse
@@ -46,14 +46,16 @@
     {{-- 2026-10-11 — riwayat task selesai. Ubah statusnya untuk membuka kembali
         task yang tidak sengaja ditandai Done. --}}
     @if (($doneWorkItems ?? collect())->isNotEmpty())
-        <details class="mt-2 rounded-2xl border border-line bg-white/60 p-3">
+        <details class="mt-3 rounded-3xl border border-line bg-white/60 p-3.5">
             <summary class="cursor-pointer text-[11px] font-extrabold text-muted">
                 Lihat item selesai ({{ $doneWorkItems->count() }} terbaru dari {{ $doneWorkItemsCount }})
             </summary>
             <p class="mb-2 mt-2 text-[10px] text-muted">Salah tandai selesai? Ubah statusnya untuk membuka kembali.</p>
-            @foreach ($doneWorkItems as $item)
-                @include('employee._work-item-card', ['item' => $item])
-            @endforeach
+            <div class="grid gap-3">
+                @foreach ($doneWorkItems as $item)
+                    @include('employee._work-item-card', ['item' => $item])
+                @endforeach
+            </div>
         </details>
     @endif
 </div>

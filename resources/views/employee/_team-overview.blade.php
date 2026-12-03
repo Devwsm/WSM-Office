@@ -10,15 +10,17 @@
     ---------------------------------------------------------------------
 --}}
 @if (auth()->user()->isManajer() || auth()->user()->isOwner())
-    <div class="employee-section mt-3.5">
-        <p class="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-[#5e5952]">Tim Saya</p>
-        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <a href="{{ route('manajer.team.attendance') }}" class="card-wsm-white block">
-                <strong class="text-sm">Absensi Tim</strong>
+    <div class="employee-section">
+        <p class="app-label mb-3" style="--dot:var(--color-ink)">Tim Saya</p>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <a href="{{ route('manajer.team.attendance') }}" class="app-card block transition hover:-translate-y-0.5">
+                <span class="flex items-center justify-between gap-2"><strong class="text-sm">Absensi Tim</strong><x-icon
+                        name="arrow-up-right" class="h-4 w-4 text-muted" /></span>
                 <p class="mt-1 text-[11px] text-muted">Siapa yang belum absen, lagi cuti, atau lembur hari ini.</p>
             </a>
-            <a href="{{ route('manajer.team.work') }}" class="card-wsm-white block">
-                <strong class="text-sm">Progress Kerja Tim</strong>
+            <a href="{{ route('manajer.team.work') }}" class="app-card block transition hover:-translate-y-0.5">
+                <span class="flex items-center justify-between gap-2"><strong class="text-sm">Progress Kerja
+                        Tim</strong><x-icon name="arrow-up-right" class="h-4 w-4 text-muted" /></span>
                 <p class="mt-1 text-[11px] text-muted">Task overdue dan beban kerja tiap anggota tim.</p>
             </a>
         </div>

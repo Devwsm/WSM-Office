@@ -44,7 +44,7 @@
     @endif
 
     @if ($rows->isEmpty())
-        <div class="card-wsm-white text-center">
+        <div class="app-card text-center">
             <p class="text-xs text-muted">Belum ada data absensi di bulan ini.</p>
         </div>
     @else
