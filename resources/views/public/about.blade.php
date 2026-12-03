@@ -1,63 +1,70 @@
 {{--
-    public/about.blade.php — Tentang Kami
-    ---------------------------------------------------------------------
-    Isi (pengantar, visi, misi, perjalanan) ada di config/public_site.php
-    bagian `about`. Visi & misi adalah DRAF dari pernyataan publik Whisnu;
-    konfirmasi atau ganti dengan naskah resmi tim. Tim opsional belum
-    ditampilkan (butuh foto/data resmi).
-    ---------------------------------------------------------------------
+    public/about.blade.php — Tentang Kami (aksen kuning): gaya "editorial/cerita".
+    Intro besar + fakta singkat, Visi sebagai kutipan lebar, Misi bernomor,
+    perjalanan sebagai timeline vertikal.
 --}}
-@extends('layouts.public', ['title' => 'Tentang Kami'])
-
-@php($about = config('public_site.about'))
-
+@extends('layouts.public', ['title' => 'Tentang Kami', 'accent' => 'yellow'])
+@php
+    $about = config('public_site.about');
+    $years = collect($about['timeline'])->pluck('year');
+@endphp
 @section('content')
-    <section class="mx-auto max-w-4xl px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:pt-20">
-        <span class="badge-wsm-blue wsm-rise" style="--d: 0ms">Tentang Kami</span>
-        <h1 class="wsm-rise mt-5 text-[30px] font-black leading-[1.02] tracking-tight sm:text-[40px] lg:text-[52px]"
-            style="--d: 120ms">
-            Cerita di balik Whisnu Santika Musik.
-        </h1>
-        <p class="wsm-rise mt-5 max-w-2xl text-[16px] text-muted" style="--d: 240ms">
-            {{ $about['intro'] }}
-        </p>
-    </section>
-
-    <section class="border-y border-line bg-paper px-4 py-10 sm:px-6 sm:py-14">
-        <div class="mx-auto grid max-w-4xl gap-3.5 sm:grid-cols-2">
-            <div class="card-wsm-white" data-reveal>
-                <h2 class="text-xl font-black">Visi</h2>
-                <p class="mt-2 text-sm text-muted">{{ $about['vision'] }}</p>
-            </div>
-            <div class="card-wsm-white" data-reveal data-reveal-delay="120">
-                <h2 class="text-xl font-black">Misi</h2>
-                <ul class="mt-2 grid gap-2 text-sm text-muted">
-                    @foreach ($about['mission'] as $item)
-                        <li class="flex gap-2">
-                            <span aria-hidden="true" class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-blue"></span>
-                            <span>{{ $item }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-        <div data-reveal>
-            <h2 class="text-[28px] font-black tracking-tight">Perjalanan Kami</h2>
-            <p class="mt-2 max-w-xl text-sm text-muted">{{ $about['timeline_intro'] }}</p>
-        </div>
-        <div class="mt-7 grid gap-3">
-            @foreach ($about['timeline'] as $row)
-                <div class="card-wsm-white flex items-center justify-between gap-4" data-reveal
-                    data-reveal-delay="{{ ($loop->index % 3) * 100 }}">
-                    <span class="text-sm font-black">{{ $row['year'] }}</span>
-                    <span class="text-right text-sm text-muted">{{ $row['text'] }}</span>
+    <section class="mx-auto max-w-5xl px-4 pb-14 pt-8 sm:px-6 sm:pb-20 sm:pt-12 lg:pt-16">
+        <span class="pub-eyebrow wsm-rise" style="--d: 0ms">Tentang Kami</span>
+        <h1 class="pub-title wsm-rise mt-6 max-w-4xl" style="--d: 120ms">Cerita di balik Whisnu Santika Musik.</h1>
+        <div class="mt-10 grid gap-8 lg:grid-cols-[1.4fr_0.6fr]">
+            <p class="pub-lead wsm-rise border-l-4 pl-5" style="--d: 240ms; border-color: var(--pa)">{{ $about['intro'] }}</p>
+            <dl class="wsm-rise grid grid-cols-2 gap-4 lg:grid-cols-1" style="--d: 360ms">
+                <div class="rounded-3xl p-5" style="background: var(--pa-soft)">
+                    <dt class="text-[11px] font-black uppercase tracking-widest text-[#6b5a10]">Sejak</dt>
+                    <dd class="mt-1 text-[34px] font-black leading-none tracking-tight">{{ $years->first() }}</dd>
                 </div>
-            @endforeach
+                <div class="rounded-3xl p-5" style="background: var(--pa-soft)">
+                    <dt class="text-[11px] font-black uppercase tracking-widest text-[#6b5a10]">Tonggak penting</dt>
+                    <dd class="mt-1 text-[34px] font-black leading-none tracking-tight">{{ $years->count() }}</dd>
+                </div>
+            </dl>
         </div>
     </section>
 
-    {{-- Tim (opsional) — TODO: aktifkan begitu ada foto & data tim resmi --}}
+    {{-- VISI --}}
+    <section class="px-4 py-16 sm:px-6 sm:py-24" style="background: var(--pa); color: var(--pa-fg)">
+        <div class="mx-auto max-w-5xl" data-reveal>
+            <span class="text-[11px] font-black uppercase tracking-[0.14em] opacity-80">Visi</span>
+            <p class="pub-quote mt-5">&ldquo;{{ $about['vision'] }}&rdquo;</p>
+        </div>
+    </section>
+
+    {{-- MISI --}}
+    <section class="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
+        <h2 class="pub-section-title" data-reveal>Misi</h2>
+        <ol class="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2">
+            @foreach ($about['mission'] as $item)
+                <li class="flex gap-5" data-reveal data-reveal-delay="{{ ($loop->index % 2) * 120 }}">
+                    <span class="pub-ghost-no flex-none"
+                        style="-webkit-text-stroke-color: var(--pa)">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                    <p class="pt-2 text-[16px] leading-relaxed text-[#3a362f]">{{ $item }}</p>
+                </li>
+            @endforeach
+        </ol>
+    </section>
+
+    {{-- PERJALANAN --}}
+    <section class="border-t border-line bg-paper px-4 py-16 sm:px-6 sm:py-24">
+        <div class="mx-auto max-w-4xl">
+            <div data-reveal>
+                <h2 class="pub-section-title">Perjalanan Kami</h2>
+                <p class="mt-3 max-w-xl text-[16px] text-muted">{{ $about['timeline_intro'] }}</p>
+            </div>
+            <div class="pub-timeline mt-12">
+                @foreach ($about['timeline'] as $row)
+                    <div class="pub-timeline-item" data-reveal data-reveal-delay="{{ ($loop->index % 3) * 80 }}">
+                        <span class="inline-block rounded-full px-3 py-1 text-[13px] font-black"
+                            style="background: var(--pa); color: var(--pa-fg)">{{ $row['year'] }}</span>
+                        <p class="mt-2 text-[16px] leading-relaxed text-[#3a362f]">{{ $row['text'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
 @endsection

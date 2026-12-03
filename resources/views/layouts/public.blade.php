@@ -31,7 +31,20 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-cream text-ink antialiased">
+@php
+    // Satu warna aksen per halaman (Public Site v2): [aksen, teks di atas aksen, tint lembut].
+    $accentMap = [
+        'blue' => ['#3558f4', '#ffffff', '#e8edff'],
+        'yellow' => ['#deb92e', '#2b2100', '#fff3c6'],
+        'green' => ['#27c84d', '#06260f', '#e3f8e9'],
+        'lime' => ['#b4ef4b', '#13220d', '#f0fbd4'],
+        'coral' => ['#f16c61', '#2e0b08', '#ffe7e4'],
+    ];
+    [$pa, $paFg, $paSoft] = $accentMap[$accent ?? 'blue'] ?? $accentMap['blue'];
+@endphp
+
+<body class="bg-cream text-ink antialiased"
+    style="--pa: {{ $pa }}; --pa-fg: {{ $paFg }}; --pa-soft: {{ $paSoft }}">
     @include('partials.flash-data')
 
     @php
@@ -45,11 +58,12 @@
     @endphp
 
     <header class="sticky top-0 z-20 px-4 py-4 sm:px-6">
-        <a href="{{ route('public.home') }}" class="inline-flex items-center gap-2.5">
-            <div class="grid h-10 w-10 place-items-center rounded-2xl bg-ink text-[10px] font-black text-white">
+        <a href="{{ route('public.home') }}" class="pub-header">
+            <div class="grid h-10 w-10 place-items-center rounded-full bg-ink text-[10px] font-black text-white">
                 WSM
             </div>
-            <span class="hidden text-sm font-black tracking-tight sm:inline">Whisnu Santika Musik</span>
+            <span class="text-sm font-black tracking-tight">Whisnu Santika Musik</span>
+            <i class="pub-header-dot" aria-hidden="true"></i>
         </a>
     </header>
 
@@ -57,7 +71,7 @@
         @yield('content')
     </main>
 
-    <footer class="border-t border-line px-4 pb-28 pt-10 sm:px-6">
+    <footer class="border-t-4 px-4 pb-28 pt-10 sm:px-6" style="border-color: var(--pa)">
         <div class="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-center gap-2.5">
                 <div class="grid h-9 w-9 place-items-center rounded-xl bg-ink text-[9px] font-black text-white">

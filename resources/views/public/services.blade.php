@@ -1,38 +1,46 @@
 {{--
-    public/services.blade.php — Layanan/Portofolio
-    ---------------------------------------------------------------------
-    Isi (pengantar + 4 layanan) ada di config/public_site.php bagian
-    `services`. Kalau perusahaan mau pamer hasil kerja/klien (portofolio),
-    tambahkan section terpisah di bawah — butuh materi dari tim dulu.
-    ---------------------------------------------------------------------
+    public/services.blade.php — Layanan (aksen hijau): gaya "katalog/indeks".
+    Pita hijau penuh + alur langkah, lalu daftar bernomor besar bergaris tegas.
 --}}
-@extends('layouts.public', ['title' => 'Layanan'])
-
+@extends('layouts.public', ['title' => 'Layanan', 'accent' => 'green'])
 @php($services = config('public_site.services'))
-
 @section('content')
-    <section class="mx-auto max-w-4xl px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:pt-20">
-        <span class="badge-wsm-blue wsm-rise" style="--d: 0ms">Layanan</span>
-        <h1 class="wsm-rise mt-5 text-[30px] font-black leading-[1.02] tracking-tight sm:text-[40px] lg:text-[52px]"
-            style="--d: 120ms">
-            Apa yang kami kerjakan.
-        </h1>
-        <p class="wsm-rise mt-5 max-w-2xl text-[16px] text-muted" style="--d: 240ms">
-            {{ $services['intro'] }}
-        </p>
-    </section>
-
-    <section class="border-y border-line bg-paper px-4 py-10 sm:px-6 sm:py-14">
-        <div class="mx-auto grid max-w-4xl gap-3.5 sm:grid-cols-2">
-            @foreach ($services['items'] as $item)
-                <div class="card-wsm-white wsm-lift" data-reveal data-reveal-delay="{{ ($loop->index % 2) * 120 }}">
-                    <span class="badge-wsm-{{ $item['badge'] }}">{{ $item['tag'] }}</span>
-                    <h2 class="mt-3 text-xl font-black">{{ $item['title'] }}</h2>
-                    <p class="mt-2 text-sm text-muted">{{ $item['text'] }}</p>
-                </div>
-            @endforeach
+    <section class="px-4 pb-14 pt-8 sm:px-6 sm:pb-20 sm:pt-12 lg:pt-16" style="background: var(--pa); color: var(--pa-fg)">
+        <div class="mx-auto max-w-5xl">
+            <span
+                class="inline-flex items-center rounded-full bg-black/10 px-3.5 py-1.5 text-[11px] font-black uppercase tracking-widest wsm-rise"
+                style="--d: 0ms">Layanan</span>
+            <h1 class="pub-title wsm-rise mt-6 max-w-3xl" style="--d: 120ms">Apa yang kami kerjakan.</h1>
+            <p class="wsm-rise mt-6 max-w-2xl text-[18px] leading-relaxed" style="--d: 240ms">{{ $services['intro'] }}</p>
+            <div class="pub-steps wsm-rise mt-8" style="--d: 360ms" aria-label="Alur layanan">
+                @foreach ($services['items'] as $item)
+                    <span class="pub-step"><span class="pub-step-no">{{ $loop->iteration }}</span>{{ $item['tag'] }}</span>
+                    @unless ($loop->last)
+                        <span aria-hidden="true" class="font-black">→</span>
+                    @endunless
+                @endforeach
+            </div>
         </div>
     </section>
 
-    {{-- Portofolio (opsional) — TODO: tambahkan begitu ada materi klien/hasil kerja --}}
+    <section class="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
+        <div class="border-b-2 border-ink">
+            @foreach ($services['items'] as $item)
+                <article class="pub-service" data-reveal data-reveal-delay="{{ $loop->index * 80 }}">
+                    <span class="pub-service-no">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                    <div>
+                        <h2 class="text-[26px] font-black tracking-tight sm:text-[32px]">{{ $item['title'] }}</h2>
+                        <p class="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#4d4943]">{{ $item['text'] }}</p>
+                    </div>
+                    <span class="badge-wsm-{{ $item['badge'] }} justify-self-start">{{ $item['tag'] }}</span>
+                </article>
+            @endforeach
+        </div>
+        <div class="mt-14 flex flex-wrap items-center justify-between gap-5 rounded-4xl p-7 sm:p-9"
+            style="background: var(--pa-soft)" data-reveal>
+            <p class="max-w-md text-[20px] font-black leading-tight tracking-tight">Punya ide atau kebutuhan kolaborasi?
+                Ceritakan ke kami.</p>
+            <a href="{{ route('public.contact') }}" class="btn-wsm-black">Hubungi Kami</a>
+        </div>
+    </section>
 @endsection

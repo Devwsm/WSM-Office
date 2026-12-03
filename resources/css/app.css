@@ -1134,3 +1134,556 @@ input[type="week"] {
         animation: none;
     }
 }
+
+/*
+ * ===================================================================
+ * Public Site v2 (2026-12-03) — tiap halaman publik punya "bahasa"
+ * visual sendiri, tapi satu aturan warna: dasar krem + ink, SATU warna
+ * aksen per halaman (lewat variabel --pa di <body>), jadi warna tidak
+ * saling menabrak dan halaman tidak terasa seragam.
+ *   Beranda = biru (panggung/poster)   Tentang  = kuning (cerita/editorial)
+ *   Layanan = hijau (katalog/indeks)    Karir    = lime  (papan lowongan)
+ *   Kontak  = koral (percakapan)
+ * Warna teks di atas aksen (--pa-fg) sudah dipilih agar kontras terbaca.
+ * ===================================================================
+ */
+.pub-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: 9999px;
+    background: rgba(251, 249, 244, 0.85);
+    padding: 0.375rem 1rem 0.375rem 0.375rem;
+    box-shadow: 0 10px 30px -18px rgba(16, 16, 16, 0.35);
+    backdrop-filter: blur(10px);
+}
+
+.pub-header-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--pa);
+}
+
+/* Navigasi mengikuti warna halaman aktif. */
+.floating-nav-wsm-item.active {
+    background: var(--pa);
+    color: var(--pa-fg);
+}
+
+.pub-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: var(--pa-soft);
+    padding: 0.375rem 0.875rem;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #1a1a1a;
+}
+
+.pub-eyebrow::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--pa);
+}
+
+.pub-title {
+    font-weight: 900;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    font-size: clamp(2.5rem, 9vw, 5rem);
+}
+
+.pub-lead {
+    font-size: clamp(1.0625rem, 2.4vw, 1.3125rem);
+    line-height: 1.55;
+    color: #5e5951;
+}
+
+.pub-section-title {
+    font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+}
+
+.pub-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px currentColor;
+}
+
+/* ---------- Beranda: poster ---------- */
+.pub-sticker {
+    border-radius: 28px;
+    padding: 1.25rem;
+    box-shadow: 0 24px 40px -26px rgba(16, 16, 16, 0.55);
+    rotate: var(--r, 0deg);
+}
+
+.pub-stage {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.875rem;
+}
+
+.pub-stage > :nth-child(1) {
+    grid-column: 1 / span 4;
+    --r: -2deg;
+}
+
+.pub-stage > :nth-child(2) {
+    grid-column: 5 / span 2;
+    --r: 3deg;
+    margin-top: 1.5rem;
+}
+
+.pub-stage > :nth-child(3) {
+    grid-column: 1 / span 2;
+    --r: 2deg;
+    margin-top: -0.5rem;
+}
+
+.pub-stage > :nth-child(4) {
+    grid-column: 3 / span 4;
+    --r: -1.5deg;
+}
+
+.pub-marquee {
+    overflow: hidden;
+    background: var(--color-ink);
+    color: var(--color-brand-lime);
+    border-block: 1px solid #000;
+}
+
+.pub-marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 2.5rem;
+    padding: 0.875rem 0;
+    font-size: 1.125rem;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    animation: pub-marquee 38s linear infinite;
+}
+
+.pub-marquee-track span::after {
+    content: "✦";
+    margin-left: 2.5rem;
+    color: var(--color-brand-blue-light);
+}
+
+@keyframes pub-marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.pub-stats {
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+    .pub-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+    }
+
+    .pub-stats > * + * {
+        border-left: 1px solid rgba(255, 255, 255, 0.14);
+        padding-left: 1.5rem;
+    }
+}
+
+.pub-vinyl {
+    position: relative;
+    aspect-ratio: 1;
+    width: min(100%, 17rem);
+    border-radius: 9999px;
+    background: radial-gradient(
+        circle at center,
+        var(--color-brand-lime) 0 9%,
+        #101010 9% 11%,
+        #1d1d1d 11% 30%,
+        #101010 30% 32%,
+        #1d1d1d 32% 52%,
+        #101010 52% 54%,
+        #1b1b1b 54% 100%
+    );
+    box-shadow: 0 30px 50px -24px rgba(0, 0, 0, 0.6);
+    animation: pub-spin 14s linear infinite;
+}
+
+.pub-vinyl::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: conic-gradient(
+        from 20deg,
+        transparent 0 20%,
+        rgba(255, 255, 255, 0.12) 25%,
+        transparent 30% 70%,
+        rgba(255, 255, 255, 0.1) 75%,
+        transparent 80%
+    );
+}
+
+@keyframes pub-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.pub-scroller {
+    display: flex;
+    gap: 0.875rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0.25rem 1rem 1.25rem;
+    margin-inline: -1rem;
+    scrollbar-width: none;
+}
+
+.pub-scroller::-webkit-scrollbar {
+    display: none;
+}
+
+.pub-scroller > * {
+    flex: none;
+    width: min(78vw, 19rem);
+    scroll-snap-align: start;
+}
+
+.pub-track {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid var(--color-line);
+    padding: 1rem 0.5rem;
+    transition:
+        background-color 0.3s ease,
+        padding 0.3s ease;
+}
+
+.pub-track:hover {
+    background: #fff;
+    padding-inline: 1rem;
+}
+
+.pub-track-no {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.pub-track-dot {
+    display: inline-block;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    margin-right: 0.5rem;
+}
+
+.pub-ghost-no {
+    font-size: clamp(3rem, 9vw, 5rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px #cfc8bb;
+}
+
+/* ---------- Tentang: editorial & timeline ---------- */
+.pub-quote {
+    font-size: clamp(1.625rem, 4.6vw, 2.75rem);
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+}
+
+.pub-timeline {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    padding-left: 2rem;
+}
+
+.pub-timeline::before {
+    content: "";
+    position: absolute;
+    left: 0.4375rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: linear-gradient(var(--pa), var(--color-line));
+}
+
+.pub-timeline-item {
+    position: relative;
+}
+
+.pub-timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -2rem;
+    top: 0.5rem;
+    width: 0.9375rem;
+    height: 0.9375rem;
+    border-radius: 9999px;
+    background: var(--color-cream);
+    border: 3px solid var(--pa);
+}
+
+@media (min-width: 1024px) {
+    .pub-timeline {
+        padding-left: 0;
+        gap: 2.5rem;
+    }
+
+    .pub-timeline::before {
+        left: 50%;
+        translate: -1px 0;
+    }
+
+    .pub-timeline-item {
+        width: calc(50% - 2.25rem);
+    }
+
+    .pub-timeline-item:nth-child(even) {
+        margin-left: auto;
+    }
+
+    .pub-timeline-item::before {
+        left: auto;
+        right: -2.7rem;
+    }
+
+    .pub-timeline-item:nth-child(even)::before {
+        right: auto;
+        left: -2.7rem;
+    }
+
+    .pub-timeline-item:nth-child(odd) {
+        text-align: right;
+    }
+}
+
+/* ---------- Layanan: katalog ---------- */
+.pub-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pub-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.55);
+    padding: 0.4375rem 0.875rem;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.pub-step-no {
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 10px;
+}
+
+.pub-service {
+    display: grid;
+    gap: 0.75rem;
+    border-top: 2px solid var(--color-ink);
+    padding: 1.5rem 0.25rem 1.75rem;
+    transition:
+        background-color 0.3s ease,
+        padding 0.3s ease;
+}
+
+.pub-service:hover {
+    background: var(--pa-soft);
+    padding-inline: 1rem;
+}
+
+@media (min-width: 768px) {
+    .pub-service {
+        grid-template-columns: 6rem minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 1.5rem;
+    }
+}
+
+.pub-service-no {
+    font-size: clamp(2.5rem, 7vw, 3.75rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    color: var(--pa);
+    -webkit-text-stroke: 1.5px var(--color-ink);
+}
+
+/* ---------- Karir: papan lowongan ---------- */
+.pub-ticket {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    overflow: hidden;
+    border-radius: 24px;
+    border: 1px solid var(--color-line);
+    background: #fff;
+    padding: 1.25rem 1.25rem 1.25rem 1.75rem;
+    transition:
+        translate 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.pub-ticket::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.5rem;
+    background: var(--pa);
+}
+
+.pub-ticket:hover {
+    translate: 0 -3px;
+    box-shadow: var(--shadow-wsm);
+}
+
+.pub-arrow {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    color: #fff;
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        rotate 0.3s ease;
+}
+
+.pub-ticket:hover .pub-arrow {
+    background: var(--pa);
+    color: var(--pa-fg);
+    rotate: -45deg;
+}
+
+.pub-empty {
+    border-radius: 32px;
+    border: 2px dashed #cfc8bb;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+}
+
+/* ---------- Kontak: percakapan ---------- */
+.pub-contact-shell {
+    display: grid;
+    overflow: hidden;
+    border-radius: 36px;
+    box-shadow: var(--shadow-wsm);
+}
+
+@media (min-width: 1024px) {
+    .pub-contact-shell {
+        grid-template-columns: 0.85fr 1.15fr;
+    }
+}
+
+.pub-channel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 1rem 0;
+    transition:
+        padding 0.3s ease,
+        color 0.3s ease;
+}
+
+.pub-channel:hover {
+    padding-left: 0.5rem;
+    color: var(--pa);
+}
+
+.pub-field {
+    width: 100%;
+    min-width: 0;
+    border-radius: 18px;
+    border: 2px solid #e9e4da;
+    background: #fff;
+    padding: 0.9375rem 1.125rem;
+    font-size: 15px;
+    outline: none;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.pub-field:focus {
+    border-color: var(--pa);
+    box-shadow: 0 0 0 4px var(--pa-soft);
+}
+
+.pub-submit {
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    padding: 1rem 1.5rem;
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
+
+.pub-submit:hover {
+    background: var(--pa);
+    color: var(--pa-fg);
+}
+
+.pub-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #4a463f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pub-marquee-track,
+    .pub-vinyl {
+        animation: none;
+    }
+}
