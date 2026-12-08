@@ -139,6 +139,8 @@ Route::middleware(['auth', 'role:karyawan,manajer,owner,hrd,developer'])->prefix
 
     // --- 2026-10-11: PIC mengubah status & catatan task miliknya dari kartu
     // My Work Tracker di Home (tanpa akses dashboard Work). Lihat MyWorkItemController.
+    // 2026-12-08: halaman lengkap My Work Tracker (Home hanya memuat 8 task teratas).
+    Route::get('/my-work-tracker', [MyWorkItemController::class, 'index'])->name('myWork.index');
     Route::patch('/task/{item}/status', [MyWorkItemController::class, 'updateProgress'])->middleware('throttle:60,1')->name('workItems.progress');
     Route::patch('/task/{item}/catatan', [MyWorkItemController::class, 'updateNote'])->middleware('throttle:30,1')->name('workItems.note');
 

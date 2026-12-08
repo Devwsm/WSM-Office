@@ -11,8 +11,9 @@ use Tests\TestCase;
 
 /**
  * Pembatasan project per tim: `users.work_team` + `projects.visibility`, diterapkan di
- * kalender bersama karyawan (/app/kalender-tim). Kalender dashboard modul work tetap
- * menampilkan semua.
+ * kalender bersama karyawan (/app/kalender-tim) untuk yang punya akses dashboard Work
+ * (lihat/kelola). Karyawan TANPA akses Work hanya melihat task miliknya sendiri
+ * (lihat SharedCalendarOwnTasksTest). Kalender dashboard modul work tetap menampilkan semua.
  */
 class TeamProjectVisibilityTest extends TestCase
 {
@@ -66,12 +67,12 @@ class TeamProjectVisibilityTest extends TestCase
 
     private function marketer(): User
     {
-        return $this->makeUser('karyawan', [], $this->p['manajer']->id, ['name' => 'Mira Marketing', 'division' => 'Marketing']);
+        return $this->makeUser('karyawan', ['work' => 'view'], $this->p['manajer']->id, ['name' => 'Mira Marketing', 'division' => 'Marketing']);
     }
 
     private function creative(): User
     {
-        return $this->makeUser('karyawan', [], $this->p['manajer']->id, ['name' => 'Cakra Kreatif', 'division' => 'Creative']);
+        return $this->makeUser('karyawan', ['work' => 'view'], $this->p['manajer']->id, ['name' => 'Cakra Kreatif', 'division' => 'Creative']);
     }
 
     public function test_work_team_is_guessed_from_division_and_job_title(): void
@@ -136,7 +137,7 @@ class TeamProjectVisibilityTest extends TestCase
     {
         $lead = $this->creative();
         $pic = $this->makeUser('karyawan', [], $this->p['manajer']->id, ['name' => 'Pandu Penanggung', 'division' => 'Finance']);
-        $other = $this->makeUser('karyawan', [], $this->p['manajer']->id, ['name' => 'Rina Rekan', 'division' => 'Finance']);
+        $other = $this->makeUser('karyawan', ['work' => 'view'], $this->p['manajer']->id, ['name' => 'Rina Rekan', 'division' => 'Finance']);
 
         $secret = $this->project('Kontrak Rahasia', 'marketing', $lead->id);
         $this->item('Tugas Rahasia Umum', $secret);

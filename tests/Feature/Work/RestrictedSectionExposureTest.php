@@ -124,6 +124,8 @@ class RestrictedSectionExposureTest extends TestCase
 
     public function test_restricted_section_items_are_hidden_from_employee_shared_calendar(): void
     {
+        // Kalender bersama menampilkan task lintas orang hanya untuk pemilik akses Work.
+        $this->grant($this->p['hrd'], 'work', 'view');
         $this->section()->viewers()->sync([$this->p['hrd']->id]);
         $this->item(['title' => 'Rahasia kalender', 'due_date' => '2026-09-24']);
 

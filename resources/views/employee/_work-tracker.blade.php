@@ -43,6 +43,25 @@
         @endforelse
     </div>
 
+    {{-- 2026-12-08 — Home cuma memuat 8 task teratas; semuanya (aktif + selesai, cari, filter status)
+        ada di halaman My Work Tracker. Tombolnya selalu ada selama ada task, supaya jalurnya jelas. --}}
+    @if ($openWorkItems->isNotEmpty() || $doneWorkItemsCount > 0)
+        <a href="{{ route('employee.myWork.index') }}"
+            class="mt-3 flex items-center justify-between gap-3 rounded-3xl border border-line bg-white px-4 py-3.5 text-[12px] font-extrabold text-ink shadow-[0_8px_18px_-14px_rgba(16,16,16,0.4)] transition hover:bg-cream">
+            <span>
+                @if ($openWorkItems->count() > 8)
+                    Lihat semua task ({{ $openWorkItems->count() - 8 }} lagi belum tampil)
+                @else
+                    Buka halaman My Work Tracker
+                @endif
+                @if (($overdueWorkItemsCount ?? 0) > 0)
+                    <span class="ml-1 font-semibold text-muted">· {{ $overdueWorkItemsCount }} lewat deadline</span>
+                @endif
+            </span>
+            <span aria-hidden="true">→</span>
+        </a>
+    @endif
+
     {{-- 2026-10-11 — riwayat task selesai. Ubah statusnya untuk membuka kembali
         task yang tidak sengaja ditandai Done. --}}
     @if (($doneWorkItems ?? collect())->isNotEmpty())

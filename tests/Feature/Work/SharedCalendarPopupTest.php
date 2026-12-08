@@ -103,6 +103,7 @@ class SharedCalendarPopupTest extends TestCase
 
     public function test_locked_section_items_are_missing_from_grid_and_popup_for_outsiders(): void
     {
+        $this->grant($this->p['hrd'], 'work', 'view');
         ProjectSection::ensure($this->project->id, 'CONTRACT');
         ProjectSection::query()->where('project_id', $this->project->id)->where('name', 'CONTRACT')
             ->firstOrFail()->viewers()->sync([$this->p['hrd']->id]);

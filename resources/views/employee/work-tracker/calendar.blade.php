@@ -34,6 +34,14 @@
     tiap sel biar tetap kebaca utuh tanpa geser. Weekly rhythm strip di
     atas grid TETAP horizontal-scroll (pola carousel kartu biasa, beda
     konteks dari grid tabel yang harus utuh kebaca sekali lihat).
+
+    2026-12-08 — (1) Yang TIDAK punya akses dashboard Work hanya melihat task
+    yang berkaitan dengannya (PIC); yang punya akses lihat/kelola melihat semua
+    yang boleh dilihatnya (WorkItem::scopeSharedCalendarFor). (2) Filter status
+    dengan tickbox di samping Project & PIC. (3) Di popup harian, task yang
+    penontonnya sendiri PIC-nya bisa diperbarui status & catatannya langsung
+    (endpoint My Work Tracker, kembali ke popup hari yang sama); task lain tetap
+    hanya info.
     ---------------------------------------------------------------------
 --}}
 @extends('layouts.employee', ['title' => 'Shared Calendar'])
@@ -43,6 +51,8 @@
         $prevMonth = $anchor->copy()->subMonthNoOverflow()->format('Y-m');
         $nextMonth = $anchor->copy()->addMonthNoOverflow()->format('Y-m');
         $todayMonth = now()->format('Y-m');
+        // Filter yang ikut terbawa saat pindah bulan (status = daftar, array kosong ikut terbuang).
+        $carry = array_filter(['project' => $projectFilter, 'pic' => $picFilter, 'status' => $statusFilter]);
     @endphp
 
     <div class="mb-4 flex items-start justify-between gap-3">
@@ -61,16 +71,21 @@
 
     {{-- Navigasi bulan --}}
     <div class="mb-3.5 flex items-center gap-2">
-        <a href="{{ route('employee.workTracker.calendar', array_filter(['month' => $prevMonth, 'project' => $projectFilter, 'pic' => $picFilter])) }}"
+        <a href="{{ route('employee.workTracker.calendar', ['month' => $prevMonth] + $carry) }}"
             class="btn-wsm-white py-2! px-3.5! text-xs!">←</a>
-        <a href="{{ route('employee.workTracker.calendar', array_filter(['month' => $todayMonth, 'project' => $projectFilter, 'pic' => $picFilter])) }}"
+        <a href="{{ route('employee.workTracker.calendar', ['month' => $todayMonth] + $carry) }}"
             class="btn-wsm-white py-2! px-3.5! text-xs!">Today</a>
-        <a href="{{ route('employee.workTracker.calendar', array_filter(['month' => $nextMonth, 'project' => $projectFilter, 'pic' => $picFilter])) }}"
+        <a href="{{ route('employee.workTracker.calendar', ['month' => $nextMonth] + $carry) }}"
             class="btn-wsm-white py-2! px-3.5! text-xs!">→</a>
+        @if ($canManageWork)
+            <a href="{{ route('dashboard.work.calendar', ['month' => $anchor->format('Y-m')]) }}"
+                class="btn-wsm-white ml-auto py-2! px-3.5! text-xs!">Timeline Calendar →</a>
+        @endif
     </div>
 
-    {{-- Filter Project & PIC — submit GET biasa (bukan onchange AJAX kayak prototype) --}}
-    <form method="GET" class="mb-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+    {{-- Filter Project, PIC & Status — GET biasa (bukan AJAX kayak prototype). Project & PIC langsung
+         terkirim saat dipilih; Status (tickbox) terkirim lewat tombol "Terapkan". --}}
+    <form method="GET" class="mb-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         <input type="hidden" name="month" value="{{ $anchor->format('Y-m') }}">
         <div>
             <label class="mb-1 block text-[10px] font-extrabold uppercase text-muted">Project</label>
@@ -90,6 +105,17 @@
                 @endforeach
             </select>
         </div>
+        @include('partials.status-filter', [
+            'statuses' => $statusFilter,
+            'statusOptions' => $statusOptions,
+            'clearUrl' => route(
+                'employee.workTracker.calendar',
+                array_filter([
+                    'month' => $anchor->format('Y-m'),
+                    'project' => $projectFilter,
+                    'pic' => $picFilter,
+                ])),
+        ])
     </form>
 
     {{-- Weekly Rhythm strip — fokus kerja Senin-Jumat, hardcoded (lihat
@@ -123,8 +149,17 @@
          "+N" count kalau kepanjangan. Weekly rhythm strip di atas
          TETAP scroll-horizontal (itu pola kartu carousel biasa, beda
          dari grid tabel yang harus utuh kebaca). --}}
-    {{-- Popup harian (read-only): data dari controller, bukan fetch — tidak ada endpoint tambahan. --}}
-    <div x-data="{ popup: null, days: @js($dayPopups) }" @keydown.escape.window="popup = null">
+    {{-- Popup harian: data dari controller, bukan fetch. Task milik sendiri (PIC) bisa diubah status &
+         catatannya lewat form biasa; setelah simpan halaman kembali ke popup hari yang sama (#hari-TANGGAL). --}}
+    <div x-data="{
+        popup: null,
+        popupKey: null,
+        days: @js($dayPopups),
+        statuses: @js($statusOptions),
+        returnTo() { return location.pathname + location.search + '#hari-' + this.popupKey; },
+    }" x-init="const m = location.hash.match(/^#hari-(\d{4}-\d{2}-\d{2})$/);
+    if (m && days[m[1]]) { popup = days[m[1]];
+        popupKey = m[1]; }" @keydown.escape.window="popup = null">
         <div class="grid grid-cols-7 gap-1 text-center">
             @foreach (['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as $label)
                 <div class="pb-1 text-[8px] font-black uppercase text-muted sm:text-[10px]">{{ $label }}</div>
@@ -133,7 +168,8 @@
         <div class="mb-3.5 grid grid-cols-7 gap-1">
             @foreach ($weeks as $week)
                 @foreach ($week as $cell)
-                    <button type="button" @click="popup = days['{{ $cell['key'] }}'] ?? null"
+                    <button type="button"
+                        @click="popup = days['{{ $cell['key'] }}'] ?? null; popupKey = '{{ $cell['key'] }}'"
                         aria-label="Lihat agenda {{ $cell['date']->translatedFormat('j F Y') }}"
                         class="block min-h-16 w-full cursor-pointer overflow-hidden rounded-lg border p-1 text-left sm:min-h-24 sm:rounded-xl sm:p-1.5 {{ $cell['outside'] ? 'border-line/60 bg-[#faf8f3] opacity-40' : ($cell['isToday'] ? 'border-ink ring-2 ring-ink/10 bg-white' : 'border-line bg-white') }}">
                         <div class="flex items-center justify-between gap-0.5">
@@ -162,7 +198,7 @@
             @endforeach
         </div>
 
-        {{-- Popup agenda harian: info saja (tanpa edit, tanpa link kelola). --}}
+        {{-- Popup agenda harian: info, ditambah form status & catatan untuk task milik sendiri. --}}
         <div x-show="popup" x-cloak role="dialog" aria-modal="true" aria-label="Agenda harian"
             class="fixed inset-0 z-50 grid place-items-end bg-black/40 sm:place-items-center sm:p-4">
             <div @click.outside="popup = null"
@@ -195,6 +231,36 @@
                                 x-text="[it.project, it.section].filter(Boolean).join(' · ')"></span>
                             <span class="mt-0.5 block text-[10px] font-bold opacity-80"
                                 x-text="[it.pic ? 'PIC: ' + it.pic : null, it.progress, it.priority, it.focus].filter(Boolean).join(' · ')"></span>
+                            {{-- Hanya muncul untuk PIC task ini (server hanya mengirim alamat simpan ke PIC). --}}
+                            <template x-if="it.mine">
+                                <div class="mt-2.5 grid gap-2 rounded-xl bg-white p-2.5 text-ink">
+                                    <form method="POST" :action="it.progress_url">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="return_to" :value="returnTo()">
+                                        <label
+                                            class="mb-1 block text-[9px] font-extrabold uppercase text-muted">Status</label>
+                                        <select name="progress" class="input-wsm py-1.5! text-xs"
+                                            onchange="this.form.submit()">
+                                            <template x-for="opt in statuses" :key="opt">
+                                                <option :value="opt" :selected="opt === it.progress"
+                                                    x-text="opt"></option>
+                                            </template>
+                                        </select>
+                                    </form>
+                                    <form method="POST" :action="it.note_url" class="grid gap-1.5">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="return_to" :value="returnTo()">
+                                        <label class="block text-[9px] font-extrabold uppercase text-muted">Catatan</label>
+                                        <textarea name="notes" rows="2" maxlength="2000" :value="it.notes ?? ''"
+                                            placeholder="Tulis perkembangan atau kendala singkat..." class="input-wsm text-xs"></textarea>
+                                        <button type="submit"
+                                            class="btn-wsm-black justify-self-end py-1.5! px-3.5! text-xs!">Simpan
+                                            Catatan</button>
+                                    </form>
+                                </div>
+                            </template>
                         </div>
                     </template>
                 </div>
@@ -207,7 +273,8 @@
         <div class="flex flex-wrap gap-x-3.5 gap-y-1.5">
             @foreach ($projects as $project)
                 <span class="flex items-center gap-1.5 text-[10px] text-muted">
-                    <i class="inline-block h-2 w-2 rounded-full" style="background:{{ $projectColor($project->id) }}"></i>
+                    <i class="inline-block h-2 w-2 rounded-full"
+                        style="background:{{ $projectColor($project->id) }}"></i>
                     {{ $project->name }}
                 </span>
             @endforeach

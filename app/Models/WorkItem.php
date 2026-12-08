@@ -144,6 +144,66 @@ class WorkItem extends Model
     }
 
     /**
+     * Task yang "berkaitan" dengan $user = dia PIC-nya (PIC utama atau PIC tambahan), sama
+     * persis dengan aturan siapa yang boleh mengubah status/catatan (scopeForPic). Dipakai
+     * Kalender Bersama untuk karyawan tanpa akses dashboard Work: yang terlihat = yang bisa
+     * diperbarui. Nama yang hanya tertulis di catatan teks `additional_pic` tidak dihitung.
+     * Section terbatas tetap berlaku (PIC selalu lolos, lihat scopeSectionVisibleTo).
+     */
+    public function scopeRelatedTo(Builder $query, User $user): Builder
+    {
+        return $query->forPic($user->id)->sectionVisibleTo($user);
+    }
+
+    /**
+     * Task yang tampil di Kalender Bersama karyawan (/app/kalender-tim):
+     * - punya akses dashboard Work (lihat/kelola) atau Owner/Developer: semua task yang
+     *   boleh dilihatnya (aturan lama, lihat scopeVisibleTo);
+     * - tanpa akses Work: hanya task yang berkaitan dengannya (scopeRelatedTo).
+     */
+    public function scopeSharedCalendarFor(Builder $query, User $user): Builder
+    {
+        if ($user->seesAllWork() || $user->canViewModule('work')) {
+            return $query->visibleTo($user);
+        }
+
+        return $query->relatedTo($user);
+    }
+
+    /** Saring berdasarkan satu atau beberapa status progress (nilai di luar PROGRESS_OPTIONS diabaikan). */
+    public function scopeWithProgress(Builder $query, array $statuses): Builder
+    {
+        $valid = array_values(array_intersect(self::PROGRESS_OPTIONS, $statuses));
+
+        return $valid === [] ? $query : $query->whereIn('work_items.progress', $valid);
+    }
+
+    /** Normalisasi input filter status (?status[]=…) jadi daftar status yang valid & berurutan. */
+    public static function normalizeStatusFilter(mixed $input): array
+    {
+        return array_values(array_intersect(self::PROGRESS_OPTIONS, array_map('strval', (array) $input)));
+    }
+
+    /**
+     * Urutan "My Work Tracker": yang masih punya waktu (deadline hari ini atau ke depan) di atas,
+     * lalu yang tanpa tanggal, lalu yang sudah lewat deadline (yang baru telat lebih atas
+     * daripada yang sudah lama telat). Supaya task baru tidak tertimbun task lama yang telat.
+     *
+     * @param  Collection<int, WorkItem>  $items
+     * @return Collection<int, WorkItem>
+     */
+    public static function sortForMyTracker(Collection $items): Collection
+    {
+        return $items->sortBy(function (WorkItem $w) {
+            if ($w->isOverdue()) {
+                return [2, -$w->due_date->timestamp, $w->id];
+            }
+
+            return $w->due_date ? [0, $w->due_date->timestamp, $w->id] : [1, 0, $w->id];
+        })->values();
+    }
+
+    /**
      * Pembatasan section per orang (2026-10-03): item di section yang punya
      * daftar viewer hanya terlihat oleh viewer itu, Owner/Developer, dan PIC
      * item tersebut. Section tanpa viewer = terbuka (perilaku lama).

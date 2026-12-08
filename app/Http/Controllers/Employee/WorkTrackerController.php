@@ -39,13 +39,10 @@ use Illuminate\Support\Facades\Request;
  * bebas, BUKAN FK) sengaja TIDAK ikut nentuin "punya siapa" — gak bisa
  * dicocokkan ke user_id manapun, cuma catatan teks buat dibaca manusia.
  *
- * SCOPE YANG SENGAJA BELUM DIKERJAKAN (v1, lihat README): update
- * progress/notes langsung dari Home (prototype punya dropdown ubah
- * status + tombol "Update Note" di tiap task-card — lihat
- * `taskCardMarkupV9`, parameter `employeeModeView=true`). Ini VIEW-ONLY
- * dulu — nulis/ubah WorkItem butuh route+validasi+authorization
- * terpisah yang belum digarap, supaya gak nyampur sama quick win Team
- * Moments/Paid Leave yang murni read-only dari data yang udah ada.
+ * Ubah status/catatan (2026-10-11 & 2026-12-08): dikerjakan
+ * Employee\MyWorkItemController (hanya PIC task itu). Kalender Bersama
+ * memakai endpoint yang sama dari popup harian; `calendar()` di bawah
+ * hanya menyiapkan data dan alamat simpannya, khusus untuk PIC-nya.
  *
  * "Weekly Rhythm" (`OfficeSetting::weeklyRhythm()`) — hari & fokus
  * kerja per hari SENGAJA hardcoded (prototype punya UI Owner buat ubah
@@ -87,6 +84,8 @@ class WorkTrackerController extends Controller
 
         $projectFilter = Request::query('project') ? (int) Request::query('project') : null;
         $picFilter = Request::query('pic') ? (int) Request::query('pic') : null;
+        // 2026-12-08 — filter status (tickbox, boleh lebih dari satu): ?status[]=Pending&status[]=Done
+        $statusFilter = WorkItem::normalizeStatusFilter(Request::query('status'));
 
         // Fix (2026-09-14) — jam kerja WFO diambil dari OfficeSetting
         // ASLI (bukan hardcoded), biar sinkron sama Pengaturan Kantor.
@@ -110,17 +109,21 @@ class WorkTrackerController extends Controller
         /** @var User $viewer */
         $viewer = Auth::user();
 
+        // 2026-12-08 — yang tidak punya akses dashboard Work hanya melihat task yang berkaitan
+        // dengannya (PIC); yang punya akses (lihat/kelola) melihat semua yang boleh dilihatnya.
+        // Lihat WorkItem::scopeSharedCalendarFor().
         $itemsByDate = WorkItem::query()
-            ->visibleTo($viewer)
+            ->sharedCalendarFor($viewer)
             ->whereBetween('due_date', [$gridStart->toDateString(), $rangeEnd->toDateString()])
             ->when($projectFilter, fn($q) => $q->where('project_id', $projectFilter))
             ->when($picFilter, fn($q) => $q->forPic($picFilter))
+            ->withProgress($statusFilter)
             ->with(['pic', 'additionalPics', 'project'])
             ->get()
             ->groupBy(fn(WorkItem $item) => $item->due_date->toDateString());
 
-        $weeks = collect(range(0, 5))->map(function (int $week) use ($gridStart, $itemsByDate, $anchor, $weeklyRhythm) {
-            return collect(range(0, 6))->map(function (int $dow) use ($week, $gridStart, $itemsByDate, $anchor, $weeklyRhythm) {
+        $weeks = collect(range(0, 5))->map(function (int $week) use ($gridStart, $itemsByDate, $anchor, $weeklyRhythm, $viewer) {
+            return collect(range(0, 6))->map(function (int $dow) use ($week, $gridStart, $itemsByDate, $anchor, $weeklyRhythm, $viewer) {
                 $date = $gridStart->copy()->addDays($week * 7 + $dow);
                 $dateKey = $date->toDateString();
                 $dayItems = $itemsByDate->get($dateKey, collect());
@@ -131,20 +134,35 @@ class WorkTrackerController extends Controller
                     'outside' => $date->month !== $anchor->month,
                     'isToday' => $date->isToday(),
                     'rhythm' => $weeklyRhythm[$date->dayOfWeek] ?? null,
-                    // Daftar ini jadi sumber grid DAN popup harian. Hanya field tampilan:
-                    // tanpa id, link, catatan, atau URL ubah — popup ini murni info.
-                    'items' => $dayItems->map(fn(WorkItem $item) => [
-                        'title' => $item->title,
-                        'project' => $item->project?->name,
-                        'section' => $item->section,
-                        'pic' => $item->allPics()->pluck('name')->implode(' · ') ?: null,
-                        'progress' => $item->progress,
-                        'priority' => $item->priority,
-                        'focus' => $item->computedFocus(),
-                        'done' => $item->progress === 'Done',
-                        'color' => Project::colorFor($item->project),
-                        'text' => Project::contrastTextFor(Project::colorFor($item->project)),
-                    ])->values(),
+                    // Daftar ini jadi sumber grid DAN popup harian. Secara umum hanya field
+                    // tampilan: tanpa id, link, catatan, atau URL ubah. SATU pengecualian
+                    // (2026-12-08): task yang penontonnya sendiri PIC-nya membawa catatan dan
+                    // alamat simpan status/catatan, supaya PIC bisa memperbaruinya dari popup.
+                    'items' => $dayItems->map(function (WorkItem $item) use ($viewer) {
+                        $row = [
+                            'title' => $item->title,
+                            'project' => $item->project?->name,
+                            'section' => $item->section,
+                            'pic' => $item->allPics()->pluck('name')->implode(' · ') ?: null,
+                            'progress' => $item->progress,
+                            'priority' => $item->priority,
+                            'focus' => $item->computedFocus(),
+                            'done' => $item->progress === 'Done',
+                            'color' => Project::colorFor($item->project),
+                            'text' => Project::contrastTextFor(Project::colorFor($item->project)),
+                        ];
+
+                        if ($item->hasPic((int) $viewer->id)) {
+                            $row += [
+                                'mine' => true,
+                                'notes' => $item->notes,
+                                'progress_url' => route('employee.workItems.progress', $item),
+                                'note_url' => route('employee.workItems.note', $item),
+                            ];
+                        }
+
+                        return $row;
+                    })->values(),
                 ];
             });
         });
@@ -160,8 +178,15 @@ class WorkTrackerController extends Controller
             ],
         ]);
 
-        $projects = Project::query()->visibleTo($viewer)->orderBy('name')->get(['id', 'name', 'color']);
-        $visibleItemIds = WorkItem::query()->visibleTo($viewer)->select('work_items.id');
+        $hasWorkAccess = $viewer->seesAllWork() || $viewer->canViewModule('work');
+        $projects = Project::query()
+            ->visibleTo($viewer)
+            // Tanpa akses Work: pilihan project dan legenda hanya yang punya task miliknya.
+            ->when(! $hasWorkAccess, fn($q) => $q->whereIn('projects.id', WorkItem::query()
+                ->sharedCalendarFor($viewer)->whereNotNull('project_id')->select('work_items.project_id')))
+            ->orderBy('name')
+            ->get(['id', 'name', 'color']);
+        $visibleItemIds = WorkItem::query()->sharedCalendarFor($viewer)->select('work_items.id');
         $picOptions = User::query()
             ->where(fn($q) => $q
                 ->whereIn('id', WorkItem::query()->whereIn('id', $visibleItemIds)->whereNotNull('pic_employee_id')->select('pic_employee_id'))
@@ -177,6 +202,10 @@ class WorkTrackerController extends Controller
             'picOptions' => $picOptions,
             'projectFilter' => $projectFilter,
             'picFilter' => $picFilter,
+            'statusFilter' => $statusFilter,
+            'statusOptions' => WorkItem::PROGRESS_OPTIONS,
+            // Akses kelola: tombol pintas ke Timeline Calendar (Work Control) untuk mengubah task apa pun.
+            'canManageWork' => $viewer->seesAllWork() || $viewer->canManageModule('work'),
             'weeklyRhythm' => $weeklyRhythm,
             'projectColor' => fn(?int $id) => Project::colorFor($projects->firstWhere('id', $id)),
         ]);

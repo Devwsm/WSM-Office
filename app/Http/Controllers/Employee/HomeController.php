@@ -220,10 +220,13 @@ class HomeController extends Controller
         $myWorkItems = WorkItem::query()
             ->forPic(Auth::id())
             ->with(['project', 'pic', 'additionalPics'])
-            ->orderByRaw('due_date IS NULL, due_date')
             ->get();
 
-        $openWorkItems = $myWorkItems->where('progress', '!=', 'Done')->values();
+        // 2026-12-08 — Home hanya menampilkan 8 task teratas; daftar lengkap ada di halaman
+        // My Work Tracker. Urutannya: deadline terdekat di atas, yang sudah lama telat di bawah,
+        // supaya task baru tidak tertimbun task lama (lihat WorkItem::sortForMyTracker()).
+        $openWorkItems = WorkItem::sortForMyTracker($myWorkItems->where('progress', '!=', 'Done'));
+        $overdueWorkItemsCount = $openWorkItems->filter(fn(WorkItem $w) => $w->isOverdue())->count();
         $doneWorkItemsCount = $myWorkItems->where('progress', '=', 'Done')->count();
 
         // 2026-10-11 — riwayat task selesai (10 terbaru) supaya task yang tidak
@@ -283,6 +286,7 @@ class HomeController extends Controller
             'teamMoments' => $teamMoments,
             'openWorkItems' => $openWorkItems,
             'doneWorkItemsCount' => $doneWorkItemsCount,
+            'overdueWorkItemsCount' => $overdueWorkItemsCount,
             'doneWorkItems' => $doneWorkItems,
             'workedMinutesToday' => $workedMinutesToday,
             'workedMinutesTodayBase' => $workedMinutesTodayBase,
