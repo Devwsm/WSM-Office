@@ -170,9 +170,20 @@ class LoginMonitorTest extends TestCase
 
         $this->assertStringContainsString($this->p['aldora']->name, $html);
         $this->assertStringContainsString('Sedang di', $html);
-        $this->assertStringContainsString('App Mode · Timeline Calendar', $html);
+        $this->assertStringContainsString('App Mode · Kalender Bersama', $html);
         $this->assertStringContainsString('Login terakhir', $html);
         $this->assertStringContainsString('Belum ada data aktivitas', $html); // karyawan lain belum pernah tercatat
+    }
+
+    public function test_my_work_tracker_page_is_recorded_with_its_own_label(): void
+    {
+        $this->actingAs($this->p['aldora'])->get(route('employee.myWork.index'))->assertOk();
+
+        $html = $this->actingAs($this->p['owner'])->get(route('dashboard.it.presence.index'))
+            ->assertOk()->getContent();
+
+        $this->assertStringContainsString('App Mode · My Work Tracker', $html);
+        $this->assertStringNotContainsString('Halaman lain', $html);
     }
 
     public function test_status_filter_and_search(): void

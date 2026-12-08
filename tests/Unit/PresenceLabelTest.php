@@ -17,6 +17,15 @@ class PresenceLabelTest extends TestCase
         $this->assertSame('Pesan Kontak', Presence::labelFor('owner.contact-messages.destroy'));
     }
 
+    public function test_app_mode_work_pages_have_their_own_labels(): void
+    {
+        $this->assertSame('App Mode · My Work Tracker', Presence::labelFor('employee.myWork.index'));
+        $this->assertSame('App Mode · Kalender Bersama', Presence::labelFor('employee.workTracker.calendar'));
+        // Halaman dashboard tetap berlabel sendiri, tidak tertukar dengan versi App Mode.
+        $this->assertSame('Timeline Calendar', Presence::labelFor('dashboard.work.calendar'));
+        $this->assertSame('Work Tracker', Presence::labelFor('dashboard.work.tracker.index'));
+    }
+
     public function test_routes_that_are_not_page_views_are_ignored(): void
     {
         $this->assertNull(Presence::labelFor('presence.ping'));

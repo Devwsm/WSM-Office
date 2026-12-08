@@ -49,7 +49,11 @@ return [
         'employee.attendanceCorrection.*' => 'App Mode · Koreksi Presensi',
         'employee.leave.*' => 'App Mode · Izin / Cuti',
         'employee.overtime.*' => 'App Mode · Lembur',
-        'employee.workTracker.*' => 'App Mode · Timeline Calendar',
+        // 2026-12-08: dua halaman kerja karyawan punya label sendiri (sebelumnya Kalender Bersama
+        // memakai label "Timeline Calendar" yang sama dengan halaman dashboard, dan My Work Tracker
+        // lengkap jatuh ke "Halaman lain"). My Work Tracker di Home tetap terbaca "App Mode · Home".
+        'employee.myWork.*' => 'App Mode · My Work Tracker',
+        'employee.workTracker.*' => 'App Mode · Kalender Bersama',
         'employee.memo.*' => 'App Mode · Memo',
         'employee.profile.*' => 'App Mode · Profil',
         'manajer.team.attendance' => 'Absensi Tim',
