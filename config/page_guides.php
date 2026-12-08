@@ -414,6 +414,7 @@ return [
             'access' => 'work',
             'sections' => [
                 'Yang bisa dilakukan' => [
+                    ['Kartu ringkasan di atas', 'klik Hari Ini, Kelewat, Follow Up, atau Done untuk langsung menyaring daftar di bawahnya; angka di kartu sama dengan jumlah task yang tampil. Filter Project dan PIC tetap dipakai, kartu yang sedang aktif diberi garis tebal, dan klik sekali lagi untuk menampilkan semua.'],
                     ['Filter', 'tampilkan satu project, satu PIC, satu progress, atau satu fokus (KELEWAT, HARI INI, BESOK, dst.) saja. Expand All / Collapse All membuka atau menutup semua section.'],
                     ['Kolom cari di atas daftar', 'ketik apa saja (judul task, catatan, nama PIC, section, project, progress); task yang tidak cocok langsung hilang tanpa reload, project dan section yang cocok otomatis terbuka. Beberapa kata = semua kata harus cocok. Tekan / untuk lompat ke kolom ini, Esc untuk mengosongkan.'],
                     ['Kolom cari di pilihan Project dan PIC', 'klik pilihan Project atau PIC (di filter, form Tambah Task, dan kolom PIC di baris), lalu ketik sebagian nama; daftar menyempit langsung. Panah atas/bawah + Enter untuk memilih, Esc untuk menutup.'],

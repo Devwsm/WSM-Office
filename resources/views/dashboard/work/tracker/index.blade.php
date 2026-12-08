@@ -94,14 +94,34 @@
 
         @include('dashboard.work._tabs', ['active' => 'tracker'])
 
-        {{-- Ringkasan --}}
+        {{-- Ringkasan: tiap kartu bisa diklik dan langsung menyaring daftar di bawahnya (pola kartu
+            Monitor Login). Filter Project & PIC tetap dibawa; filter Progress/Focus diganti oleh
+            kartu yang diklik. Klik kartu yang sedang aktif = lepas filternya. --}}
+        @php
+            $carryFilters = array_filter(['project_id' => $selectedProjectIds, 'pic' => $selectedPics]);
+            $summaryCards = [
+                ['Hari Ini', $stats['today'], 'action sekarang', '#fff0ae', ['focus' => ['HARI INI']]],
+                ['Kelewat', $stats['overdue'], 'perlu follow-up', '#ffded8', ['focus' => ['KELEWAT']]],
+                ['Follow Up', $stats['follow_up'], 'waiting / chasing', '#ffe9a8', ['progress' => ['Follow Up']]],
+                ['Done', $stats['done'], 'closed item', '#d6efdc', ['progress' => ['Done']]],
+            ];
+        @endphp
         <div class="mb-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-            @foreach ([['Hari Ini', $stats['today'], 'action sekarang', '#fff0ae'], ['Kelewat', $stats['overdue'], 'perlu follow-up', '#ffded8'], ['Follow Up', $stats['follow_up'], 'waiting / chasing', '#ffe9a8'], ['Done', $stats['done'], 'closed item', '#d6efdc']] as [$label, $value, $hint, $bg])
-                <div class="rounded-2xl p-3.5" style="background:{{ $bg }}">
+            @foreach ($summaryCards as [$label, $value, $hint, $bg, $cardFilter])
+                @php
+                    $cardActive =
+                        $selectedProgress === ($cardFilter['progress'] ?? []) &&
+                        $selectedFocus === ($cardFilter['focus'] ?? []);
+                @endphp
+                <a href="{{ route('dashboard.work.tracker.index', $cardActive ? $carryFilters : $carryFilters + $cardFilter) }}"
+                    @if ($cardActive) aria-current="true" @endif
+                    title="{{ $cardActive ? 'Klik untuk menampilkan semua lagi' : 'Klik untuk menampilkan task ' . $label }}"
+                    class="block rounded-2xl p-3.5 transition hover:brightness-95 {{ $cardActive ? 'ring-2 ring-ink' : '' }}"
+                    style="background:{{ $bg }}">
                     <p class="text-[9px] font-extrabold uppercase tracking-widest text-[#5e5952]">{{ $label }}</p>
                     <p class="mt-1 text-3xl font-black leading-none">{{ $value }}</p>
                     <p class="mt-1 text-[11px] text-[#5e5952]">{{ $hint }}</p>
-                </div>
+                </a>
             @endforeach
         </div>
 
@@ -766,8 +786,8 @@
         }
 
         /* Item di dalam section: responsif mengikuti LEBAR AREA KONTEN (container query), bukan
-                                   lebar layar — sidebar dashboard makan ~260px. Tabel 9 kolom butuh ~1100px; di bawah itu
-                                   tiap item jadi kartu 4 kolom, dan di bawah 640px jadi 2 kolom. */
+                                       lebar layar — sidebar dashboard makan ~260px. Tabel 9 kolom butuh ~1100px; di bawah itu
+                                       tiap item jadi kartu 4 kolom, dan di bawah 640px jadi 2 kolom. */
         .wt-tablewrap {
             container-type: inline-size;
         }

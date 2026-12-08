@@ -4,7 +4,7 @@ Sistem manajemen kantor internal Whisnu Santika Music (WSM). Hasil implementasi 
 
 **Stack:** Laravel 13.32 · PHP 8.3 (batas cPanel Rumahweb; `composer.json` mengunci platform ke 8.3.0) · MySQL · Tailwind CSS v4 + Vite · Alpine.js · Leaflet (peta geofence) · SweetAlert2 · `maatwebsite/excel` 4.0 · `barryvdh/laravel-dompdf` 3.1.
 
-**Ukuran kode:** 30 model · 37 FormRequest · 58 migrasi · 5 seeder · 137 view Blade · 53 panduan halaman · 204 route (`php artisan route:list`) · **754 tes otomatis**.
+**Ukuran kode:** 30 model · 37 FormRequest · 58 migrasi · 5 seeder · 137 view Blade · 53 panduan halaman · 204 route (`php artisan route:list`) · **763 tes otomatis**.
 
 **Legenda status:** ✅ ada & sesuai · ⚠️ ada tapi lebih sederhana / beda dari prototype · ❌ belum ada · ➕ tambahan (tidak ada di prototype)
 
@@ -38,6 +38,8 @@ Sistem manajemen kantor internal Whisnu Santika Music (WSM). Hasil implementasi 
 | Karyawan            | `/app/*` + modul yang diberikan Owner (mis. Work Tracker `view`/`manage`)                                                                                                                                                                                                                                                                   |
 
 **Role vs permission:** role (`owner`, `developer`, `manajer`, `hrd`, `karyawan`) adalah label jabatan yang menentukan area `/owner`, cakupan Rekap Absensi, dan akses Owner penuh. Permission adalah akses per modul (`none`/`view`/`manage`) yang menentukan menu dashboard dan boleh-tidaknya mengubah data. Role diatur di Karyawan → Edit; permission di Karyawan → Akses (hanya Owner). Akses modul adalah **data**, bukan hard-code: akun tanpa modul `work` mendapat 403 di Work Tracker, itu perilaku benar.
+
+**Kartu ringkasan Work Tracker bisa diklik (2026-12-08):** kartu Hari Ini / Kelewat (filter Focus) dan Follow Up / Done (filter Progress) di `/dashboard/work/tracker` menyaring daftar seperti kartu Monitor Login; filter Project & PIC dibawa, Progress/Focus diganti, klik kartu aktif melepas filter. Angka Kelewat kini dihitung dengan `computedFocus()` (aturan yang sama dengan filter Focus), jadi angka kartu = jumlah baris yang tampil. Tes: `WorkTrackerSummaryCardsTest`.
 
 **Visibilitas project (kalender bersama karyawan):** `projects.visibility` bernilai `all` (default, semua karyawan), nama tim (`management`, `marketing`, `ga`, `creative`, `finance`, `legal`, `hr`), atau `assigned` (hanya Lead dan PIC). Project terlihat oleh: Owner dan Developer (selalu), Lead project itu, dan karyawan yang tim kerjanya cocok. Task tetap terlihat oleh PIC-nya (PIC 1, PIC 2/3, atau namanya tertulis di catatan teks lama `additional_pic`) walau projectnya dibatasi, dan task tanpa project selalu terlihat. `users.work_team` kosong ditebak dari divisi + jabatan (`User::workTeam()`); Owner selalu Management, tebakan gagal = `other`. Aturan ini hanya berlaku di `/app/kalender-tim` (task, dropdown Project, dan dropdown PIC) untuk karyawan yang punya akses Work (lihat/kelola); karyawan **tanpa akses Work** hanya melihat task yang berhubungan dengannya (paragraf 2026-12-08 di bawah). Tap tanggal di kalender itu membuka **popup agenda harian** (ritme hari itu + item: judul, project, section, PIC, progress, prioritas, focus); popup tidak memuat id, link, atau catatan task orang lain, dan hanya berisi item yang lolos aturan di atas. Khusus task yang penontonnya adalah PIC-nya, popup membawa catatan dan form ubah status/catatan. Tes: `SharedCalendarPopupTest`, `SharedCalendarOwnTasksTest`. **Tidak** berlaku untuk halaman dashboard modul Work (Work Tracker, Projects, Timeline Calendar, Rapat), Team Overview manajer, dan export, yang memang untuk pengelola.
 
@@ -133,7 +135,7 @@ php artisan test
 
 SQLite `:memory:`; `public/hot` dan `public/build` tidak perlu ada. `phpunit.xml` mengunci `WOS_PREVIEW_MODE=true` dan `WOS_ENTRY_POPUPS=false`, jadi isi `.env` lokal tidak memengaruhi hasil. Untuk MySQL, buat database kosong khusus tes lalu `DB_CONNECTION=mysql DB_DATABASE=wsm_test DB_USERNAME=... DB_PASSWORD=... php artisan test` (jangan arahkan ke database aplikasi, `RefreshDatabase` menghapus isinya).
 
-**Hasil terakhir:** 754 tes lulus (dijalankan lokal, 2026-12-08). Pipeline deploy menjalankan `php artisan test` di job "Tes" dan job deploy hanya jalan kalau semuanya hijau (5.1). Tetap jalankan lokal sebelum push supaya tidak menunggu Actions.
+**Hasil terakhir:** 763 tes lulus (dijalankan lokal, 2026-12-08). Pipeline deploy menjalankan `php artisan test` di job "Tes" dan job deploy hanya jalan kalau semuanya hijau (5.1). Tetap jalankan lokal sebelum push supaya tidak menunggu Actions.
 
 | Folder (`tests/Feature/…`) | Mencakup                                                                                                                                                                              |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

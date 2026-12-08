@@ -121,9 +121,12 @@ class WorkTrackerBoardController extends Controller
 
         $all = WorkItem::query()->sectionVisibleTo($viewer)->with(['pic', 'additionalPics'])->orderBy('due_date')->orderBy('item_no')->get();
 
+        // Kartu ringkasan bisa diklik dan membuka daftar yang disaring (Focus HARI INI / KELEWAT,
+        // Progress Follow Up / Done). Hitungannya memakai aturan yang sama dengan filter Focus
+        // (`computedFocus()`), supaya angka di kartu = jumlah baris yang tampil setelah diklik.
         $stats = [
             'today' => $all->filter(fn(WorkItem $i) => $i->computedFocus() === 'HARI INI')->count(),
-            'overdue' => $all->filter(fn(WorkItem $i) => $i->isOverdue())->count(),
+            'overdue' => $all->filter(fn(WorkItem $i) => $i->computedFocus() === 'KELEWAT')->count(),
             'follow_up' => $all->where('progress', 'Follow Up')->count(),
             'done' => $all->where('progress', 'Done')->count(),
         ];
