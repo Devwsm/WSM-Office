@@ -22,7 +22,8 @@ use Illuminate\Support\Collection;
  *   "lainnya", dan pengajuan yang belum/tidak disetujui TIDAK pernah ikut;
  * - cuti milik sendiri ikut tampil, ditandai `mine`;
  * - cuti yang melewati batas bulan dihitung di tiap tanggal yang dilaluinya;
- * - alasan cuti hanya dikirim ke Kalender Bersama (popup info), tidak ke daftar di Home.
+ * - alasan cuti hanya dikirim ke Kalender Bersama (popup info), tidak ke daftar di Home;
+ * - tiap jenis cuti punya warna badge sendiri (hijau = Cuti Tahunan, ungu = Izin Pribadi).
  * ---------------------------------------------------------------------
  */
 final class TeamLeaves
@@ -33,8 +34,14 @@ final class TeamLeaves
     /** Daftar di Home mencakup cuti sampai akhir bulan ke-(1 + ini) dari bulan ini. */
     public const MONTHS_AHEAD = 2;
 
-    /** Warna per orang (stabil menurut id) untuk penanda kecil di daftar dan popup. */
-    private const COLORS = ['#3558f4', '#27a844', '#c98f00', '#e5484d', '#8e5bd6', '#0ea5a4', '#e8590c', '#d6409f'];
+    /**
+     * Warna badge per jenis cuti supaya bedanya langsung kelihatan: bg = latar lembut,
+     * fg = warna teks/penanda, line = garis tepi. Dipakai Home dan popup Kalender Bersama.
+     */
+    private const TONES = [
+        'cuti_tahunan' => ['bg' => '#e3f5e7', 'fg' => '#1f6b34', 'line' => '#a8d9b3'],
+        'izin_pribadi' => ['bg' => '#efe7fb', 'fg' => '#5b3aa8', 'line' => '#c9b6f0'],
+    ];
 
     /** Cuti yang boleh diumumkan: disetujui + tipe yang diizinkan, lengkap dengan nama orangnya. */
     private static function visible(): Builder
@@ -52,9 +59,12 @@ final class TeamLeaves
             : $from->translatedFormat('d M') . ' – ' . $to->translatedFormat('d M');
     }
 
-    private static function color(int $userId): string
+    /** @return array{type_bg:string, type_fg:string, type_line:string} */
+    private static function tone(string $type): array
     {
-        return self::COLORS[$userId % count(self::COLORS)];
+        $tone = self::TONES[$type] ?? self::TONES['cuti_tahunan'];
+
+        return ['type_bg' => $tone['bg'], 'type_fg' => $tone['fg'], 'type_line' => $tone['line']];
     }
 
     /**
@@ -88,7 +98,6 @@ final class TeamLeaves
                     'type' => $leave->typeLabel(),
                     'range' => self::rangeLabel($start, $end),
                     'mine' => (int) $leave->user_id === $viewerId,
-                    'color' => self::color((int) $leave->user_id),
                     'ongoing' => $ongoing,
                     'badge' => match (true) {
                         $ongoing => 'Sedang cuti',
@@ -102,7 +111,7 @@ final class TeamLeaves
                     'group_label' => $target->translatedFormat('F Y'),
                     'url' => route('employee.workTracker.calendar', ['month' => $target->format('Y-m')])
                         . '#hari-' . $target->toDateString(),
-                ];
+                ] + self::tone($leave->type);
             })
             ->values();
     }
@@ -141,8 +150,7 @@ final class TeamLeaves
                 'range' => self::rangeLabel($start, $end),
                 'reason' => $reason !== '' ? $reason : null,
                 'mine' => (int) $leave->user_id === $viewerId,
-                'color' => self::color((int) $leave->user_id),
-            ];
+            ] + self::tone($leave->type);
 
             for ($d = $start->copy()->max($from); $d->lte($end->copy()->min($to)); $d->addDay()) {
                 $days[$d->toDateString()][] = $person;

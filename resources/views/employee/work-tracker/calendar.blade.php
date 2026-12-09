@@ -186,8 +186,16 @@
                         <div class="mt-0.5 grid gap-0.5 sm:mt-1">
                             {{-- Cuti tim: satu penanda ringkas (nama kalau satu orang, jumlah kalau lebih). --}}
                             @if ($cell['leaves']->isNotEmpty())
-                                <div class="truncate rounded border border-dashed border-[#d9b43f] bg-[#fff5cc] px-1 py-0.5 text-[6.5px] font-bold leading-tight text-[#6b4a00] sm:text-[8px]"
-                                    title="Cuti: {{ $cell['leaves']->pluck('name')->implode(', ') }}">
+                                @php
+                                    // Satu jenis cuti di hari itu: penanda memakai warna jenisnya; campuran: kuning netral.
+                                    $leaveTone =
+                                        $cell['leaves']->pluck('type')->unique()->count() === 1
+                                            ? $cell['leaves']->first()
+                                            : null;
+                                @endphp
+                                <div class="truncate rounded border border-dashed px-1 py-0.5 text-[6.5px] font-bold leading-tight sm:text-[8px]"
+                                    style="background:{{ $leaveTone['type_bg'] ?? '#fff5cc' }};border-color:{{ $leaveTone['type_line'] ?? '#d9b43f' }};color:{{ $leaveTone['type_fg'] ?? '#6b4a00' }}"
+                                    title="Cuti: {{ $cell['leaves']->map(fn($l) => $l['name'] . ' (' . $l['type'] . ')')->implode(', ') }}">
                                     🌴
                                     {{ $cell['leaves']->count() === 1 ? \Illuminate\Support\Str::before($cell['leaves']->first()['name'], ' ') : $cell['leaves']->count() . ' cuti' }}
                                 </div>
@@ -232,19 +240,21 @@
                 <div class="mt-3 grid gap-2">
                     {{-- Cuti tim hari itu: popup info, lengkap dengan alasannya (hanya cuti tahunan/izin pribadi yang disetujui). --}}
                     <template x-for="(lv, li) in (popup ? popup.leaves : [])" :key="'cuti' + li">
-                        <div
-                            class="rounded-2xl border border-dashed border-[#d9b43f] bg-[#fff5cc] px-3 py-2.5 text-[#4a3500]">
+                        <div class="rounded-2xl border border-dashed px-3 py-2.5 text-ink"
+                            :style="'background:' + lv.type_bg + ';border-color:' + lv.type_line">
                             <span class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-[12px]" aria-hidden="true">🌴</span>
                                 <strong class="text-[12px] font-black" x-text="lv.name"></strong>
                                 <span x-show="lv.mine"
                                     class="rounded-full bg-ink px-1.5 py-0.5 text-[9px] font-extrabold text-white">Kamu</span>
+                                {{-- Badge jenis cuti: hijau = Cuti Tahunan, ungu = Izin Pribadi. --}}
+                                <span class="rounded-full px-2 py-0.5 text-[9px] font-extrabold text-white"
+                                    :style="'background:' + lv.type_fg" x-text="lv.type"></span>
                             </span>
-                            <span class="mt-0.5 block text-[10px] font-bold opacity-80"
-                                x-text="lv.type + ' · ' + lv.range"></span>
+                            <span class="mt-0.5 block text-[10px] font-bold opacity-80" x-text="lv.range"></span>
                             <span class="mt-1.5 block rounded-xl bg-white/70 px-2.5 py-1.5 text-[11px] leading-snug"
                                 x-show="lv.reason">
-                                <span class="block text-[9px] font-extrabold uppercase text-[#8a6a10]">Alasan</span>
+                                <span class="block text-[9px] font-extrabold uppercase text-muted">Alasan</span>
                                 <span x-text="lv.reason"></span>
                             </span>
                         </div>

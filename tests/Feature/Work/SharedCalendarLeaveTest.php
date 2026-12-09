@@ -177,7 +177,33 @@ class SharedCalendarLeaveTest extends TestCase
 
         $leave = $this->leavesOn($this->p['aldora'], '2026-09-24')[0];
 
-        $this->assertSame(['color', 'mine', 'name', 'range', 'reason', 'type'], collect($leave)->keys()->sort()->values()->all());
+        $this->assertSame(
+            ['mine', 'name', 'range', 'reason', 'type', 'type_bg', 'type_fg', 'type_line'],
+            collect($leave)->keys()->sort()->values()->all(),
+        );
+    }
+
+    public function test_each_leave_type_gets_its_own_badge_colors_in_the_popup_and_grid(): void
+    {
+        $this->leave($this->p['gepeng'], '2026-09-22', '2026-09-22', ['type' => 'cuti_tahunan']);
+        $this->leave($this->p['hrd'], '2026-09-22', '2026-09-22', ['type' => 'izin_pribadi']);
+        $this->leave($this->p['aldora'], '2026-09-23', '2026-09-23', ['type' => 'izin_pribadi']);
+
+        $response = $this->calendar($this->p['owner'])->assertOk();
+        $days = $response->viewData('dayPopups');
+        $byName = collect($days['2026-09-22']['leaves'])->keyBy('name');
+
+        $annual = $byName[$this->p['gepeng']->name];
+        $personal = $byName[$this->p['hrd']->name];
+        $this->assertSame('Cuti Tahunan', $annual['type']);
+        $this->assertSame('Izin Pribadi', $personal['type']);
+        $this->assertNotSame($annual['type_fg'], $personal['type_fg']);
+        $this->assertNotSame($annual['type_bg'], $personal['type_bg']);
+
+        // Grid: satu jenis = warna jenisnya; campuran = kuning netral.
+        $this->seeSquashed($response, 'background:' . $personal['type_bg'] . ';border-color:' . $personal['type_line']);
+        $this->seeSquashed($response, 'background:#fff5cc;border-color:#d9b43f');
+        $this->seeSquashed($response, ':style="\'background:\' + lv.type_fg"');
     }
 
     public function test_days_without_leave_keep_an_empty_list_so_the_popup_does_not_break(): void

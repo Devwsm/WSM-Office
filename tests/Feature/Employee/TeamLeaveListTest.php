@@ -10,7 +10,7 @@ use Tests\Concerns\CreatesWsmFixtures;
 use Tests\TestCase;
 
 /**
- * Daftar "Cuti Tim" di Home App Mode: semua karyawan melihat cuti semua orang (termasuk miliknya)
+ * Daftar "Jadwal Cuti" di Home App Mode: semua karyawan melihat cuti semua orang (termasuk miliknya)
  * yang sedang/akan berlangsung sampai akhir bulan ke-3; tiap baris menuju Kalender Bersama di
  * bulan cuti itu dan membuka popup harinya. Hari uji dibekukan Senin 2026-09-21.
  */
@@ -167,15 +167,31 @@ class TeamLeaveListTest extends TestCase
 
     public function test_card_is_hidden_when_nobody_is_on_leave_and_shown_otherwise(): void
     {
-        $this->seeSquashed($this->home($this->p['aldora']), 'Cuti Tim', false);
+        $this->seeSquashed($this->home($this->p['aldora']), 'Jadwal Cuti', false);
 
         $this->leave($this->p['gepeng'], '2026-09-24', '2026-09-25');
         $page = $this->home($this->p['aldora']);
 
-        $this->seeSquashed($page, 'Cuti Tim');
+        $this->seeSquashed($page, 'Jadwal Cuti');
         $this->seeSquashed($page, $this->p['gepeng']->name);
-        $this->seeSquashed($page, 'Cuti Tahunan · 24 Sep – 25 Sep');
+        $this->seeSquashed($page, 'Cuti Tahunan');
+        $this->seeSquashed($page, '24 Sep – 25 Sep');
         $this->seeSquashed($page, 'Ketuk untuk lihat detailnya di kalender.');
+    }
+
+    public function test_leave_types_are_told_apart_by_badge_colors(): void
+    {
+        $this->leave($this->p['gepeng'], '2026-09-24', '2026-09-24', ['type' => 'cuti_tahunan']);
+        $this->leave($this->p['hrd'], '2026-09-25', '2026-09-25', ['type' => 'izin_pribadi']);
+
+        $page = $this->home($this->p['aldora']);
+        $rows = $page->viewData('teamLeaves')->keyBy('type');
+
+        $this->assertNotSame($rows['Cuti Tahunan']['type_fg'], $rows['Izin Pribadi']['type_fg']);
+        $this->assertNotSame($rows['Cuti Tahunan']['type_bg'], $rows['Izin Pribadi']['type_bg']);
+        foreach (['Cuti Tahunan', 'Izin Pribadi'] as $type) {
+            $this->seeSquashed($page, 'style="background:' . $rows[$type]['type_bg'] . ';color:' . $rows[$type]['type_fg'] . '">' . $type . '</span>');
+        }
     }
 
     public function test_each_row_links_to_the_shared_calendar_day_popup(): void

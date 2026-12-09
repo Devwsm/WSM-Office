@@ -1,11 +1,13 @@
 {{--
     employee/_team-leave-list.blade.php
     ---------------------------------------------------------------------
-    2026-12-08 — Daftar "Cuti Tim" di Home. Semua karyawan melihat cuti semua orang
+    2026-12-08 — Daftar "Jadwal Cuti" di Home. Semua karyawan melihat cuti semua orang
     (termasuk miliknya, ditandai "Kamu") yang sedang atau akan berlangsung sampai
     akhir bulan ke-3, dikelompokkan per bulan. Ketuk satu baris untuk membuka
     Kalender Bersama di bulan cuti itu, langsung dengan popup info harinya
     (alasan cuti ada di popup itu, bukan di daftar ini).
+
+    Jenis cuti dibedakan lewat badge berwarna (hijau = Cuti Tahunan, ungu = Izin Pribadi).
 
     Data dari App\Support\TeamLeaves::upcoming(). Kartu disembunyikan kalau tidak
     ada cuti. Lima baris pertama tampil, sisanya lewat tombol "Lihat ... lagi".
@@ -21,7 +23,7 @@
     <div class="app-card" id="cuti-tim" x-data="{ all: false }">
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-                <p class="app-label">Cuti Tim</p>
+                <p class="app-label">Jadwal Cuti</p>
                 <p class="mt-1 text-[11px] text-muted">Ketuk untuk lihat detailnya di kalender.</p>
             </div>
             <span class="flex-none rounded-full bg-[#eaf6ea] px-2.5 py-1 text-[10px] font-extrabold text-[#2b6a38]">
@@ -45,7 +47,7 @@
                         aria-label="Lihat cuti {{ $row['name'] }} di kalender"
                         class="flex items-center gap-3 rounded-2xl border border-line bg-white p-2.5 transition hover:bg-cream active:scale-[0.99]">
                         <span class="grid h-12 w-12 flex-none place-items-center rounded-2xl leading-none"
-                            style="background:{{ $row['color'] }}22">
+                            style="background:{{ $row['type_bg'] }}">
                             <span class="text-[17px] font-black text-ink">{{ $row['day'] }}</span>
                             <span
                                 class="-mt-2 text-[9px] font-extrabold uppercase text-[#5e5951]">{{ $row['month'] }}</span>
@@ -58,8 +60,11 @@
                                         class="rounded-full bg-ink px-1.5 py-0.5 text-[9px] font-extrabold text-white">Kamu</span>
                                 @endif
                             </span>
-                            <span class="mt-0.5 block text-[11px] text-muted">{{ $row['type'] }} ·
-                                {{ $row['range'] }}</span>
+                            <span class="mt-1 flex flex-wrap items-center gap-1.5">
+                                <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold"
+                                    style="background:{{ $row['type_bg'] }};color:{{ $row['type_fg'] }}">{{ $row['type'] }}</span>
+                                <span class="text-[11px] text-muted">{{ $row['range'] }}</span>
+                            </span>
                         </span>
                         @if ($row['badge'])
                             <span
