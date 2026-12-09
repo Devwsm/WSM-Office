@@ -178,24 +178,11 @@
          Bulan Ini" di bawah ini. Lihat employee/_paid-leave.blade.php. --}}
     @include('employee._paid-leave')
 
-    {{-- Fase 8: banner cuti tim bulan ini — cuti_tahunan & izin_pribadi
-         doang (izin_sakit privat, sengaja gak diumumin). --}}
-    @if ($teamLeavesThisMonth->isNotEmpty())
-        <div class="app-card">
-            <p class="app-label">Cuti Tim Bulan Ini</p>
-            <div class="mt-3 grid gap-2">
-                @foreach ($teamLeavesThisMonth as $leave)
-                    <p class="text-xs text-muted">
-                        <strong class="text-ink">{{ $leave->user->name }}</strong> — {{ $leave->typeLabel() }},
-                        {{ $leave->start_date->translatedFormat('d M') }}
-                        @if (!$leave->start_date->isSameDay($leave->end_date))
-                            – {{ $leave->end_date->translatedFormat('d M') }}
-                        @endif
-                    </p>
-                @endforeach
-            </div>
-        </div>
-    @endif
+    {{-- Fase 8 → 2026-12-08: daftar cuti tim (berlangsung/akan datang, sampai akhir bulan ke-3), terlihat
+         oleh semua karyawan beserta cuti miliknya; tiap baris menuju Kalender Bersama di bulan cuti itu
+         dan membuka popup harinya. cuti_tahunan & izin_pribadi doang (izin_sakit privat, sengaja gak
+         diumumin). Lihat employee/_team-leave-list.blade.php. --}}
+    @include('employee._team-leave-list')
 
     @if ($forgottenAttendance)
         <div class="rounded-3xl border border-[#f1c7c2] bg-[#fff0ee] p-4 text-[#a83d35]">
@@ -268,8 +255,7 @@
                 <input type="hidden" name="accuracy">
                 <input type="hidden" name="photo">
             </form>
-            <form x-ref="clockOutForm" method="POST" action="{{ route('employee.attendance.clockOut') }}"
-                class="hidden">
+            <form x-ref="clockOutForm" method="POST" action="{{ route('employee.attendance.clockOut') }}" class="hidden">
                 @csrf
                 <input type="hidden" name="lat">
                 <input type="hidden" name="lng">

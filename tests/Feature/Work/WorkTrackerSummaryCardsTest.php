@@ -157,14 +157,16 @@ class WorkTrackerSummaryCardsTest extends TestCase
         ])) . '"');
     }
 
-    public function test_cards_work_the_same_for_manage_access_and_guests_are_still_sent_to_login(): void
+    public function test_cards_work_the_same_for_manage_access(): void
     {
         $this->item('Telat', '2026-09-10');
 
         $this->actingAs($this->p['aldora'])->get(route('dashboard.work.tracker.index', ['focus' => ['KELEWAT']]))
             ->assertOk()->assertSee('Telat');
+    }
 
-        auth()->logout();
-        $this->get(route('dashboard.work.tracker.index'))->assertRedirect();
+    public function test_guests_are_still_sent_to_login(): void
+    {
+        $this->get(route('dashboard.work.tracker.index', ['focus' => ['KELEWAT']]))->assertRedirect(route('login'));
     }
 }

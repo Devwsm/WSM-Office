@@ -11,6 +11,7 @@ use App\Models\OfficeSetting;
 use App\Models\User;
 use App\Models\WorkItem;
 use App\Support\AttendanceReconciler;
+use App\Support\TeamLeaves;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -39,7 +40,7 @@ use Illuminate\Support\Facades\Auth;
  *   yang nentuin berapa yang ditampilin (padanan `employeeMemoMarkup`
  *   di prototype: hitungan "N disembunyikan" butuh tau total, bukan
  *   cuma yang lagi kelihatan).
- * - `$teamLeavesThisMonth` — banner siapa aja yang cuti bulan ini
+ * - `$teamLeaves` — daftar cuti tim (berlangsung/akan datang), tiap baris menuju Kalender Bersama
  *   (selain diri sendiri).
  * - Job title & divisi TIDAK dioper lewat sini — udah ada langsung di
  *   `auth()->user()->job_title`/`->division`, dipakai langsung di view.
@@ -120,19 +121,12 @@ class HomeController extends Controller
 
         $todayLeave = LeaveRequest::approvedFor((int) Auth::id(), $today);
 
-        // Fase 8: siapa aja yang cuti bulan ini (selain diri sendiri) —
-        // banner di Home, "team awareness" ringan. Cuma tipe cuti_tahunan
-        // & izin_pribadi yang ditampilin (izin_sakit sengaja dilewatin,
-        // itu privat, bukan buat diumumin ke tim).
-        $teamLeavesThisMonth = LeaveRequest::query()
-            ->with('user')
-            ->where('user_id', '!=', Auth::id())
-            ->where('status', 'disetujui')
-            ->whereIn('type', ['cuti_tahunan', 'izin_pribadi'])
-            ->whereYear('start_date', now()->year)
-            ->whereMonth('start_date', now()->month)
-            ->orderBy('start_date')
-            ->get();
+        // Fase 8: "team awareness" ringan — siapa aja yang cuti. 2026-12-08: semua karyawan melihat
+        // cuti SEMUA orang (termasuk cuti sendiri) yang sedang atau akan berlangsung sampai akhir
+        // bulan ke-3, dalam daftar yang tiap barisnya menuju Kalender Bersama di bulan cuti itu.
+        // Cuma cuti_tahunan & izin_pribadi yang disetujui; izin_sakit sengaja dilewatin (privat,
+        // bukan buat diumumin ke tim). Lihat App\Support\TeamLeaves.
+        $teamLeaves = TeamLeaves::upcoming(now(), (int) Auth::id());
 
         // Kartu "Info dari Owner" — sengaja kelihatan buat SEMUA role
         // internal terlepas dari dashboard_access (Fase 6a), karena ini
@@ -280,7 +274,7 @@ class HomeController extends Controller
             'todayLeave' => $todayLeave,
             'officeSetting' => OfficeSetting::current(),
             'memos' => $memos,
-            'teamLeavesThisMonth' => $teamLeavesThisMonth,
+            'teamLeaves' => $teamLeaves,
             'latestAttendance' => $latestAttendance,
             'kpis' => $kpis,
             'teamMoments' => $teamMoments,

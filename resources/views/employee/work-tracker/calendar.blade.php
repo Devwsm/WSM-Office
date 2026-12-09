@@ -41,7 +41,10 @@
     dengan tickbox di samping Project & PIC. (3) Di popup harian, task yang
     penontonnya sendiri PIC-nya bisa diperbarui status & catatannya langsung
     (endpoint My Work Tracker, kembali ke popup hari yang sama); task lain tetap
-    hanya info.
+    hanya info. (4) Cuti tim (cuti tahunan/izin pribadi yang disetujui) tampil untuk
+    semua karyawan: penanda 🌴 di grid dan kartu di popup harian beserta alasannya;
+    filter PIC menyempitkan ke orang itu, filter Project/Status tidak memengaruhi cuti.
+    Home menautkan tiap cuti ke sini lewat #hari-TANGGAL.
     ---------------------------------------------------------------------
 --}}
 @extends('layouts.employee', ['title' => 'Shared Calendar'])
@@ -181,6 +184,14 @@
                             @endif
                         </div>
                         <div class="mt-0.5 grid gap-0.5 sm:mt-1">
+                            {{-- Cuti tim: satu penanda ringkas (nama kalau satu orang, jumlah kalau lebih). --}}
+                            @if ($cell['leaves']->isNotEmpty())
+                                <div class="truncate rounded border border-dashed border-[#d9b43f] bg-[#fff5cc] px-1 py-0.5 text-[6.5px] font-bold leading-tight text-[#6b4a00] sm:text-[8px]"
+                                    title="Cuti: {{ $cell['leaves']->pluck('name')->implode(', ') }}">
+                                    🌴
+                                    {{ $cell['leaves']->count() === 1 ? \Illuminate\Support\Str::before($cell['leaves']->first()['name'], ' ') : $cell['leaves']->count() . ' cuti' }}
+                                </div>
+                            @endif
                             @foreach ($cell['items']->take(2) as $item)
                                 <div class="truncate rounded px-1 py-0.5 text-[6.5px] font-bold leading-tight sm:text-[8px]"
                                     style="background:{{ $item['color'] }};color:{{ $item['text'] }}"
@@ -219,7 +230,26 @@
                     </p>
                 </template>
                 <div class="mt-3 grid gap-2">
-                    <template x-if="popup && popup.items.length === 0">
+                    {{-- Cuti tim hari itu: popup info, lengkap dengan alasannya (hanya cuti tahunan/izin pribadi yang disetujui). --}}
+                    <template x-for="(lv, li) in (popup ? popup.leaves : [])" :key="'cuti' + li">
+                        <div
+                            class="rounded-2xl border border-dashed border-[#d9b43f] bg-[#fff5cc] px-3 py-2.5 text-[#4a3500]">
+                            <span class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[12px]" aria-hidden="true">🌴</span>
+                                <strong class="text-[12px] font-black" x-text="lv.name"></strong>
+                                <span x-show="lv.mine"
+                                    class="rounded-full bg-ink px-1.5 py-0.5 text-[9px] font-extrabold text-white">Kamu</span>
+                            </span>
+                            <span class="mt-0.5 block text-[10px] font-bold opacity-80"
+                                x-text="lv.type + ' · ' + lv.range"></span>
+                            <span class="mt-1.5 block rounded-xl bg-white/70 px-2.5 py-1.5 text-[11px] leading-snug"
+                                x-show="lv.reason">
+                                <span class="block text-[9px] font-extrabold uppercase text-[#8a6a10]">Alasan</span>
+                                <span x-text="lv.reason"></span>
+                            </span>
+                        </div>
+                    </template>
+                    <template x-if="popup && popup.items.length === 0 && popup.leaves.length === 0">
                         <p class="rounded-xl bg-white px-3 py-4 text-center text-[12px] text-muted">Tidak ada item di
                             tanggal ini.</p>
                     </template>

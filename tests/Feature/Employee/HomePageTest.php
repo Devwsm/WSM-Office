@@ -88,7 +88,7 @@ class HomePageTest extends TestCase
             ->assertViewHas('teamMoments', fn($m) => $m->contains(fn($row) => $row['type'] === 'birthday' && $row['user']->is($this->p['gepeng']) && (int) $row['days'] === 4));
     }
 
-    public function test_home_shows_team_members_on_approved_leave_this_month(): void
+    public function test_home_lists_team_members_on_approved_leave(): void
     {
         \App\Models\LeaveRequest::create([
             'user_id' => $this->p['gepeng']->id,
@@ -101,10 +101,12 @@ class HomePageTest extends TestCase
         ]);
 
         $this->actingAs($this->p['aldora'])->get(route('employee.home'))
-            ->assertViewHas('teamLeavesThisMonth', fn($l) => $l->count() === 1 && $l->first()->user->is($this->p['gepeng']));
+            ->assertViewHas('teamLeaves', fn($rows) => $rows->count() === 1
+                && $rows->first()['name'] === $this->p['gepeng']->name
+                && $rows->first()['mine'] === false);
 
-        // Cuti sendiri tidak masuk daftar "tim yang cuti".
+        // Cuti sendiri ikut tampil, ditandai "mine" (detail lain di TeamLeaveListTest).
         $this->actingAs($this->p['gepeng'])->get(route('employee.home'))
-            ->assertViewHas('teamLeavesThisMonth', fn($l) => $l->isEmpty());
+            ->assertViewHas('teamLeaves', fn($rows) => $rows->first()['mine'] === true);
     }
 }

@@ -7,6 +7,7 @@ use App\Models\OfficeSetting;
 use App\Models\Project;
 use App\Models\User;
 use App\Models\WorkItem;
+use App\Support\TeamLeaves;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -122,8 +123,14 @@ class WorkTrackerController extends Controller
             ->get()
             ->groupBy(fn(WorkItem $item) => $item->due_date->toDateString());
 
-        $weeks = collect(range(0, 5))->map(function (int $week) use ($gridStart, $itemsByDate, $anchor, $weeklyRhythm, $viewer) {
-            return collect(range(0, 6))->map(function (int $dow) use ($week, $gridStart, $itemsByDate, $anchor, $weeklyRhythm, $viewer) {
+        // 2026-12-08 — cuti tim ikut tampil di kalender (penanda di grid + popup info beserta alasannya),
+        // untuk SEMUA karyawan apa pun aksesnya. Hanya cuti_tahunan/izin_pribadi yang disetujui
+        // (App\Support\TeamLeaves). Filter Project/Status tidak berlaku untuk cuti; filter PIC
+        // menyempitkan ke orang yang dipilih.
+        $leavesByDate = TeamLeaves::byDate($gridStart, $rangeEnd, (int) $viewer->id, $picFilter);
+
+        $weeks = collect(range(0, 5))->map(function (int $week) use ($gridStart, $itemsByDate, $leavesByDate, $anchor, $weeklyRhythm, $viewer) {
+            return collect(range(0, 6))->map(function (int $dow) use ($week, $gridStart, $itemsByDate, $leavesByDate, $anchor, $weeklyRhythm, $viewer) {
                 $date = $gridStart->copy()->addDays($week * 7 + $dow);
                 $dateKey = $date->toDateString();
                 $dayItems = $itemsByDate->get($dateKey, collect());
@@ -131,6 +138,7 @@ class WorkTrackerController extends Controller
                 return [
                     'key' => $dateKey,
                     'date' => $date,
+                    'leaves' => collect($leavesByDate[$dateKey] ?? []),
                     'outside' => $date->month !== $anchor->month,
                     'isToday' => $date->isToday(),
                     'rhythm' => $weeklyRhythm[$date->dayOfWeek] ?? null,
@@ -175,6 +183,7 @@ class WorkTrackerController extends Controller
                 'label' => $cell['date']->translatedFormat('l, j F Y'),
                 'rhythm' => $cell['rhythm'] ? Arr::only($cell['rhythm'], ['focus', 'mode', 'hours']) : null,
                 'items' => $cell['items']->all(),
+                'leaves' => $cell['leaves']->all(),
             ],
         ]);
 
