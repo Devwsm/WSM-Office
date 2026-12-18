@@ -1,24 +1,22 @@
 {{--
     employee/attendance/_history-card.blade.php
     ---------------------------------------------------------------------
-    Partial 1 baris riwayat absen (1 sesi). Diambil dari
-    employee/attendance/history.blade.php (Fase 4/7) supaya bisa dipakai
-    ulang di kartu "Latest Attendance" pada Home (App Mode quick win,
-    2026-09-09) tanpa duplikasi markup.
-
+    Partial 1 baris riwayat absen (1 sesi), dipakai di halaman Riwayat dan
+    di "Latest Attendance" pada Home. App Mode v3: baris lembut dengan
+    badge status di kanan, jam masuk–pulang di bawahnya.
     Wajib dioper: $row (Attendance), $setting (OfficeSetting|null, buat
     statusBadgeClass()/statusLabel()).
     ---------------------------------------------------------------------
 --}}
-<div class="history-card flex items-center justify-between gap-3.5 rounded-wsm border border-line bg-white p-4">
+<div class="history-card flex items-center justify-between gap-3.5">
     <div class="min-w-0">
-        <strong class="block text-sm">
+        <strong class="block text-[14px] font-extrabold">
             {{ $row->date->translatedFormat('d M Y') }}
             @if ($row->session_number > 1)
-                <span class="ml-1 text-[10px] font-bold text-muted">· Sesi {{ $row->session_number }}</span>
+                <span class="ml-1 text-[11px] font-bold text-muted">· Sesi {{ $row->session_number }}</span>
             @endif
         </strong>
-        <span class="mt-0.5 block text-[11px] text-muted">
+        <span class="mt-0.5 block text-[12px] text-muted">
             {{ match ($row->mode) {
                 'wfh' => 'WFH',
                 'lapangan' => 'Lapangan',
@@ -30,16 +28,15 @@
             @endif
         </span>
         @if ($row->mode === 'kantor' && $row->clock_in_within_radius === false)
-            <span class="mt-1 block text-[10px] font-extrabold text-[#a53b33]">📍 Absen masuk di
-                luar radius ({{ $row->clock_in_distance_meters }}m)</span>
+            <span class="mt-1 flex items-center gap-1 text-[11px] font-extrabold text-brand-red"><x-icon name="map-pin"
+                    class="h-3 w-3" /> Absen masuk di luar radius ({{ $row->clock_in_distance_meters }}m)</span>
         @endif
         @if ($row->auto_closed)
-            <span class="mt-1 block text-[10px] font-extrabold text-[#a53b33]"><x-icon name="clock"
-                    class="mr-0.5 inline-block h-3 w-3 align-[-2px]" /> Ditutup otomatis
-                sistem (lupa checkout)</span>
+            <span class="mt-1 flex items-center gap-1 text-[11px] font-extrabold text-brand-red"><x-icon name="clock"
+                    class="h-3 w-3" /> Ditutup otomatis sistem (lupa checkout)</span>
         @endif
         @if ($row->wasCorrected())
-            <p class="mt-2 rounded-xl bg-[#eef2ff] p-2.5 text-[10px] text-brand-blue">
+            <p class="mt-2 rounded-xl bg-[#e1e9fa] p-2.5 text-[11px] leading-relaxed text-ink">
                 <strong>Dikoreksi oleh {{ $row->corrector?->name ?? '-' }}</strong>
                 ({{ $row->corrected_at->translatedFormat('d M, H:i') }})
                 : {{ $row->correction_note }}
@@ -53,7 +50,7 @@
     </div>
     <div class="flex-none text-right">
         <span class="{{ $row->statusBadgeClass($setting) }}">{{ $row->statusLabel($setting) }}</span>
-        <p class="mt-1.5 text-[11px] text-muted">
+        <p class="mt-1.5 text-[12px] font-semibold tabular-nums text-muted">
             {{ $row->clock_in_at?->format('H:i') ?? '--:--' }} –
             {{ $row->clock_out_at?->format('H:i') ?? '--:--' }}
         </p>

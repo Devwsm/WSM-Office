@@ -1,4 +1,4 @@
-{{--
+aa{{--
     employee/work-tracker/calendar.blade.php
     ---------------------------------------------------------------------
     "Shared Workload Calendar" — padanan renderEmployeeSharedCalendarV21
@@ -47,7 +47,7 @@
     Home menautkan tiap cuti ke sini lewat #hari-TANGGAL.
     ---------------------------------------------------------------------
 --}}
-@extends('layouts.employee', ['title' => 'Shared Calendar'])
+@extends('layouts.employee', ['title' => 'Shared Calendar', 'navActive' => 'home', 'wide' => true])
 
 @section('content')
     @php
@@ -58,28 +58,26 @@
         $carry = array_filter(['project' => $projectFilter, 'pic' => $picFilter, 'status' => $statusFilter]);
     @endphp
 
-    <div class="mb-4 flex items-start justify-between gap-3">
+    <div class="flex items-start justify-between gap-3">
         <div>
-            <p class="text-[10px] font-black uppercase tracking-wide text-muted">Shared Workload Calendar</p>
-            <h1 class="mt-0.5 text-xl font-black leading-tight">{{ $anchor->translatedFormat('F Y') }}</h1>
-            <p class="mt-1 text-[11px] text-muted">
+            <p class="app-label">Shared Workload Calendar</p>
+            <h1 class="app-page-title mt-1.5">{{ $anchor->translatedFormat('F Y') }}</h1>
+            <p class="app-page-sub mt-1!">
                 Kalender bersama dari deadline Work Tracker seluruh tim — bukan kalender pribadi.
             </p>
         </div>
-        <a href="{{ route('employee.home') }}"
-            class="grid h-8 w-8 flex-none place-items-center rounded-full border border-line bg-white text-sm font-black text-muted">
-            ×
-        </a>
+        <a href="{{ route('employee.home') }}" class="app-iconbtn" aria-label="Tutup kalender"><x-icon name="x"
+                class="h-4 w-4" /></a>
     </div>
 
     {{-- Navigasi bulan --}}
-    <div class="mb-3.5 flex items-center gap-2">
-        <a href="{{ route('employee.workTracker.calendar', ['month' => $prevMonth] + $carry) }}"
-            class="btn-wsm-white py-2! px-3.5! text-xs!">←</a>
+    <div class="flex items-center gap-2">
+        <a href="{{ route('employee.workTracker.calendar', ['month' => $prevMonth] + $carry) }}" class="app-iconbtn"
+            aria-label="Bulan sebelumnya"><x-icon name="chevron-left" class="h-4 w-4" /></a>
         <a href="{{ route('employee.workTracker.calendar', ['month' => $todayMonth] + $carry) }}"
             class="btn-wsm-white py-2! px-3.5! text-xs!">Today</a>
-        <a href="{{ route('employee.workTracker.calendar', ['month' => $nextMonth] + $carry) }}"
-            class="btn-wsm-white py-2! px-3.5! text-xs!">→</a>
+        <a href="{{ route('employee.workTracker.calendar', ['month' => $nextMonth] + $carry) }}" class="app-iconbtn"
+            aria-label="Bulan berikutnya"><x-icon name="chevron-right" class="h-4 w-4" /></a>
         @if ($canManageWork)
             <a href="{{ route('dashboard.work.calendar', ['month' => $anchor->format('Y-m')]) }}"
                 class="btn-wsm-white ml-auto py-2! px-3.5! text-xs!">Timeline Calendar →</a>
@@ -87,11 +85,11 @@
     </div>
 
     {{-- Filter Project, PIC & Status — GET biasa (bukan AJAX kayak prototype). Project & PIC langsung
-         terkirim saat dipilih; Status (tickbox) terkirim lewat tombol "Terapkan". --}}
-    <form method="GET" class="mb-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        terkirim saat dipilih; Status (tickbox) terkirim lewat tombol "Terapkan". --}}
+    <form method="GET" class="app-card grid grid-cols-1 gap-3 sm:grid-cols-3">
         <input type="hidden" name="month" value="{{ $anchor->format('Y-m') }}">
         <div>
-            <label class="mb-1 block text-[10px] font-extrabold uppercase text-muted">Project</label>
+            <label class="mb-1.5 block text-[12px] font-bold text-muted">Project</label>
             <select name="project" onchange="this.form.submit()" class="input-wsm">
                 <option value="">Semua Project</option>
                 @foreach ($projects as $project)
@@ -100,7 +98,7 @@
             </select>
         </div>
         <div>
-            <label class="mb-1 block text-[10px] font-extrabold uppercase text-muted">PIC</label>
+            <label class="mb-1.5 block text-[12px] font-bold text-muted">PIC</label>
             <select name="pic" onchange="this.form.submit()" class="input-wsm">
                 <option value="">Semua PIC</option>
                 @foreach ($picOptions as $person)
@@ -122,7 +120,7 @@
     </form>
 
     {{-- Weekly Rhythm strip — fokus kerja Senin-Jumat, hardcoded (lihat
-         catatan WorkTrackerController::WEEKLY_RHYTHM) --}}
+        catatan WorkTrackerController::WEEKLY_RHYTHM) --}}
     <div class="mb-3.5 -mx-4 overflow-x-auto px-4 pb-1">
         <div class="flex gap-2" style="min-width:max-content">
             @foreach ($weeklyRhythm as $dow => $rhythm)
@@ -140,20 +138,20 @@
     </div>
 
     {{-- Grid bulan penuh — REVISI (2026-09-14, fix "belum responsif").
-         Sebelumnya dipaksa `min-width:700px` + scroll-horizontal, yang
-         di App Mode (container `max-w-140` ~560px) BERARTI SELALU perlu
-         geser horizontal buat lihat grid-nya, bahkan di layar desktop
-         lebar sekalipun (container-nya tetap sempit sengaja, App Mode
-         emang dibikin mobile-first). Sekarang grid-nya NATIVE 7-kolom
-         yang nyusut sendiri ngikutin lebar container (gak ada
-         min-width paksa) — sel jadi kecil di HP, tapi TETAP kebaca
-         tanpa perlu geser: rhythm ditampilkan sebagai strip warna tipis
-         (bukan blok teks penuh) & task item dipendekin agresif +
-         "+N" count kalau kepanjangan. Weekly rhythm strip di atas
-         TETAP scroll-horizontal (itu pola kartu carousel biasa, beda
-         dari grid tabel yang harus utuh kebaca). --}}
+        Sebelumnya dipaksa `min-width:700px` + scroll-horizontal, yang
+        di App Mode (container `max-w-140` ~560px) BERARTI SELALU perlu
+        geser horizontal buat lihat grid-nya, bahkan di layar desktop
+        lebar sekalipun (container-nya tetap sempit sengaja, App Mode
+        emang dibikin mobile-first). Sekarang grid-nya NATIVE 7-kolom
+        yang nyusut sendiri ngikutin lebar container (gak ada
+        min-width paksa) — sel jadi kecil di HP, tapi TETAP kebaca
+        tanpa perlu geser: rhythm ditampilkan sebagai strip warna tipis
+        (bukan blok teks penuh) & task item dipendekin agresif +
+        "+N" count kalau kepanjangan. Weekly rhythm strip di atas
+        TETAP scroll-horizontal (itu pola kartu carousel biasa, beda
+        dari grid tabel yang harus utuh kebaca). --}}
     {{-- Popup harian: data dari controller, bukan fetch. Task milik sendiri (PIC) bisa diubah status &
-         catatannya lewat form biasa; setelah simpan halaman kembali ke popup hari yang sama (#hari-TANGGAL). --}}
+        catatannya lewat form biasa; setelah simpan halaman kembali ke popup hari yang sama (#hari-TANGGAL). --}}
     <div x-data="{
         popup: null,
         popupKey: null,
@@ -161,8 +159,10 @@
         statuses: @js($statusOptions),
         returnTo() { return location.pathname + location.search + '#hari-' + this.popupKey; },
     }" x-init="const m = location.hash.match(/^#hari-(\d{4}-\d{2}-\d{2})$/);
-    if (m && days[m[1]]) { popup = days[m[1]];
-        popupKey = m[1]; }" @keydown.escape.window="popup = null">
+    if (m && days[m[1]]) {
+        popup = days[m[1]];
+        popupKey = m[1];
+    }" @keydown.escape.window="popup = null">
         <div class="grid grid-cols-7 gap-1 text-center">
             @foreach (['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as $label)
                 <div class="pb-1 text-[8px] font-black uppercase text-muted sm:text-[10px]">{{ $label }}</div>
@@ -219,19 +219,18 @@
 
         {{-- Popup agenda harian: info, ditambah form status & catatan untuk task milik sendiri. --}}
         <div x-show="popup" x-cloak role="dialog" aria-modal="true" aria-label="Agenda harian"
-            class="fixed inset-0 z-50 grid place-items-end bg-black/40 sm:place-items-center sm:p-4">
-            <div @click.outside="popup = null"
-                class="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-4xl bg-cream p-5 sm:rounded-4xl">
+            class="app-sheet-backdrop fixed inset-0 z-50" x-transition.opacity.duration.200ms>
+            <div @click.outside="popup = null" class="app-sheet is-md">
+                <span class="app-sheet-grip" aria-hidden="true"></span>
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <p class="text-[10px] font-black uppercase tracking-[0.14em] text-muted">Agenda Harian</p>
-                        <h3 class="text-lg font-black leading-tight" x-text="popup ? popup.label : ''"></h3>
+                        <h3 class="app-sheet-title" x-text="popup ? popup.label : ''"></h3>
                     </div>
-                    <button type="button" @click="popup = null" aria-label="Tutup"
-                        class="grid h-8 w-8 flex-none place-items-center rounded-full bg-white text-sm font-black">×</button>
+                    <button type="button" @click="popup = null" aria-label="Tutup" class="app-iconbtn">×</button>
                 </div>
                 <template x-if="popup && popup.rhythm">
-                    <p class="mt-2 rounded-xl bg-white px-3 py-2 text-[11px] font-bold text-[#4e4a43]">
+                    <p class="mt-3 rounded-xl bg-[#f4f5f9] px-3 py-2 text-[12px] font-bold">
                         <span x-text="popup.rhythm.focus"></span>
                         <span class="text-muted"> · <span x-text="popup.rhythm.mode"></span> · <span
                                 x-text="popup.rhythm.hours"></span></span>

@@ -134,16 +134,17 @@ class User extends Authenticatable
 
     /**
      * Warna tampilan pribadi (padanan V22_THEME_DEFAULT di prototype).
-     * Key = nama field di form Profile, value = warna bawaan WSM.
+     * Key = nama field di form Profile, value = warna bawaan WSM (palet "Candy Bento",
+     * 2026-12-18; sama dengan variabel di blok App Mode v3 app.css).
      */
     public const THEME_DEFAULTS = [
-        'background' => '#f2efe7',
-        'text' => '#101010',
-        'primary' => '#101010',
-        'success' => '#27c84d',
-        'attention' => '#deb92e',
-        'danger' => '#f16c61',
-        'leave' => '#b4ef4b',
+        'background' => '#f0ddf8',
+        'text' => '#172b4d',
+        'primary' => '#172b4d',
+        'success' => '#c0f5bc',
+        'attention' => '#f2f79f',
+        'danger' => '#b93648',
+        'leave' => '#c0f5bc',
     ];
 
     /** Warna efektif: pilihan tersimpan (yang valid) menimpa warna bawaan. */

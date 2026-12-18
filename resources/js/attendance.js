@@ -65,6 +65,28 @@ function compressImage(file, maxSize = 720, quality = 0.75) {
     });
 }
 
+/** Jam sekarang di zona Asia/Jakarta: { hour, minute, second, stamp "HH:MM:SS" }. */
+function wibParts() {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+    }).formatToParts(new Date());
+    const get = (k) => Number(parts.find((p) => p.type === k)?.value ?? 0);
+    const hour = get("hour");
+    const minute = get("minute");
+    const second = get("second");
+    const pad = (n) => String(n).padStart(2, "0");
+    return {
+        hour,
+        minute,
+        second,
+        stamp: `${pad(hour)}:${pad(minute)}:${pad(second)}`,
+    };
+}
+
 /**
  * workingHoursToday — fix (2026-09-15) buat kartu "Working Hours Today"
  * di employee/home.blade.php yang sebelumnya statis (dihitung sekali di
@@ -131,11 +153,83 @@ Alpine.data("liveClock", () => ({
     },
 
     tick() {
-        this.time = new Date().toLocaleTimeString("id-ID", {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
+        // Jam Jakarta (WIB), format HH:MM:SS dengan titik dua — bukan jam
+        // perangkat, supaya sama dengan jam yang dipakai server untuk absen.
+        this.time = wibParts().stamp;
+    },
+}));
+
+/**
+ * moodMascot — maskot di kartu absen (padanan "Workday mascot" demo Candy
+ * Bento V3.1). Sprite 5 pose (public/aset/wos-mood.webp, 2048x682) berganti
+ * menurut jam WIB: <12 kerja, 12-13 makan, 13-15 riset, 15-17 deadline,
+ * >=17 siap pulang. Hanya menampilkan satu bingkai lewat CSS
+ * background-position (lihat .mood-figure di app.css).
+ */
+const MOOD_FRAMES = [
+    {
+        x: 0,
+        w: 434,
+        caption: "Fokus kerja",
+        alt: "Maskot W.O.S sedang bekerja dengan laptop",
+    },
+    {
+        x: 434,
+        w: 394,
+        caption: "Lunch break",
+        alt: "Maskot W.O.S sedang makan siang",
+    },
+    {
+        x: 828,
+        w: 400,
+        caption: "Riset & kerja",
+        alt: "Maskot W.O.S membaca buku dan riset",
+    },
+    {
+        x: 1228,
+        w: 412,
+        caption: "Deadline mode",
+        alt: "Maskot W.O.S menghadapi deadline",
+    },
+    {
+        x: 1640,
+        w: 408,
+        caption: "Siap pulang",
+        alt: "Maskot W.O.S siap pulang dan melambai",
+    },
+];
+
+Alpine.data("moodMascot", () => ({
+    index: 0,
+    caption: "Fokus kerja",
+    alt: MOOD_FRAMES[0].alt,
+    figureStyle: "",
+    _timer: null,
+
+    init() {
+        this.refresh();
+        this._timer = setInterval(() => this.refresh(), 30000);
+        this.$el.addEventListener("alpine:destroy", () => {
+            if (this._timer) clearInterval(this._timer);
         });
+    },
+
+    refresh() {
+        const { hour, minute } = wibParts();
+        const t = hour * 60 + minute;
+        const i = t < 720 ? 0 : t < 780 ? 1 : t < 900 ? 2 : t < 1020 ? 3 : 4;
+        const f = MOOD_FRAMES[i];
+        this.index = i;
+        this.alt = f.alt;
+        this.caption =
+            hour < 9
+                ? "Siap bekerja"
+                : hour >= 18
+                  ? "Selesai kerja"
+                  : f.caption;
+        this.figureStyle =
+            `--frame-ratio:${f.w}/545;--frame-size:${(2048 / f.w) * 100}%;` +
+            `--frame-x:${(f.x / (2048 - f.w)) * 100}%`;
     },
 }));
 
@@ -148,6 +242,7 @@ Alpine.data("attendanceWidget", (config) => ({
     radiusMeters: config.radiusMeters,
     hasClockIn: config.hasClockIn,
     hasClockOut: config.hasClockOut,
+    canAct: config.canAct !== false,
 
     photoDataUrl: null,
     photoLoading: false,
@@ -158,11 +253,78 @@ Alpine.data("attendanceWidget", (config) => ({
     geoLoading: false,
     geoError: null,
 
-    showModal: false,
-    modalPurpose: null, // 'test' | 'clockIn' | 'clockOut'
+    // Popup absen (bottom-sheet): `step` 'form' (mode/catatan/geo/selfie) lalu
+    // 'map' (peta). `mapIntent`: 'test' (cuma cek lokasi) | 'confirm' (konfirmasi absen).
+    sheetOpen: false,
+    step: "form",
+    mapIntent: "confirm",
+    modalPurpose: "clockIn", // 'clockIn' | 'clockOut'
     submitting: false,
 
     map: null,
+
+    init() {
+        this.modalPurpose = this.hasClockIn ? "clockOut" : "clockIn";
+        // Tombol "+" di bottom nav: di Home membuka popup langsung (event),
+        // di halaman lain mengarah ke Home?absen=1.
+        window.__wosAttendanceReady = this.canAct;
+        const onOpen = () => this.openSheet();
+        window.addEventListener("open-attendance", onOpen);
+        this.$el.addEventListener("alpine:destroy", () => {
+            window.removeEventListener("open-attendance", onOpen);
+            window.__wosAttendanceReady = false;
+        });
+        const url = new URL(window.location.href);
+        if (url.searchParams.get("absen") === "1") {
+            url.searchParams.delete("absen");
+            window.history.replaceState(
+                null,
+                "",
+                url.pathname + url.search + url.hash,
+            );
+            this.$nextTick(() => this.openSheet());
+        }
+    },
+
+    openSheet() {
+        if (!this.canAct) return;
+        this.modalPurpose = this.hasClockIn ? "clockOut" : "clockIn";
+        this.step = "form";
+        this.sheetOpen = true;
+    },
+
+    closeSheet() {
+        this.sheetOpen = false;
+        this.step = "form";
+        this.destroyMap();
+    },
+
+    destroyMap() {
+        if (this.map) {
+            this.map.remove();
+            this.map = null;
+        }
+    },
+
+    // Pintasan dari tombol di kartu: buka popup lalu langsung cek lokasi / ambil selfie.
+    quickTest() {
+        if (!this.canAct) return;
+        this.openSheet();
+        this.testLocation();
+    },
+
+    quickSelfie() {
+        if (!this.canAct) return;
+        this.openSheet();
+        this.$nextTick(
+            () => this.$refs.photoInput && this.$refs.photoInput.click(),
+        );
+    },
+
+    backToForm() {
+        this.step = "form";
+        this.destroyMap();
+    },
 
     async captureGeo() {
         this.geoLoading = true;
@@ -216,34 +378,27 @@ Alpine.data("attendanceWidget", (config) => ({
         }
     },
 
-    async testLocation() {
+    async showMap(intent) {
         const ok = await this.captureGeo();
         if (!ok) {
             window.WsmAlert?.error(this.geoError, "Gagal ambil lokasi");
             return;
         }
-        this.modalPurpose = "test";
-        this.showModal = true;
-        this.$nextTick(() => this.renderMap());
+        this.mapIntent = intent;
+        this.step = "map";
+        this.$nextTick(() => {
+            this.renderMap();
+            // Popup baru selesai animasi: pastikan ukuran peta dihitung ulang.
+            setTimeout(() => this.map && this.map.invalidateSize(), 220);
+        });
     },
 
-    async openConfirm(purpose) {
-        const ok = await this.captureGeo();
-        if (!ok) {
-            window.WsmAlert?.error(this.geoError, "Gagal ambil lokasi");
-            return;
-        }
-        this.modalPurpose = purpose;
-        this.showModal = true;
-        this.$nextTick(() => this.renderMap());
+    testLocation() {
+        return this.showMap("test");
     },
 
-    closeModal() {
-        this.showModal = false;
-        if (this.map) {
-            this.map.remove();
-            this.map = null;
-        }
+    proceed() {
+        return this.showMap("confirm");
     },
 
     renderMap() {

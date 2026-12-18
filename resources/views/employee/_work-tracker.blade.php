@@ -1,54 +1,62 @@
 {{--
     employee/_work-tracker.blade.php
     ---------------------------------------------------------------------
-    Fase 9 (2026-09-09) — "My Work Tracker", padanan
-    `employeeTasksMarkup()` versi PALING AKHIR di prototype (baris
-    ~1857 WOS_2_0_STANDALONE_v32.html). Embedded langsung di Home, sama
-    pola Milestones/My KPI/Team Moments — data (`$openWorkItems`,
-    `$doneWorkItemsCount`) dihitung di HomeController, bukan di sini.
-
-    KOREKSI (lihat README): versi final ini TIDAK punya filter Project/
-    Category/Progress — audit sebelumnya salah ambil dari versi v12
-    yang sudah digantikan. Yang ada cuma daftar item open (max 8) +
-    tombol "Shared Calendar" (WorkTrackerController::calendar()).
-
-    Section ini TIDAK disembunyikan walau `$openWorkItems` kosong (beda
-    dari Team Moments) — prototype tetap nampilin section + pesan
-    "Tidak ada item aktif" (lihat `taskCardMarkup` fallback), karena "My
-    Work Tracker" adalah bagian tetap dari Home App Mode, bukan
-    notifikasi kondisional kayak Team Moments.
+    "My Work Tracker" di Home (padanan employeeTasksMarkup), App Mode v3:
+    kartu putih dengan 3 tile ringkasan (Open / Completed / Completion),
+    daftar 8 task teratas, lalu tombol ke halaman lengkap. Data
+    ($openWorkItems, $doneWorkItemsCount, $doneWorkItems, $overdueWork
+    ItemsCount) dari HomeController. Section TIDAK disembunyikan walau
+    kosong — bagian tetap dari Home.
     ---------------------------------------------------------------------
 --}}
-<div id="my-work-tracker" class="employee-section scroll-mt-4">
-    <div class="employee-section-head mb-4 flex items-center justify-between gap-3">
-        <div>
-            <h2 class="text-xl font-black tracking-tight">My Work Tracker</h2>
-            <span class="mt-0.5 block text-[11px] font-semibold text-muted">
-                {{ $openWorkItems->count() }} open · {{ $doneWorkItemsCount }} done
-            </span>
+@php
+    $openCount = $openWorkItems->count();
+    $totalCount = $openCount + $doneWorkItemsCount;
+    $completionPct = $totalCount > 0 ? (int) round(($doneWorkItemsCount / $totalCount) * 100) : 0;
+@endphp
+<section id="my-work-tracker" class="app-card scroll-mt-24 {{ $class ?? '' }}">
+    <div class="app-card-head items-start!">
+        <div class="min-w-0">
+            <h2 class="app-card-title">My Work Tracker</h2>
+            <p class="mt-0.5 text-[12.5px] text-muted">Let's make things happen.</p>
+            <p class="mt-1 text-[12px] font-bold text-muted">{{ $openCount }} open · {{ $doneWorkItemsCount }} done
+            </p>
         </div>
-        <a href="{{ route('employee.workTracker.calendar') }}"
-            class="flex-none rounded-full border border-line bg-white px-3.5 py-2.5 text-[11px] font-extrabold text-ink shadow-[0_8px_18px_-14px_rgba(16,16,16,0.4)] transition hover:bg-cream">
-            <x-icon name="calendar" class="mr-1 inline-block h-3.5 w-3.5 align-[-2px]" /> Shared Calendar
+        <a href="{{ route('employee.workTracker.calendar') }}" class="app-btn is-sm flex-none">
+            <x-icon name="calendar" class="h-3.5 w-3.5" /> Shared Calendar
         </a>
     </div>
 
-    <div class="grid gap-3">
+    <div class="grid grid-cols-2 gap-2.5">
+        <div class="app-tile is-lemon">
+            <p class="text-[12px] font-semibold opacity-75">Open Tasks</p>
+            <p class="mt-1 text-[1.9rem] font-extrabold leading-none tracking-tighter">{{ $openCount }}</p>
+        </div>
+        <div class="app-tile is-mint">
+            <p class="text-[12px] font-semibold opacity-75">Completed</p>
+            <p class="mt-1 text-[1.9rem] font-extrabold leading-none tracking-tighter">{{ $doneWorkItemsCount }}</p>
+        </div>
+        <div class="app-tile is-lilac col-span-2">
+            <div class="flex items-center justify-between text-[12px] font-semibold">
+                <span class="opacity-75">Completion</span><strong>{{ $completionPct }}%</strong>
+            </div>
+            <div class="app-progress mt-2"><i style="width: {{ $completionPct }}%"></i></div>
+        </div>
+    </div>
+
+    <div class="mt-4 grid gap-3">
         @forelse ($openWorkItems->take(8) as $item)
             @include('employee._work-item-card', ['item' => $item])
         @empty
-            <div class="app-card text-center text-xs text-muted">
-                Tidak ada item aktif.
-            </div>
+            <div class="app-tile text-center text-[13px] text-muted">Tidak ada item aktif.</div>
         @endforelse
     </div>
 
-    {{-- 2026-12-08 — Home cuma memuat 8 task teratas; semuanya (aktif + selesai, cari, filter status)
-        ada di halaman My Work Tracker. Tombolnya selalu ada selama ada task, supaya jalurnya jelas. --}}
+    {{-- Home hanya memuat 8 task teratas; semuanya (aktif + selesai, cari, filter status)
+        ada di halaman My Work Tracker. Tombolnya selalu ada selama ada task. --}}
     @if ($openWorkItems->isNotEmpty() || $doneWorkItemsCount > 0)
-        <a href="{{ route('employee.myWork.index') }}"
-            class="mt-3 flex items-center justify-between gap-3 rounded-3xl border border-line bg-white px-4 py-3.5 text-[12px] font-extrabold text-ink shadow-[0_8px_18px_-14px_rgba(16,16,16,0.4)] transition hover:bg-cream">
-            <span>
+        <a href="{{ route('employee.myWork.index') }}" class="app-btn is-block mt-4 justify-between!">
+            <span class="text-left">
                 @if ($openWorkItems->count() > 8)
                     Lihat semua task ({{ $openWorkItems->count() - 8 }} lagi belum tampil)
                 @else
@@ -58,18 +66,18 @@
                     <span class="ml-1 font-semibold text-muted">· {{ $overdueWorkItemsCount }} lewat deadline</span>
                 @endif
             </span>
-            <span aria-hidden="true">→</span>
+            <x-icon name="arrow-up-right" class="h-4 w-4" />
         </a>
     @endif
 
-    {{-- 2026-10-11 — riwayat task selesai. Ubah statusnya untuk membuka kembali
-        task yang tidak sengaja ditandai Done. --}}
+    {{-- Riwayat task selesai. Ubah statusnya untuk membuka kembali task yang tidak sengaja ditandai Done. --}}
     @if (($doneWorkItems ?? collect())->isNotEmpty())
-        <details class="mt-3 rounded-3xl border border-line bg-white/60 p-3.5">
-            <summary class="cursor-pointer text-[11px] font-extrabold text-muted">
+        <details class="mt-3 rounded-[18px] bg-[#f4f5f9] p-3.5">
+            <summary class="cursor-pointer text-[12px] font-extrabold text-muted">
                 Lihat item selesai ({{ $doneWorkItems->count() }} terbaru dari {{ $doneWorkItemsCount }})
             </summary>
-            <p class="mb-2 mt-2 text-[10px] text-muted">Salah tandai selesai? Ubah statusnya untuk membuka kembali.</p>
+            <p class="mb-2 mt-2 text-[11.5px] text-muted">Salah tandai selesai? Ubah statusnya untuk membuka kembali.
+            </p>
             <div class="grid gap-3">
                 @foreach ($doneWorkItems as $item)
                     @include('employee._work-item-card', ['item' => $item])
@@ -77,4 +85,4 @@
             </div>
         </details>
     @endif
-</div>
+</section>

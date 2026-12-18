@@ -1,563 +1,475 @@
 {{--
     employee/home.blade.php
     ---------------------------------------------------------------------
-    Fase 4 — kartu absen fungsional: mode Kantor/WFH, "Test Lokasi"
-    (map + radius, biar karyawan sadar sebelum absen jauh dari kantor),
-    foto selfie opsional (kamera langsung, bukan galeri), dan modal
-    konfirmasi map + jarak sebelum absen beneran tersimpan.
-    Logic ada di resources/js/attendance.js (Alpine component
-    `attendanceWidget`).
+    Home App Mode v3 (2026-12-18) — gaya "Candy Bento" (demo WOS_Candy_
+    Bento_V3_1). Urutan kartu mengikuti demo: sapaan -> Today's Work
+    Rhythm + Info dari Owner -> Attendance + Leave -> My Work Tracker ->
+    widget KPI/Birthday/Milestones/Team Moments. Di HP semuanya satu
+    kolom berurutan; di layar >= 1024px jadi grid bento 12 kolom.
 
-    Fase 7 nambah mode Lapangan/Gigs (boleh multi-sesi per hari — lihat
-    $sessions/$canStartNewSession dari HomeController). `$attendance`
-    yang dioper ke sini sekarang representasi "sesi yang relevan buat
-    ditampilin" (sesi terbuka kalau ada, kalau enggak sesi terakhir hari
-    ini), BUKAN lagi asumsi "1 baris = 1 hari".
+    Absen sekarang lewat POPUP (bottom-sheet): kartu absen hanya memuat
+    status, jam, maskot, dan tombol; mode kerja, catatan, test lokasi,
+    selfie, dan konfirmasi peta ada di popup. Logic: resources/js/
+    attendance.js (Alpine `attendanceWidget`). Tombol "+" di bottom nav
+    dan ?absen=1 juga membuka popup yang sama.
+
+    Fase 7: mode Lapangan/Gigs boleh multi-sesi per hari. `$attendance`
+    adalah sesi yang relevan ditampilkan (sesi terbuka, atau sesi terakhir
+    hari ini), BUKAN asumsi "1 baris = 1 hari".
     ---------------------------------------------------------------------
 --}}
-@extends('layouts.employee', ['title' => 'Home', 'navActive' => 'home'])
+@extends('layouts.employee', ['title' => 'Home', 'navActive' => 'home', 'wide' => true])
 
 @section('content')
     @php
-        $heroHour = now()->hour;
-        $heroGreet = match (true) {
-            $heroHour < 11 => 'Selamat pagi',
-            $heroHour < 15 => 'Selamat siang',
-            $heroHour < 18 => 'Selamat sore',
-            default => 'Selamat malam',
-        };
-    @endphp
-    <section class="employee-hero app-hero">
-        <p class="app-hero-eyebrow">{{ $heroGreet }} · {{ now()->translatedFormat('l, d F Y') }}</p>
-        <h1 class="app-hero-title">Halo, {{ explode(' ', auth()->user()->name)[0] }} <span class="app-wave">👋</span></h1>
-        @if (auth()->user()->job_title || auth()->user()->division)
-            <div class="mt-3 flex flex-wrap gap-1.5">
-                @if (auth()->user()->job_title)
-                    <span class="app-chip">{{ auth()->user()->job_title }}</span>
-                @endif
-                @if (auth()->user()->division)
-                    <span class="app-chip">{{ auth()->user()->division }}</span>
-                @endif
-            </div>
-        @endif
-    </section>
-
-    {{-- Polish (2026-09-13, dari audit prototype v32) -- posisi kartu
-         "Info dari Owner" (memo) DIPINDAH ke sini, tepat setelah hero,
-         SEBELUM Milestones/Paid Leave/kartu absen -- sebelumnya kartu
-         ini ditaruh paling bawah Home, padahal prototype (renderEmployeeHome
-         v18, employeeMemoMarkup) naronya di urutan paling awal. --}}
-    @php
         $me = auth()->user();
+        $heroDate = now()->translatedFormat('l, d F Y');
+        $hasRhythm = (\App\Models\OfficeSetting::current()->weeklyRhythm()[now()->dayOfWeek] ?? null) !== null;
         $visibleMemos = $memos->reject(fn($m) => $m->isHiddenBy($me))->take(4);
         $hiddenMemoCount = $memos->filter(fn($m) => $m->isHiddenBy($me))->count();
+        $isWorking = (bool) ($attendance?->clock_in_at && !$attendance?->clock_out_at);
+        $isFinished = (bool) ($attendance?->clock_out_at && !$canStartNewSession);
+        $modeLabel = fn($mode) => match ($mode) {
+            'wfh' => 'WFH',
+            'lapangan' => 'Lapangan',
+            'gigs' => 'Gigs',
+            default => 'Kantor',
+        };
     @endphp
-    <div x-data="{ showHidden: false }" class="app-card">
-        <div class="mb-3 flex items-center justify-between gap-3">
-            <p class="app-label">Info dari Owner</p>
-            @if ($hiddenMemoCount > 0)
-                <button type="button" @click="showHidden = !showHidden"
-                    class="text-[10px] font-extrabold text-muted underline decoration-dotted"
-                    x-text="showHidden ? 'Sembunyikan lagi' : '{{ $hiddenMemoCount }} disembunyikan'"></button>
+
+    {{-- Sapaan --}}
+    <section class="app-hero">
+        <div class="min-w-0">
+            <p class="app-hero-eyebrow">{{ $heroDate }}</p>
+            <h1 class="app-hero-title">Hey, {{ explode(' ', $me->name)[0] }}! <span class="app-wave">👋</span></h1>
+            @if ($me->job_title || $me->division)
+                <p class="app-hero-sub truncate">
+                    {{ collect([$me->job_title, $me->division])->filter()->implode(' · ') }}</p>
             @endif
         </div>
-
-        @if ($memos->isEmpty())
-            <p class="text-xs text-muted">Belum ada memo.</p>
-        @else
-            <div class="grid gap-3">
-                @foreach ($visibleMemos as $memo)
-                    {{-- Tiap pengumuman = kartu yang bisa dibuka (dropdown). Header (tombol)
-                         menampilkan judul, pengirim, cuplikan, jumlah balasan; isi lengkap,
-                         thread balasan, form balas, dan "Sembunyikan" ada di bagian bawah
-                         yang terbuka saat kartu diketuk. Memo yang belum dibaca diberi
-                         ring biru. Status baca tetap otomatis di sisi server
-                         (HomeController::index() -> Memo::markAllReadFor()). --}}
-                    @php
-                        $isRead = $memo->isReadBy($me);
-                        $replyCount = $memo->threadMessages->count();
-                    @endphp
-                    <div x-data="{ open: false }"
-                        class="overflow-hidden rounded-3xl border {{ $isRead ? 'border-[#eee8df] bg-[#faf8f3]' : 'border-brand-blue-light bg-white ring-1 ring-brand-blue-light/40' }}">
-                        <button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'"
-                            aria-controls="memo-body-{{ $memo->id }}"
-                            class="flex w-full items-start gap-3 p-3.5 text-left">
-                            <span
-                                class="mt-0.5 grid h-8 w-8 flex-none place-items-center rounded-xl {{ $memo->pinned ? 'bg-[#fff3d6] text-[#a8873d]' : 'bg-[#f2f0eb] text-ink' }}">
-                                <x-icon name="{{ $memo->pinned ? 'star' : 'message' }}" class="h-4 w-4" />
-                            </span>
-                            <span class="min-w-0 flex-1">
-                                <span class="flex items-center gap-1.5">
-                                    <strong class="truncate text-[13px] leading-snug">{{ $memo->title }}</strong>
-                                    @unless ($isRead)
-                                        <span class="h-2 w-2 flex-none rounded-full bg-brand-blue" title="Belum dibaca"></span>
-                                    @endunless
-                                </span>
-                                <span class="mt-0.5 block text-[11px] text-muted">{{ $memo->creator->name }} ·
-                                    {{ $memo->created_at->translatedFormat('d M Y') }}</span>
-                                <span x-show="!open"
-                                    class="mt-1 line-clamp-1 text-xs text-muted">{{ $memo->content }}</span>
-                            </span>
-                            <span class="flex flex-none items-center gap-2 pt-0.5">
-                                @if ($replyCount > 0)
-                                    <span
-                                        class="inline-flex items-center gap-1 rounded-full bg-[#f2f0eb] px-2 py-1 text-[10px] font-extrabold text-[#5e5951]">
-                                        <x-icon name="message" class="h-3 w-3" />{{ $replyCount }}
-                                    </span>
-                                @endif
-                                <x-icon name="chevron-down" class="h-4 w-4 text-muted transition-transform"
-                                    ::class="open ? 'rotate-180' : ''" />
-                            </span>
-                        </button>
-
-                        <div x-show="open" x-cloak x-transition.opacity.duration.150ms id="memo-body-{{ $memo->id }}"
-                            class="border-t border-[#eee8df] px-3.5 pb-3.5 pt-3">
-                            <p class="whitespace-pre-line text-[13px] leading-relaxed text-[#4d4943]">{{ $memo->content }}
-                            </p>
-
-                            <form method="POST" action="{{ route('employee.memo.toggleHidden', $memo) }}" class="mt-2.5">
-                                @csrf
-                                <button type="submit"
-                                    class="text-[11px] font-extrabold text-[#5e5951] underline decoration-dotted">
-                                    Sembunyikan
-                                </button>
-                            </form>
-
-                            @include('memo._thread', [
-                                'memo' => $memo,
-                                'replyRoute' => route('employee.memo.reply', $memo),
-                            ])
-                        </div>
-                    </div>
+        <svg class="app-flower" viewBox="0 0 80 80" aria-hidden="true">
+            <g fill="var(--color-brand-yellow)" stroke="var(--color-ink)" stroke-width="1.2">
+                @foreach ([0, 45, 90, 135, 180, 225, 270, 315] as $deg)
+                    <ellipse cx="40" cy="20" rx="10" ry="19"
+                        transform="rotate({{ $deg }} 40 40)" />
                 @endforeach
+                <circle cx="40" cy="40" r="17" />
+            </g>
+            <g fill="var(--color-ink)">
+                <circle cx="34" cy="37" r="2" />
+                <circle cx="46" cy="37" r="2" />
+            </g>
+            <path d="M33 44 Q40 51 47 44" fill="none" stroke="var(--color-ink)" stroke-width="1.7"
+                stroke-linecap="round" />
+        </svg>
+    </section>
+
+    <div class="app-bento is-pairs">
+        {{-- Today's Work Rhythm --}}
+        @include('employee._today-rhythm', ['class' => 'span-5'])
+
+        {{-- Info dari Owner (memo). Tiap memo membuka popup: isi lengkap, "Sembunyikan", dan thread
+            balasan. Status baca otomatis di sisi server (HomeController::index() ->
+            Memo::markAllReadFor()); memo yang belum dibaca diberi titik biru. --}}
+        <section x-data="{ showHidden: false }" class="app-card is-lilac {{ $hasRhythm ? 'span-7' : 'span-12' }}">
+            <div class="app-card-head mb-3!">
+                <h2 class="app-card-title">Info dari Owner</h2>
+                <x-icon name="megaphone" class="h-5 w-5 opacity-70" />
             </div>
 
-            {{-- Memo yang disembunyikan — sengaja tetap di-render di DOM
-                 (bukan lewat request baru), toggle-nya murni CSS/Alpine.
-                 Wajar buat 3-4 item/bulan kayak konteks perusahaan ini,
-                 lihat README kalau volume memo-nya jauh lebih besar
-                 nanti (baru perlu pindah ke query terpisah). --}}
-            @if ($hiddenMemoCount > 0)
-                <div x-show="showHidden" x-cloak class="mt-3 grid gap-3 border-t border-[#eee8df] pt-3">
-                    @foreach ($memos->filter(fn($m) => $m->isHiddenBy($me)) as $memo)
-                        <div class="opacity-60">
-                            <div class="flex items-center gap-1.5">
-                                <strong class="text-xs">{{ $memo->title }}</strong>
+            @if ($memos->isEmpty())
+                <p class="text-[13px] opacity-75">Belum ada memo.</p>
+            @else
+                <div class="grid gap-2">
+                    @foreach ($visibleMemos as $memo)
+                        @php
+                            $isRead = $memo->isReadBy($me);
+                            $replyCount = $memo->threadMessages->count();
+                        @endphp
+                        <div x-data="{ open: false }">
+                            <button type="button" @click="open = true" class="app-memo-tile">
+                                <span class="min-w-0 flex-1 text-left">
+                                    <span class="flex items-center gap-1.5">
+                                        <strong class="truncate text-[13.5px] font-extrabold">{{ $memo->title }}</strong>
+                                        @unless ($isRead)
+                                            <span class="app-dot flex-none bg-brand-blue!" title="Belum dibaca"></span>
+                                        @endunless
+                                    </span>
+                                    <span class="mt-0.5 block text-[12px] opacity-70">{{ $memo->creator->name }} ·
+                                        {{ $memo->created_at->translatedFormat('d M Y') }}</span>
+                                </span>
+                                <span class="flex flex-none items-center gap-2 text-[12px] font-semibold opacity-80">
+                                    @if ($replyCount > 0)
+                                        {{ $replyCount }} komentar
+                                    @endif
+                                    <x-icon name="arrow-up-right" class="h-4 w-4" />
+                                </span>
+                            </button>
+                            <x-sheet show="open" :eyebrow="$memo->creator->name . ' · ' . $memo->created_at->translatedFormat('d M Y')" :title="$memo->title">
+                                <p class="whitespace-pre-line text-[14px] leading-relaxed">{{ $memo->content }}</p>
+                                <form method="POST" action="{{ route('employee.memo.toggleHidden', $memo) }}"
+                                    class="mt-3">
+                                    @csrf
+                                    <button type="submit" class="app-btn is-sm">Sembunyikan</button>
+                                </form>
+                                @include('memo._thread', [
+                                    'memo' => $memo,
+                                    'replyRoute' => route('employee.memo.reply', $memo),
+                                ])
+                            </x-sheet>
+                        </div>
+                    @endforeach
+                </div>
+
+                {{-- Memo yang disembunyikan tetap di-render di DOM; toggle-nya murni Alpine
+                    (wajar untuk 3-4 memo/bulan; kalau volumenya jauh lebih besar perlu query terpisah). --}}
+                <div class="mt-3 flex items-center justify-between gap-3 text-[12px] font-semibold opacity-80">
+                    <span>{{ $memos->count() }} memo</span>
+                    @if ($hiddenMemoCount > 0)
+                        <button type="button" @click="showHidden = !showHidden"
+                            class="font-extrabold underline decoration-dotted"
+                            x-text="showHidden ? 'Sembunyikan lagi' : '{{ $hiddenMemoCount }} disembunyikan'"></button>
+                    @endif
+                </div>
+                @if ($hiddenMemoCount > 0)
+                    <div x-show="showHidden" x-cloak class="mt-3 grid gap-2 border-t border-ink/15 pt-3">
+                        @foreach ($memos->filter(fn($m) => $m->isHiddenBy($me)) as $memo)
+                            <div class="rounded-2xl bg-white/50 p-3 opacity-80">
+                                <strong class="text-[13px]">{{ $memo->title }}</strong>
+                                <span class="block text-[11px] opacity-70">{{ $memo->creator->name }} ·
+                                    {{ $memo->created_at->translatedFormat('d M Y') }}</span>
+                                <p class="mt-1 line-clamp-2 text-[12px] opacity-80">{{ $memo->content }}</p>
+                                <form method="POST" action="{{ route('employee.memo.toggleHidden', $memo) }}"
+                                    class="mt-1.5">
+                                    @csrf
+                                    <button type="submit" class="text-[11px] font-extrabold underline decoration-dotted">
+                                        Tampilkan Lagi
+                                    </button>
+                                </form>
                             </div>
-                            <span class="text-[10px] text-muted">{{ $memo->creator->name }} ·
-                                {{ $memo->created_at->translatedFormat('d M Y') }}</span>
-                            <p class="mt-1 line-clamp-2 text-xs text-muted">{{ $memo->content }}</p>
-                            <form method="POST" action="{{ route('employee.memo.toggleHidden', $memo) }}" class="mt-1.5">
-                                @csrf
-                                <button type="submit"
-                                    class="text-[10px] font-extrabold text-[#5e5951] underline decoration-dotted">
-                                    Tampilkan Lagi
-                                </button>
-                            </form>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-        @endif
-    </div>
-
-    {{-- Polish (2026-09-28, dari audit tampilan absensi vs screenshot
-         prototype) — kartu "Today's Work Rhythm", tampil tepat
-         sebelum Milestones (posisi dikonfirmasi dari screenshot app
-         prototype yang beneran jalan). Lihat employee/_today-rhythm.blade.php. --}}
-    @include('employee._today-rhythm')
-
-    {{-- App Mode quick win (2026-09-09) — Milestones (Lama Bekerja,
-         Birthday, Work Anniversary), padanan employeeCelebrationMarkup
-         di prototype. Lihat employee/_milestones.blade.php. --}}
-    @include('employee._milestones')
-
-    {{-- App Mode quick win (2026-09-09, ronde 5) — banner "Paid Leave",
-         padanan paidLeaveBannerV18 di prototype. Posisi PERSIS
-         prototype: tepat setelah Milestones, sebelum banner "Cuti Tim
-         Bulan Ini" di bawah ini. Lihat employee/_paid-leave.blade.php. --}}
-    @include('employee._paid-leave')
-
-    {{-- Fase 8 → 2026-12-08: daftar cuti tim (berlangsung/akan datang, sampai akhir bulan ke-3), terlihat
-         oleh semua karyawan beserta cuti miliknya; tiap baris menuju Kalender Bersama di bulan cuti itu
-         dan membuka popup harinya. cuti_tahunan & izin_pribadi doang (izin_sakit privat, sengaja gak
-         diumumin). Lihat employee/_team-leave-list.blade.php. --}}
-    @include('employee._team-leave-list')
-
-    @if ($forgottenAttendance)
-        <div class="rounded-3xl border border-[#f1c7c2] bg-[#fff0ee] p-4 text-[#a83d35]">
-            <p class="text-xs font-black"><x-icon name="alert" class="mr-1 inline-block h-3.5 w-3.5 align-[-2px]" />
-                {{ $forgottenAttendance->auto_closed ? 'Absen pulang tanggal' : 'Kamu belum absen pulang tanggal' }}
-                {{ $forgottenAttendance->date->translatedFormat('d F Y') }}
-                {{ $forgottenAttendance->auto_closed ? 'ditutup otomatis sistem' : '' }}</p>
-            <p class="mt-1 text-[11px]">Datanya tetap tersimpan (jam masuk
-                {{ $forgottenAttendance->clock_in_at->format('H:i') }}){{ $forgottenAttendance->auto_closed ? ', jam pulang dicatat otomatis karena lupa checkout' : ', tapi jam pulangnya kosong' }}.
-                Ada yang keliru? Sampaikan langsung ke Manajer/Owner buat dikoreksi.</p>
-        </div>
-    @endif
-
-    @if ($todayLeave)
-        <div class="app-status-card app-deco bg-brand-blue text-white">
-            <span class="app-status-pill">Status Kehadiran</span>
-            <p class="mt-4 text-[26px] leading-tight font-black tracking-tight">Kamu sedang {{ $todayLeave->typeLabel() }}
-                hari ini</p>
-            <p class="mt-1 text-xs text-white/70">
-                {{ $todayLeave->start_date->translatedFormat('d M Y') }}
-                @if (!$todayLeave->start_date->isSameDay($todayLeave->end_date))
-                    – {{ $todayLeave->end_date->translatedFormat('d M Y') }}
+                        @endforeach
+                    </div>
                 @endif
-                · disetujui oleh {{ $todayLeave->approver?->name ?? '-' }}
-            </p>
-            <p class="mt-3 text-[11px] text-white/70">Nggak perlu absen selama masa izin/cuti ini. Cek detail di menu
-                Request.</p>
-        </div>
-    @else
-        {{-- Fase 7: ringkasan sesi hari ini, cuma muncul kalau udah ada >1 sesi (mode Lapangan/Gigs) --}}
-        @if ($sessions->count() > 1)
-            <div class="app-card mb-3.5">
-                <p class="app-label mb-2">Sesi Hari Ini</p>
-                <div class="grid gap-1.5">
-                    @foreach ($sessions as $session)
-                        <div class="flex items-center justify-between text-xs">
-                            <span>Sesi {{ $session->session_number }} ·
-                                {{ match ($session->mode) {
-                                    'wfh' => 'WFH',
-                                    'lapangan' => 'Lapangan',
-                                    'gigs' => 'Gigs',
-                                    default => 'Kantor',
-                                } }}</span>
-                            <span class="text-muted">
-                                {{ $session->clock_in_at?->format('H:i') ?? '--:--' }} –
-                                {{ $session->clock_out_at?->format('H:i') ?? 'berjalan' }}
-                            </span>
-                        </div>
-                    @endforeach
-                </div>
+            @endif
+        </section>
+
+        {{-- Peringatan lupa absen pulang --}}
+        @if ($forgottenAttendance)
+            <div class="app-card app-alert span-12">
+                <p class="flex items-center gap-1.5 text-[13px] font-extrabold">
+                    <x-icon name="alert" class="h-4 w-4 flex-none" />
+                    {{ $forgottenAttendance->auto_closed ? 'Absen pulang tanggal' : 'Kamu belum absen pulang tanggal' }}
+                    {{ $forgottenAttendance->date->translatedFormat('d F Y') }}
+                    {{ $forgottenAttendance->auto_closed ? 'ditutup otomatis sistem' : '' }}
+                </p>
+                <p class="mt-1 text-[12.5px] leading-relaxed">Datanya tetap tersimpan (jam masuk
+                    {{ $forgottenAttendance->clock_in_at->format('H:i') }}){{ $forgottenAttendance->auto_closed ? ', jam pulang dicatat otomatis karena lupa checkout' : ', tapi jam pulangnya kosong' }}.
+                    Ada yang keliru? Ajukan Koreksi Presensi di menu Request, atau sampaikan ke Manajer/Owner.</p>
             </div>
         @endif
 
-        <div x-data="attendanceWidget({
-            defaultMode: {{ \Illuminate\Support\Js::from($attendance->mode ?? 'kantor') }},
-            officeLat: {{ \Illuminate\Support\Js::from($officeSetting->latitude) }},
-            officeLng: {{ \Illuminate\Support\Js::from($officeSetting->longitude) }},
-            officeName: {{ \Illuminate\Support\Js::from($officeSetting->office_name) }},
-            radiusMeters: {{ \Illuminate\Support\Js::from($officeSetting->radius_meters) }},
-            hasClockIn: {{ \Illuminate\Support\Js::from((bool) ($attendance?->clock_in_at && !$attendance?->clock_out_at)) }},
-        })" id="attendance-card" class="scroll-mt-6">
-
-            {{-- Form tersembunyi — hidden input diisi dari JS pas user konfirmasi di modal --}}
-            <form x-ref="clockInForm" method="POST" action="{{ route('employee.attendance.clockIn') }}" class="hidden">
-                @csrf
-                <input type="hidden" name="mode">
-                <input type="hidden" name="work_context">
-                <input type="hidden" name="lat">
-                <input type="hidden" name="lng">
-                <input type="hidden" name="accuracy">
-                <input type="hidden" name="photo">
-            </form>
-            <form x-ref="clockOutForm" method="POST" action="{{ route('employee.attendance.clockOut') }}" class="hidden">
-                @csrf
-                <input type="hidden" name="lat">
-                <input type="hidden" name="lng">
-                <input type="hidden" name="accuracy">
-                <input type="hidden" name="photo">
-            </form>
-
-            @if ($attendance?->clock_out_at && !$canStartNewSession)
-                {{-- Selesai (Kantor/WFH, gak bisa sesi baru) --}}
-                <div class="app-status-card bg-[#e4dfd5] text-[#4a463f]">
+        {{-- Attendance --}}
+        <div class="span-7 {{ $teamLeaves->isNotEmpty() ? 'rows-2' : '' }} grid content-start gap-4">
+            @if ($todayLeave)
+                <section class="app-card is-blue app-deco">
                     <span class="app-status-pill">Status Kehadiran</span>
-                    <p class="mt-4 text-[26px] leading-tight font-black tracking-tight">Absensi Hari Ini Selesai</p>
-                    <p class="mt-1 text-xs">
-                        Masuk {{ $attendance->clock_in_at->format('H:i') }} · Pulang
-                        {{ $attendance->clock_out_at->format('H:i') }}
+                    <p class="mt-4 text-[1.65rem] font-extrabold leading-tight tracking-tight">Kamu sedang
+                        {{ $todayLeave->typeLabel() }} hari ini</p>
+                    <p class="mt-1 text-[13px] opacity-75">
+                        {{ $todayLeave->start_date->translatedFormat('d M Y') }}
+                        @if (!$todayLeave->start_date->isSameDay($todayLeave->end_date))
+                            – {{ $todayLeave->end_date->translatedFormat('d M Y') }}
+                        @endif
+                        · disetujui oleh {{ $todayLeave->approver?->name ?? '-' }}
                     </p>
-                    <div class="mt-4">
-                        <span class="{{ $attendance->statusBadgeClass($officeSetting) }}">
-                            {{ $attendance->statusLabel($officeSetting) }}
-                        </span>
-                    </div>
+                    <p class="mt-3 text-[12.5px] opacity-75">Nggak perlu absen selama masa izin/cuti ini. Cek detail di
+                        menu Request.</p>
+                </section>
+                <div class="grid grid-cols-2 gap-3">
+                    @include('employee._metrics')
                 </div>
             @else
-                {{-- Polish (2026-09-29, revisi dari audit tampilan absensi)
-                     — sebelumnya jam berjalan + menu absen (mode, geo,
-                     foto, tombol) numpuk jadi 1 kartu warna. Sekarang
-                     dipisah 3 blok kayak yang diminta: (1) kartu warna
-                     "Status Kehadiran" isinya CUMA status + jam berjalan,
-                     (2) kartu putih "menu absensi" isinya mode/geo/foto/
-                     tombol, (3) metric-grid Working Hours Today/This
-                     Month di bawah (tetap posisinya, cuma teksnya
-                     dibesarin — lihat komentar metric-grid). --}}
-                <div class="app-status-card app-deco text-white" :class="hasClockIn ? 'bg-brand-green' : 'bg-brand-blue'">
-                    <span class="app-status-pill">Status Kehadiran</span>
-                    <p class="mt-4 text-[26px] leading-tight font-black tracking-tight"
-                        x-text="hasClockIn ? 'Sedang Bekerja' : (({{ \Illuminate\Support\Js::from($canStartNewSession && $sessions->isNotEmpty()) }}) ? 'Mau Absen Sesi Baru?' : 'Belum Absen')">
-                    </p>
-                    @if ($attendance?->clock_in_at && !$attendance?->clock_out_at)
-                        <p class="mt-1 text-xs text-white/70">Check In {{ $attendance->clock_in_at->format('H:i') }}
-                        </p>
-                    @endif
+                <div x-data="attendanceWidget({
+                    defaultMode: {{ \Illuminate\Support\Js::from($attendance->mode ?? 'kantor') }},
+                    officeLat: {{ \Illuminate\Support\Js::from($officeSetting->latitude) }},
+                    officeLng: {{ \Illuminate\Support\Js::from($officeSetting->longitude) }},
+                    officeName: {{ \Illuminate\Support\Js::from($officeSetting->office_name) }},
+                    radiusMeters: {{ \Illuminate\Support\Js::from($officeSetting->radius_meters) }},
+                    hasClockIn: {{ \Illuminate\Support\Js::from($isWorking) }},
+                    canAct: {{ \Illuminate\Support\Js::from(!$isFinished) }},
+                })" id="attendance-card" class="scroll-mt-24">
 
-                    {{-- Jam berjalan (live, tick tiap detik di browser),
-                         padanan `.clock-card` prototype. Dibesarin dari
-                         44px -> 56px biar proporsinya kerasa kayak
-                         prototype (`.clock{font-size:54px}`). --}}
-                    <div x-data="liveClock()" class="mt-4 border-t border-white/20 pt-4">
-                        <div class="app-clock" x-text="time">--:--:--</div>
-                        <p class="mt-1 text-xs text-white/70">{{ now()->translatedFormat('l, d F Y') }}</p>
-                    </div>
-                </div>
+                    {{-- Form tersembunyi — hidden input diisi dari JS saat user konfirmasi di popup --}}
+                    <form x-ref="clockInForm" method="POST" action="{{ route('employee.attendance.clockIn') }}"
+                        class="hidden">
+                        @csrf
+                        <input type="hidden" name="mode">
+                        <input type="hidden" name="work_context">
+                        <input type="hidden" name="lat">
+                        <input type="hidden" name="lng">
+                        <input type="hidden" name="accuracy">
+                        <input type="hidden" name="photo">
+                    </form>
+                    <form x-ref="clockOutForm" method="POST" action="{{ route('employee.attendance.clockOut') }}"
+                        class="hidden">
+                        @csrf
+                        <input type="hidden" name="lat">
+                        <input type="hidden" name="lng">
+                        <input type="hidden" name="accuracy">
+                        <input type="hidden" name="photo">
+                    </form>
 
-                <div class="app-card mt-4">
-                    <p class="app-label mb-4">Menu Absensi</p>
-
-                    {{-- Pilihan mode, cuma sebelum absen masuk --}}
-                    <div class="mode-toggle-wsm" x-show="!hasClockIn">
-                        <button type="button" @click="mode = 'kantor'" class="mode-toggle-wsm-btn"
-                            :class="mode === 'kantor' ? 'active' : ''">
-                            <span aria-hidden="true">🏢</span> Kantor
-                        </button>
-                        <button type="button" @click="mode = 'wfh'" class="mode-toggle-wsm-btn"
-                            :class="mode === 'wfh' ? 'active' : ''">
-                            <span aria-hidden="true">🏠</span> WFH
-                        </button>
-                        <button type="button" @click="mode = 'lapangan'" class="mode-toggle-wsm-btn"
-                            :class="mode === 'lapangan' ? 'active' : ''">
-                            <span aria-hidden="true">🚗</span> Lapangan
-                        </button>
-                        <button type="button" @click="mode = 'gigs'" class="mode-toggle-wsm-btn"
-                            :class="mode === 'gigs' ? 'active' : ''">
-                            <span aria-hidden="true">🎤</span> Gigs
-                        </button>
-                    </div>
-                    <p class="mt-1.5 text-[11px] text-muted"
-                        x-show="!hasClockIn && (mode === 'lapangan' || mode === 'gigs')">
-                        Mode ini boleh absen masuk-pulang berkali-kali dalam sehari (per kunjungan/acara).
-                    </p>
-                    <input x-show="!hasClockIn" x-model="workContext" type="text"
-                        placeholder="Catatan (opsional) — mis. nama project/lokasi" class="input-wsm mt-2.5!">
-
-                    {{-- Polish (2026-09-28) — padanan `officeCheckinNotice()`
-                         di prototype: peringatan kalau lokasi kantor belum
-                         diset CEO/HR Admin, cuma muncul buat mode Kantor
-                         sebelum check-in (WFO check-in ditolak server kalau
-                         ini kejadian — lihat AttendanceController). --}}
-                    @if (!$officeSetting->geo_attendance_enabled || !$officeSetting->latitude || !$officeSetting->longitude)
-                        <div x-show="!hasClockIn && mode === 'kantor'"
-                            class="mt-2.5 rounded-2xl border border-[#edd58b] bg-[#fff2c7] px-3.5 py-2.5 text-[10px] leading-relaxed text-[#6e5300]">
-                            Lokasi kantor belum dikonfigurasi. WFO check-in akan diblok sampai CEO / HR Admin
-                            menyimpan titik kantor.
+                    <section class="app-card app-deco">
+                        <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                            <div class="min-w-0">
+                                <h2 class="app-card-title mb-2!">Attendance</h2>
+                                @if ($isFinished)
+                                    <span class="app-status-pill bg-(--app-soft)!">Selesai</span>
+                                @elseif ($isWorking)
+                                    <span class="app-status-pill bg-brand-green!"><span
+                                            class="app-dot is-live"></span>Sedang Bekerja</span>
+                                @else
+                                    <span class="app-status-pill bg-brand-yellow!">
+                                        {{ $canStartNewSession && $sessions->isNotEmpty() ? 'Mau Absen Sesi Baru?' : 'Belum Absen' }}</span>
+                                @endif
+                                <div x-data="liveClock()" class="mt-3">
+                                    <div class="app-clock" x-text="time">--:--:--</div>
+                                    <p class="mt-1.5 text-[12px] font-semibold text-muted">Jam Jakarta · WIB</p>
+                                </div>
+                                @if ($attendance?->clock_in_at)
+                                    <p class="mt-1 text-[13px] font-bold">
+                                        {{ $isFinished ? 'Masuk' : 'Check in' }}
+                                        {{ $attendance->clock_in_at->format('H:i') }}
+                                        @if ($isFinished)
+                                            · Pulang {{ $attendance->clock_out_at->format('H:i') }}
+                                        @endif
+                                        · {{ $modeLabel($attendance->mode) }}
+                                    </p>
+                                @endif
+                            </div>
+                            {{-- Maskot: ilustrasi berganti sesuai jam WIB (sprite 5 pose) --}}
+                            <div x-data="moodMascot()" class="flex flex-col items-center gap-1"
+                                style="min-width: 5.5rem">
+                                <div class="mood-figure" :style="figureStyle" role="img" :aria-label="alt">
+                                </div>
+                                <span class="mood-caption" x-text="caption">Fokus kerja</span>
+                            </div>
                         </div>
-                    @endif
 
-                    {{-- Status geo + tombol test lokasi --}}
-                    <div class="geo-status-wsm mt-3">
-                        <div class="min-w-0">
-                            <strong class="block text-xs text-ink">📍 Geo Tag</strong>
-                            <span class="mt-0.5 block text-[11px] text-muted" x-show="!geo">
-                                Lokasi direkam otomatis saat kamu absen.
-                            </span>
-                            <span class="mt-0.5 block text-[11px] text-muted" x-show="geo && mode === 'kantor'"
-                                x-text="distance !== null ? distance + 'm dari kantor' + (withinRadius ? ' — dalam radius' : ' — DI LUAR RADIUS') : ''">
-                            </span>
-                            <span class="mt-0.5 block text-[11px] text-muted" x-show="geo && mode !== 'kantor'">
-                                Lokasi kebaca (radius kantor tidak dicek untuk mode ini).
-                            </span>
+                        @if ($isFinished)
+                            <div class="mt-4">
+                                <span class="{{ $attendance->statusBadgeClass($officeSetting) }}">
+                                    {{ $attendance->statusLabel($officeSetting) }}
+                                </span>
+                            </div>
+                        @else
+                            <button type="button" @click="openSheet()" :disabled="geoLoading" class="app-cta mt-4">
+                                <span x-text="hasClockIn ? 'Absen Pulang' : 'Absen Masuk'">Absen</span>
+                                <x-icon name="arrow-up-right" class="h-4 w-4" />
+                            </button>
+                            <div class="app-minibtns mt-2.5">
+                                <button type="button" @click="quickTest()" class="app-btn is-sm"><x-icon name="map-pin"
+                                        class="h-3.5 w-3.5" /> Test Lokasi</button>
+                                <button type="button" @click="quickSelfie()" class="app-btn is-sm"><x-icon
+                                        name="camera" class="h-3.5 w-3.5" /> Selfie</button>
+                                <button type="button" @click="openSheet()" class="app-btn is-sm">Menu Absensi</button>
+                            </div>
+                        @endif
+
+                        {{-- Fase 7: ringkasan sesi hari ini, hanya kalau sudah ada >1 sesi (mode Lapangan/Gigs) --}}
+                        @if ($sessions->count() > 1)
+                            <div class="mt-4 grid gap-1.5 rounded-2xl bg-[#f4f5f9] p-3">
+                                <p class="app-label mb-0.5">Sesi Hari Ini</p>
+                                @foreach ($sessions as $session)
+                                    <div class="flex items-center justify-between text-[12.5px]">
+                                        <span>Sesi {{ $session->session_number }} ·
+                                            {{ $modeLabel($session->mode) }}</span>
+                                        <span class="font-semibold tabular-nums text-muted">
+                                            {{ $session->clock_in_at?->format('H:i') ?? '--:--' }} –
+                                            {{ $session->clock_out_at?->format('H:i') ?? 'berjalan' }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        <div class="mt-4 grid grid-cols-2 gap-2.5">
+                            @include('employee._metrics')
                         </div>
-                        <button type="button" @click="testLocation()" :disabled="geoLoading"
-                            class="btn-wsm-white flex-none py-2! text-[11px]!">
-                            <span x-show="!geoLoading">Test Lokasi</span>
-                            <span x-show="geoLoading">Mencari...</span>
-                        </button>
-                    </div>
 
-                    {{-- Foto selfie opsional --}}
-                    <div class="mt-3">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="grid h-14 w-14 flex-none place-items-center overflow-hidden rounded-2xl bg-[#ece7df] text-[10px] font-black text-muted">
-                                <template x-if="photoDataUrl">
-                                    <img :src="photoDataUrl" class="h-full w-full object-cover" alt="Preview selfie">
+                        {{-- Latest Attendance (padanan historyCards(id,5) prototype) --}}
+                        <div class="mt-4 border-t border-ink/10 pt-3.5">
+                            <div class="mb-2.5 flex items-center justify-between gap-3">
+                                <p class="app-label">Latest Attendance</p>
+                                <a href="{{ route('employee.attendance.history') }}" class="app-btn is-sm min-h-8!">Lihat
+                                    semua</a>
+                            </div>
+                            @if ($latestAttendance->isEmpty())
+                                <p class="text-[13px] text-muted">Belum ada riwayat.</p>
+                            @else
+                                <div class="grid gap-2">
+                                    @foreach ($latestAttendance as $row)
+                                        @include('employee.attendance._history-card', [
+                                            'row' => $row,
+                                            'setting' => $officeSetting,
+                                        ])
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </section>
+
+                    {{-- ===== Popup absen (bottom-sheet) ===== --}}
+                    @unless ($isFinished)
+                        <x-sheet show="sheetOpen" close="closeSheet()" size="lg"
+                            title-expr="step === 'map' ? (mapIntent === 'test' ? 'Test Lokasi' : (modalPurpose === 'clockIn' ? 'Konfirmasi Absen Masuk' : 'Konfirmasi Absen Pulang')) : (modalPurpose === 'clockIn' ? 'Absen Masuk' : 'Absen Pulang')"
+                            title="Absen" :sub="$isWorking && $attendance
+                                ? 'Sesi aktif · ' .
+                                    $modeLabel($attendance->mode) .
+                                    ' · masuk ' .
+                                    $attendance->clock_in_at->format('H:i')
+                                : now()->translatedFormat('l, d F Y')">
+
+                            {{-- Langkah 1: form --}}
+                            <div x-show="step === 'form'" class="grid gap-3.5">
+                                <div x-show="!hasClockIn" class="grid gap-2">
+                                    <p class="field-label-wsm">Mode kerja</p>
+                                    <div class="mode-toggle-wsm">
+                                        <button type="button" @click="mode = 'kantor'" class="mode-toggle-wsm-btn"
+                                            :class="mode === 'kantor' ? 'active' : ''"><span aria-hidden="true">🏢</span>
+                                            Kantor</button>
+                                        <button type="button" @click="mode = 'wfh'" class="mode-toggle-wsm-btn"
+                                            :class="mode === 'wfh' ? 'active' : ''"><span aria-hidden="true">🏠</span>
+                                            WFH</button>
+                                        <button type="button" @click="mode = 'lapangan'" class="mode-toggle-wsm-btn"
+                                            :class="mode === 'lapangan' ? 'active' : ''"><span aria-hidden="true">🚗</span>
+                                            Lapangan</button>
+                                        <button type="button" @click="mode = 'gigs'" class="mode-toggle-wsm-btn"
+                                            :class="mode === 'gigs' ? 'active' : ''"><span aria-hidden="true">🎤</span>
+                                            Gigs</button>
+                                    </div>
+                                    <p class="text-[12px] text-muted" x-show="mode === 'lapangan' || mode === 'gigs'">
+                                        Mode ini boleh absen masuk-pulang berkali-kali dalam sehari (per kunjungan/acara).
+                                    </p>
+                                    <input x-model="workContext" type="text" maxlength="255"
+                                        placeholder="Catatan (opsional) — mis. nama project/lokasi" class="input-wsm">
+                                </div>
+
+                                {{-- Peringatan kalau lokasi kantor belum diset (padanan officeCheckinNotice prototype) --}}
+                                @if (!$officeSetting->geo_attendance_enabled || !$officeSetting->latitude || !$officeSetting->longitude)
+                                    <div x-show="!hasClockIn && mode === 'kantor'"
+                                        class="app-alert rounded-2xl border px-3.5 py-3 text-[12px] leading-relaxed">
+                                        Lokasi kantor belum dikonfigurasi. WFO check-in akan diblok sampai CEO / HR Admin
+                                        menyimpan titik kantor.
+                                    </div>
+                                @endif
+
+                                {{-- Geo --}}
+                                <div class="geo-status-wsm">
+                                    <div class="min-w-0">
+                                        <strong class="flex items-center gap-1.5 text-[13px]"><x-icon name="map-pin"
+                                                class="h-4 w-4" /> Geo Tag</strong>
+                                        <span class="mt-0.5 block text-[12px] text-muted" x-show="!geo">Lokasi direkam
+                                            otomatis saat kamu absen.</span>
+                                        <span class="mt-0.5 block text-[12px] text-muted" x-show="geo && mode === 'kantor'"
+                                            x-text="distance !== null ? distance + 'm dari kantor' + (withinRadius ? ' — dalam radius' : ' — DI LUAR RADIUS') : ''"></span>
+                                        <span class="mt-0.5 block text-[12px] text-muted"
+                                            x-show="geo && mode !== 'kantor'">Lokasi kebaca (radius kantor tidak dicek untuk
+                                            mode ini).</span>
+                                    </div>
+                                    <button type="button" @click="testLocation()" :disabled="geoLoading"
+                                        class="app-btn is-sm flex-none">
+                                        <span x-show="!geoLoading">Test Lokasi</span>
+                                        <span x-show="geoLoading">Mencari...</span>
+                                    </button>
+                                </div>
+
+                                {{-- Selfie opsional --}}
+                                <div class="geo-status-wsm">
+                                    <div
+                                        class="grid h-14 w-14 flex-none place-items-center overflow-hidden rounded-2xl bg-white text-muted">
+                                        <template x-if="photoDataUrl"><img :src="photoDataUrl"
+                                                class="h-full w-full object-cover" alt="Preview selfie"></template>
+                                        <template x-if="!photoDataUrl"><x-icon name="camera" class="h-6 w-6" /></template>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <strong class="block text-[13px]">Foto Selfie (opsional)</strong>
+                                        <span class="mt-0.5 block text-[12px] text-muted">Langsung dari kamera, bukan dari
+                                            galeri.</span>
+                                        <button type="button" x-show="photoDataUrl" @click="removePhoto()"
+                                            class="mt-1 text-[12px] font-extrabold text-brand-red">Hapus foto</button>
+                                    </div>
+                                    <label class="app-btn is-sm flex-none cursor-pointer">
+                                        <span
+                                            x-text="photoLoading ? 'Memproses...' : (photoDataUrl ? 'Ganti' : 'Ambil Foto')">Ambil
+                                            Foto</span>
+                                        <input x-ref="photoInput" @change="handlePhotoInput($event)" type="file"
+                                            accept="image/*" capture="user" class="hidden">
+                                    </label>
+                                </div>
+
+                                <button type="button" @click="proceed()" :disabled="geoLoading || submitting"
+                                    class="app-cta" :class="hasClockIn ? 'is-mint' : ''">
+                                    <span x-show="!geoLoading"
+                                        x-text="hasClockIn ? 'Absen Pulang' : 'Absen Masuk'">Absen</span>
+                                    <span x-show="geoLoading">Mencari lokasi...</span>
+                                </button>
+                            </div>
+
+                            {{-- Langkah 2: peta + konfirmasi (juga dipakai Test Lokasi) --}}
+                            <div x-show="step === 'map'" class="grid gap-3">
+                                <div class="wsm-map" x-ref="mapEl"></div>
+                                <div>
+                                    <template x-if="mode === 'kantor'">
+                                        <p class="text-[13px]"
+                                            :class="withinRadius === false ? 'text-brand-red font-extrabold' : ''">
+                                            <span x-text="distance"></span>m dari <span x-text="officeName"></span> —
+                                            <span
+                                                x-text="withinRadius ? 'dalam radius ' + radiusMeters + 'm' : 'DI LUAR radius ' + radiusMeters + 'm'"></span>
+                                        </p>
+                                    </template>
+                                    <template x-if="mode !== 'kantor'">
+                                        <p class="text-[13px]">Radius kantor tidak dicek untuk mode ini, lokasi tetap dicatat.
+                                        </p>
+                                    </template>
+                                    <p class="mt-1 text-[12px] text-muted"
+                                        x-show="withinRadius === false && mode === 'kantor' && mapIntent === 'confirm'">
+                                        Tetap boleh absen, tapi bakal tercatat "di luar radius" di rekap Manajer/Owner.
+                                    </p>
+                                </div>
+                                <template x-if="mapIntent === 'confirm'">
+                                    <div class="flex gap-2.5">
+                                        <button type="button" @click="backToForm()"
+                                            class="btn-wsm-white flex-1">Kembali</button>
+                                        <button type="button" @click="confirmSubmit()" :disabled="submitting"
+                                            class="btn-wsm-black flex-[1.4]">
+                                            <span x-show="!submitting">Ya, Absen Sekarang</span>
+                                            <span x-show="submitting">Menyimpan...</span>
+                                        </button>
+                                    </div>
                                 </template>
-                                <template x-if="!photoDataUrl">
-                                    <span>📷</span>
+                                <template x-if="mapIntent === 'test'">
+                                    <button type="button" @click="backToForm()"
+                                        class="btn-wsm-black w-full">Selesai</button>
                                 </template>
                             </div>
-                            <div class="min-w-0 flex-1">
-                                <strong class="block text-xs text-ink">Foto Selfie (opsional)</strong>
-                                <span class="mt-0.5 block text-[11px] text-muted">Langsung dari kamera, bukan dari
-                                    galeri.</span>
-                            </div>
-                            <label class="btn-wsm-white flex-none py-2! text-[11px]!"
-                                x-text="photoDataUrl ? 'Ganti' : 'Ambil Foto'">
-                                <input x-ref="photoInput" @change="handlePhotoInput($event)" type="file"
-                                    accept="image/*" capture="user" class="hidden">
-                            </label>
-                        </div>
-                        <button type="button" x-show="photoDataUrl" @click="removePhoto()"
-                            class="mt-2 text-[11px] font-extrabold text-[#a83d35]">
-                            Hapus foto
-                        </button>
-                    </div>
-
-                    {{-- Tombol utama --}}
-                    <button type="button" x-show="!hasClockIn" @click="openConfirm('clockIn')" :disabled="geoLoading"
-                        class="app-cta mt-5 bg-ink hover:bg-black">
-                        Absen Masuk
-                    </button>
-                    <button type="button" x-show="hasClockIn" @click="openConfirm('clockOut')" :disabled="geoLoading"
-                        class="app-cta mt-5 bg-brand-green hover:brightness-110">
-                        Absen Pulang
-                    </button>
+                        </x-sheet>
+                    @endunless
                 </div>
             @endif
-
-            {{-- Modal konfirmasi: map + jarak + tombol konfirmasi --}}
-            <div x-show="showModal" x-cloak
-                class="fixed inset-0 z-50 grid place-items-end bg-black/40 p-0 sm:place-items-center sm:p-4"
-                style="display:none">
-                <div @click.outside="closeModal()"
-                    class="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-4xl bg-cream p-5 sm:rounded-4xl">
-                    <div class="mb-3 flex items-center justify-between">
-                        <h3 class="text-lg font-black"
-                            x-text="modalPurpose === 'test' ? 'Test Lokasi' : (modalPurpose === 'clockIn' ? 'Konfirmasi Absen Masuk' : 'Konfirmasi Absen Pulang')">
-                        </h3>
-                        <button type="button" @click="closeModal()"
-                            class="grid h-9 w-9 place-items-center rounded-2xl bg-[#ece7dd]"><x-icon name="x"
-                                class="h-4 w-4" /></button>
-                    </div>
-
-                    <div class="wsm-map" x-ref="mapEl"></div>
-
-                    <div class="mt-3">
-                        <template x-if="mode === 'kantor'">
-                            <p class="text-xs"
-                                :class="withinRadius === false ? 'text-[#a83d35] font-extrabold' : 'text-ink'">
-                                <span x-text="distance"></span>m dari <span x-text="officeName"></span> —
-                                <span
-                                    x-text="withinRadius ? 'dalam radius ' + radiusMeters + 'm' : 'DI LUAR radius ' + radiusMeters + 'm'"></span>
-                            </p>
-                        </template>
-                        <template x-if="mode !== 'kantor'">
-                            <p class="text-xs text-ink">Radius kantor tidak dicek untuk mode ini, lokasi tetap
-                                dicatat.</p>
-                        </template>
-                        <p class="mt-1 text-[11px] text-muted" x-show="withinRadius === false && mode === 'kantor'">
-                            Tetap boleh absen, tapi bakal tercatat "di luar radius" di rekap Manajer/Owner.
-                        </p>
-                    </div>
-
-                    <template x-if="modalPurpose !== 'test'">
-                        <div class="mt-4 flex gap-2.5">
-                            <button type="button" @click="closeModal()" class="btn-wsm-white flex-1">Batal</button>
-                            <button type="button" @click="confirmSubmit()" :disabled="submitting"
-                                class="btn-wsm-black flex-1">
-                                <span x-show="!submitting">Ya, Absen Sekarang</span>
-                                <span x-show="submitting">Menyimpan...</span>
-                            </button>
-                        </div>
-                    </template>
-                    <template x-if="modalPurpose === 'test'">
-                        <button type="button" @click="closeModal()" class="btn-wsm-black mt-4 w-full">Tutup</button>
-                    </template>
-                </div>
-            </div>
-        </div>
-    @endif
-
-    {{-- Polish (2026-09-13, dari audit prototype v32) — "metric-grid",
-         padanan 2 kartu kecil (Working Hours Today, This Month) yang
-         ternyata belum ada sama sekali sebelumnya. Posisi PERSIS
-         prototype: tepat setelah kartu absen, sebelum My KPI. Warna
-         nyamain prototype (yellow-card untuk jam hari ini, green-card
-         untuk hari hadir bulan ini) pakai class stat-wsm-* yang udah
-         ada (dipakai juga di Payroll Overview Owner). Angka dibesarin
-         (2026-09-29, revisi) dari text-2xl (24px) ke text-4xl bawaan
-         stat-wsm-value (36px) — sebelumnya di-override lebih kecil,
-         padahal prototype `.metric-card strong{font-size:38px}`. --}}
-    <div class="grid grid-cols-2 gap-3">
-        {{-- Fix (2026-09-15) — dulu statis, cuma ke-hitung sekali pas
-             halaman di-render, jadi diam gak jalan selama "Sedang
-             Bekerja" sampai di-refresh manual. Sekarang `x-data` nge-tick
-             tiap detik dari `openClockInAt` (kalau ada sesi yang masih
-             terbuka) ditambah `baseMinutes` (sesi yang udah checkout,
-             fixed) — lihat `workingHoursToday()` di resources/js/attendance.js.
-             Kalau gak ada sesi terbuka, angkanya statis kayak semula
-             (gak ada yang perlu di-tick). --}}
-        <div class="stat-wsm-yellow app-metric min-h-0! gap-5" x-data="workingHoursToday({
-            baseMinutes: {{ \Illuminate\Support\Js::from($workedMinutesTodayBase) }},
-            openClockInAt: {{ \Illuminate\Support\Js::from($openSessionClockInAt) }},
-        })">
-            <div class="flex items-start justify-between gap-2"><span class="stat-wsm-label">Working Hours
-                    Today</span><span class="app-icon-bubble h-8! w-8!"><x-icon name="clock" class="h-4 w-4" /></span>
-            </div>
-            <div>
-                <strong class="stat-wsm-value"><span
-                        x-text="hoursLabel">{{ number_format($workedMinutesToday / 60, 1) }}</span><span
-                        class="text-base">h</span></strong>
-                <p class="stat-wsm-note mt-1">{{ $sessions->count() }} session</p>
-            </div>
-        </div>
-        <div class="stat-wsm-green app-metric min-h-0! gap-5">
-            <div class="flex items-start justify-between gap-2"><span class="stat-wsm-label">This Month</span><span
-                    class="app-icon-bubble h-8! w-8!"><x-icon name="calendar" class="h-4 w-4" /></span></div>
-            <div>
-                <strong class="stat-wsm-value">{{ $daysPresentThisMonth }}</strong>
-                <p class="stat-wsm-note mt-1">hari tercatat hadir</p>
-            </div>
-        </div>
-    </div>
-
-    {{-- App Mode quick win (2026-09-09) — kartu "My KPI", padanan
-         employeeKpiMarkup di prototype. Lihat employee/_kpi.blade.php.
-         Kelihatan kosong sampai Fase 10 (Owner input KPI tim) selesai —
-         itu perilaku yang disengaja, bukan bug. --}}
-    @include('employee._kpi')
-
-    {{-- Fase 9 (2026-09-09) — "My Work Tracker", padanan
-         employeeTasksMarkup di prototype. Posisi PERSIS prototype:
-         tepat setelah My KPI, sebelum Team Moments di bawah (lewat
-         memo di antaranya, karena memo emang bagian Home yang sudah
-         ada dari Fase 8, prototype gak punya konsep "memo" terpisah
-         di titik ini). Lihat employee/_work-tracker.blade.php. --}}
-    @include('employee._work-tracker')
-
-    {{-- Fase 9 (2026-09-09) — "Team Moments", padanan
-         teamCelebrationMarkup di prototype. Posisi DIPINDAH ke sini
-         (dulu sempat ditaruh sementara sebelum "Latest Attendance" di
-         ronde 5, sebelum My Work Tracker ada) — sekarang PERSIS urutan
-         prototype: My KPI -> My Work Tracker -> Team Moments -> Role
-         Dashboard entry. Lihat employee/_team-moments.blade.php. --}}
-    @include('employee._team-moments')
-
-    {{-- 2026-09-26 -- entry point Team Overview (README #40), khusus manajer/owner. --}}
-    @include('employee._team-overview')
-
-    {{-- App Mode quick win (2026-09-09) — "Latest Attendance" langsung
-         di Home (padanan historyCards(id,5) di prototype), lepas dari
-         halaman Riwayat penuh (bottom-nav). Pakai partial yang sama
-         dengan employee/attendance/history.blade.php. --}}
-    <div class="employee-section">
-        <div class="mb-3 flex items-center justify-between gap-3">
-            <p class="app-label">Latest Attendance</p>
-            <a href="{{ route('employee.attendance.history') }}" class="btn-wsm-white py-2! px-3.5! text-[10px]!">
-                Lihat semua
-            </a>
         </div>
 
-        @if ($latestAttendance->isEmpty())
-            <div class="app-card text-center">
-                <p class="text-xs text-muted">Belum ada riwayat.</p>
-            </div>
-        @else
-            <div class="grid gap-3">
-                @foreach ($latestAttendance as $row)
-                    @include('employee.attendance._history-card', [
-                        'row' => $row,
-                        'setting' => $officeSetting,
-                    ])
-                @endforeach
-            </div>
-        @endif
+        {{-- Paid Leave & Jadwal Cuti --}}
+        @include('employee._paid-leave', ['class' => 'span-5'])
+        @include('employee._team-leave-list', ['class' => 'span-5'])
+
+        {{-- My Work Tracker (8 task teratas; sisanya di halaman lengkap) --}}
+        @include('employee._work-tracker', ['class' => 'span-12'])
+
+        {{-- KPI / Birthday / Milestones / Team Moments --}}
+        @include('employee._widgets', ['class' => 'span-12'])
+
+        {{-- Entry point Team Overview (manajer/owner) --}}
+        @include('employee._team-overview', ['class' => 'span-12'])
     </div>
 @endsection

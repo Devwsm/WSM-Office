@@ -15,7 +15,7 @@
     Ubah status & catatan selalu hanya untuk task yang dia PIC-nya.
     ---------------------------------------------------------------------
 --}}
-@extends('layouts.employee', ['title' => 'My Work Tracker', 'navActive' => 'home'])
+@extends('layouts.employee', ['title' => 'My Work Tracker', 'navActive' => 'home', 'wide' => true])
 
 @section('content')
     @php
@@ -33,61 +33,59 @@
         $hasFilter = $search !== '' || $statuses !== [];
     @endphp
 
-    <div class="mb-4 flex items-start justify-between gap-3">
+    <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-            <a href="{{ route('employee.home') }}#my-work-tracker" class="text-[11px] font-extrabold text-muted">← Home</a>
-            <h1 class="mt-1 text-[30px] font-black leading-none tracking-tight">My Work Tracker</h1>
-            <p class="mt-1.5 text-xs text-muted">
+            <a href="{{ route('employee.home') }}#my-work-tracker"
+                class="inline-flex items-center gap-1 text-[12px] font-extrabold text-muted"><x-icon name="arrow-left"
+                    class="h-3.5 w-3.5" /> Home</a>
+            <h1 class="app-page-title mt-1.5">My Work Tracker</h1>
+            <p class="app-page-sub mt-1.5!">
                 {{ $openCount }} open · {{ $doneCount }} done
                 @if ($overdueCount > 0)
-                    · <span class="font-bold text-[#9b392f]">{{ $overdueCount }} lewat deadline</span>
+                    · <span class="font-bold text-brand-red">{{ $overdueCount }} lewat deadline</span>
                 @endif
             </p>
         </div>
-        <a href="{{ route('employee.workTracker.calendar') }}"
-            class="flex-none rounded-full border border-line bg-white px-3.5 py-2.5 text-[11px] font-extrabold text-ink shadow-[0_8px_18px_-14px_rgba(16,16,16,0.4)] transition hover:bg-cream">
-            <x-icon name="calendar" class="mr-1 inline-block h-3.5 w-3.5 align-[-2px]" /> Shared Calendar
+        <a href="{{ route('employee.workTracker.calendar') }}" class="app-btn is-sm flex-none">
+            <x-icon name="calendar" class="h-3.5 w-3.5" /> Shared Calendar
         </a>
     </div>
 
     {{-- Akses kelola: jalan pintas ke Work Control (dashboard), tempat mengelola semua task. --}}
     @if ($canManageWork)
-        <a href="{{ route('dashboard.work.tracker.index') }}"
-            class="mb-3.5 flex items-center justify-between gap-3 rounded-3xl border border-line bg-white px-4 py-3 text-[12px] font-extrabold text-ink transition hover:bg-cream">
+        <a href="{{ route('dashboard.work.tracker.index') }}" class="app-btn is-block justify-between!">
             <span>Kelola semua task di Work Control</span>
-            <span aria-hidden="true">→</span>
+            <x-icon name="arrow-up-right" class="h-4 w-4" />
         </a>
     @endif
 
     {{-- Akses lihat: pilih antara task sendiri atau seluruh task tim (hanya dibaca). --}}
     @if ($canViewAll)
-        <div class="mb-3 inline-flex rounded-2xl border border-line bg-white p-0.5 text-[11px] font-extrabold"
-            role="group" aria-label="Cakupan task">
+        <div class="app-seg text-[12px] font-extrabold" role="group" aria-label="Cakupan task">
             <a href="{{ $scopeUrl('saya') }}" @if ($scope === 'saya') aria-current="page" @endif
-                class="rounded-[14px] px-4 py-2 {{ $scope === 'saya' ? 'bg-ink text-white' : 'text-ink' }}">Task saya</a>
+                class="app-seg-item {{ $scope === 'saya' ? 'is-active' : '' }}">Task saya</a>
             <a href="{{ $scopeUrl('semua') }}" @if ($scope === 'semua') aria-current="page" @endif
-                class="rounded-[14px] px-4 py-2 {{ $scope === 'semua' ? 'bg-ink text-white' : 'text-ink' }}">Semua task</a>
+                class="app-seg-item {{ $scope === 'semua' ? 'is-active' : '' }}">Semua task</a>
         </div>
         @if ($scope === 'semua')
-            <p class="mb-3 text-[11px] text-muted">Seluruh task tim, hanya bisa dilihat. Status dan catatan hanya bisa kamu
+            <p class="text-[12px] text-muted">Seluruh task tim, hanya bisa dilihat. Status dan catatan hanya bisa kamu
                 ubah di task yang kamu PIC-nya.</p>
         @endif
     @endif
 
     {{-- Tab Aktif / Selesai --}}
-    <div class="mb-3.5 inline-flex rounded-2xl border border-line bg-white p-0.5 text-[11px] font-extrabold" role="group"
-        aria-label="Daftar task">
+    <div class="app-seg text-[12px] font-extrabold" role="group" aria-label="Daftar task">
         <a href="{{ $tabUrl('aktif') }}" @if ($tab === 'aktif') aria-current="page" @endif
-            class="rounded-[14px] px-4 py-2 {{ $tab === 'aktif' ? 'bg-ink text-white' : 'text-ink' }}">Aktif
+            class="app-seg-item {{ $tab === 'aktif' ? 'is-active' : '' }}">Aktif
             ({{ $openCount }})</a>
         <a href="{{ $tabUrl('selesai') }}" @if ($tab === 'selesai') aria-current="page" @endif
-            class="rounded-[14px] px-4 py-2 {{ $tab === 'selesai' ? 'bg-ink text-white' : 'text-ink' }}">Selesai
+            class="app-seg-item {{ $tab === 'selesai' ? 'is-active' : '' }}">Selesai
             ({{ $doneCount }})</a>
     </div>
 
     {{-- Cari + filter status (GET biasa, sama pola filter kalender) --}}
     <form method="GET" action="{{ route('employee.myWork.index') }}"
-        class="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        class="app-card grid grid-cols-1 gap-3 sm:grid-cols-2">
         @if ($tab === 'selesai')
             <input type="hidden" name="tab" value="selesai">
         @endif
@@ -95,7 +93,7 @@
             <input type="hidden" name="scope" value="semua">
         @endif
         <div>
-            <label for="my-work-search" class="mb-1 block text-[10px] font-extrabold uppercase text-muted">Cari</label>
+            <label for="my-work-search" class="mb-1.5 block text-[12px] font-bold text-muted">Cari</label>
             <input id="my-work-search" type="search" name="q" value="{{ $search }}" maxlength="100"
                 placeholder="Judul, catatan, project, atau section…" class="input-wsm">
         </div>
@@ -107,20 +105,20 @@
             ])
         @endif
         <div class="flex items-center gap-2 sm:col-span-2">
-            <button type="submit" class="btn-wsm-black py-2! px-4! text-xs!">Cari</button>
+            <button type="submit" class="btn-wsm-black py-2! px-5! text-xs!">Cari</button>
             @if ($hasFilter)
                 <a href="{{ route('employee.myWork.index', $scopeQuery + ($tab === 'selesai' ? ['tab' => 'selesai'] : [])) }}"
                     class="btn-wsm-white py-2! px-4! text-xs!">Reset</a>
-                <span class="text-[11px] text-muted">{{ $items->total() }} task ditemukan</span>
+                <span class="text-[12px] text-muted">{{ $items->total() }} task ditemukan</span>
             @endif
         </div>
     </form>
 
-    <div class="grid gap-3">
+    <div class="grid gap-3 lg:grid-cols-2">
         @forelse ($items as $item)
             @include('employee._work-item-card', ['item' => $item, 'returnTo' => $returnTo])
         @empty
-            <div class="app-card text-center text-xs text-muted">
+            <div class="app-card text-center text-[13px] text-muted lg:col-span-2">
                 @if ($hasFilter)
                     Tidak ada task yang cocok dengan pencarian atau filter ini.
                 @elseif ($tab === 'selesai')
@@ -137,6 +135,6 @@
     @endif
 
     @if ($tab === 'selesai' && $items->isNotEmpty())
-        <p class="mt-3 text-center text-[10px] text-muted">Salah tandai selesai? Ubah statusnya untuk membuka kembali.</p>
+        <p class="mt-3 text-center text-[11.5px] text-muted">Salah tandai selesai? Ubah statusnya untuk membuka kembali.</p>
     @endif
 @endsection

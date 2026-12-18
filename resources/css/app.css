@@ -289,101 +289,6 @@
 }
 
 /*
- * App Mode — responsive shell untuk semua karyawan.
- * Fokus: header tidak meluber di layar kecil, area kerja tetap nyaman
- * disentuh, dan bottom navigation aman dari area gesture perangkat.
- */
-.employee-app-container {
-    min-width: 0;
-}
-
-.employee-app-header,
-.employee-app-header * {
-    min-width: 0;
-}
-
-.employee-header-link-short {
-    display: none;
-}
-
-.bottom-nav-wsm {
-    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-}
-
-@media (max-width: 420px) {
-    .employee-app-container {
-        padding-left: 0.75rem;
-        padding-right: 0.75rem;
-    }
-
-    .employee-app-header {
-        border-radius: 22px;
-    }
-
-    .employee-header-actions {
-        gap: 0.25rem;
-    }
-
-    .employee-header-link {
-        padding-left: 0.625rem;
-        padding-right: 0.625rem;
-    }
-
-    .employee-header-link-label {
-        display: none;
-    }
-
-    .employee-header-link-short {
-        display: inline;
-    }
-
-    .bottom-nav-wsm {
-        bottom: max(0.5rem, env(safe-area-inset-bottom));
-        width: calc(100% - 1rem);
-        gap: 0.25rem;
-        border-radius: 22px;
-        padding: 0.375rem;
-    }
-
-    .bottom-nav-wsm-item {
-        min-height: 3.5rem;
-        justify-content: center;
-        padding: 0.375rem 0.125rem;
-        font-size: 11px;
-    }
-
-    .bottom-nav-wsm-item.center {
-        transform: translateY(-0.75rem);
-    }
-}
-
-@media (max-width: 340px) {
-    .employee-app-header {
-        padding: 0.625rem;
-    }
-
-    .employee-header-actions {
-        gap: 0.125rem;
-    }
-
-    .employee-header-link {
-        min-width: 2.5rem;
-        padding-left: 0.5rem;
-        padding-right: 0.5rem;
-    }
-
-    .employee-header-main > div:first-child {
-        max-width: 7.5rem;
-    }
-}
-
-@media (min-width: 768px) {
-    .employee-app-container {
-        padding-bottom: 2.5rem;
-    }
-}
-
-/*
  * Alpine `x-cloak`: sembunyikan elemen SAMPAI Alpine selesai inisialisasi.
  * Tanpa aturan ini, atribut x-cloak di view (modal Projects/Work Tracker,
  * overlay sidebar, inbox, dst.) tidak berefek: overlay fixed inset-0 sempat
@@ -789,71 +694,1775 @@ input[type="week"] {
 
 /*
  * ===================================================================
- * App Mode v2 (2026-12-03) — tampilan lebih rapi, modern, "agensi":
- * ritme jarak seragam, kartu lembut, label bertitik warna, tile pastel,
- * bottom-nav melayang. HANYA untuk layout karyawan (`/app/*`).
+ * App Mode v3 (2026-12-18) — gaya "Candy Bento" (padanan demo
+ * WOS_Candy_Bento_V3_1): kartu pastel (lemon / mint / lilac / blue)
+ * dengan garis navy, sudut membulat, bayangan lembut, popup bergaya
+ * bottom-sheet, dan animasi halus. HANYA untuk layout karyawan
+ * (`/app/*`, body.app-mode) — dashboard & halaman publik tidak berubah.
  *
- * Ditulis di luar @layer supaya menang atas utility lama (mb-3.5 dst) di
- * elemen anak langsung `.app-stack`; jarak antar blok diatur SATU tempat
- * di sini, bukan margin acak di tiap view. Ubah nilai di sini, semua
- * halaman App Mode ikut berubah.
+ * Semua warna lewat variabel di `.app-mode` di bawah. Personal Colors
+ * (inline style di <body>, lihat User::themeStyle()) menimpa variabel
+ * yang sama, jadi tema pribadi otomatis berlaku ke semua komponen.
+ * Ditulis di luar @layer supaya menang atas utility lama di view.
  * ===================================================================
  */
-.app-stack {
-    --app-gap: 1.125rem;
+.app-mode {
+    --color-cream: #f0ddf8;
+    --color-paper: #ffffff;
+    --color-ink: #172b4d;
+    --color-muted: #59677b;
+    --color-line: #dfe3ee;
+    --color-brand-green: #c0f5bc;
+    --color-brand-yellow: #f2f79f;
+    --color-brand-lime: #c0f5bc;
+    --color-brand-red: #b93648;
+    --app-lilac: #efd0f7;
+    --app-blue: #e1e9fa;
+    --app-soft: #f4f5f9;
+    --app-edge: 1.5px solid var(--color-ink);
+    --app-soft-edge: 1px solid
+        color-mix(in srgb, var(--color-ink) 14%, transparent);
+    --app-shadow: 0 16px 30px -22px
+        color-mix(in srgb, var(--color-ink) 70%, transparent);
+    --app-shadow-lg: 0 28px 60px -24px
+        color-mix(in srgb, var(--color-ink) 55%, transparent);
+    --app-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+    font-family:
+        "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+    background-image:
+        radial-gradient(
+            52rem 26rem at 100% -8%,
+            rgba(255, 255, 255, 0.55),
+            transparent 62%
+        ),
+        radial-gradient(
+            38rem 24rem at -12% 38%,
+            rgba(225, 233, 250, 0.6),
+            transparent 60%
+        );
+    background-attachment: fixed;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
 }
 
-.app-stack > * {
-    margin-bottom: 0;
+.app-mode ::selection {
+    background: var(--color-brand-yellow);
+    color: var(--color-ink);
 }
 
-.app-stack > * + * {
-    margin-top: var(--app-gap);
+.app-mode :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-ink) 45%, transparent);
+    outline-offset: 2px;
 }
 
-.app-stack > .app-hero + * {
-    margin-top: 1.5rem;
+/* --- Kerangka halaman --- */
+.employee-app-shell {
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
 }
 
-@media (min-width: 640px) {
-    .app-stack {
-        --app-gap: 1.375rem;
+.employee-app-container {
+    min-width: 0;
+    max-width: 40rem;
+    padding-top: 0 !important;
+}
+
+.employee-app-container.is-wide {
+    max-width: 40rem;
+}
+
+@media (min-width: 768px) {
+    .employee-app-container.is-wide {
+        max-width: 56rem;
     }
 }
 
-/* --- Hero sapaan --- */
-.app-hero-eyebrow {
+@media (min-width: 1100px) {
+    .employee-app-container.is-wide {
+        max-width: 72rem;
+    }
+}
+
+.app-stack {
+    --app-gap: 1rem;
+    display: grid;
+    gap: var(--app-gap);
+    min-width: 0;
+}
+
+.app-stack > * {
+    margin: 0 !important;
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .app-stack {
+        --app-gap: 1.25rem;
+    }
+}
+
+.app-bento {
+    display: grid;
+    gap: var(--app-gap, 1rem);
+    min-width: 0;
+}
+
+.app-bento > * {
+    min-width: 0;
+    margin: 0 !important;
+}
+
+@media (min-width: 1024px) {
+    .app-bento {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .app-bento > .span-12 {
+        grid-column: span 12;
+    }
+    .app-bento > .span-7 {
+        grid-column: span 7;
+    }
+    .app-bento > .span-6 {
+        grid-column: span 6;
+    }
+    .app-bento > .span-5 {
+        grid-column: span 5;
+    }
+    .app-bento > .span-4 {
+        grid-column: span 4;
+    }
+    .app-bento > .span-3 {
+        grid-column: span 3;
+    }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    .app-bento.is-pairs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .app-bento.is-pairs > .span-12 {
+        grid-column: 1 / -1;
+    }
+}
+
+/* --- Header --- */
+.employee-app-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    margin: 0 -0.75rem 1rem;
+    padding: calc(0.7rem + env(safe-area-inset-top, 0px)) 0.75rem 0.7rem;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: color-mix(
+        in srgb,
+        var(--color-cream) 82%,
+        transparent
+    ) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    border-bottom: var(--app-soft-edge) !important;
+}
+
+@media (min-width: 640px) {
+    .employee-app-header {
+        margin: 0 -1.25rem 1.5rem;
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+}
+
+.employee-app-header,
+.employee-app-header * {
+    min-width: 0;
+}
+
+.app-brand {
     display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 11px;
+    align-items: baseline;
+    font-size: 1.65rem;
+    font-weight: 900;
+    letter-spacing: -0.09em;
+    line-height: 1;
+    color: var(--color-ink);
+}
+
+.app-brand i {
+    font-style: normal;
+    letter-spacing: -0.02em;
+}
+
+.app-iconbtn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    border: var(--app-edge);
+    background: #fff;
+    color: var(--color-ink);
+    transition:
+        transform 0.2s var(--app-ease),
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.app-iconbtn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 16px -10px
+        color-mix(in srgb, var(--color-ink) 70%, transparent);
+}
+
+.app-iconbtn:active {
+    transform: scale(0.94);
+}
+
+.app-headlink {
+    display: grid;
+    place-items: center;
+    min-height: 2.5rem;
+    border-radius: 9999px;
+    border: var(--app-edge);
+    padding: 0 0.95rem;
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #6f6a61;
+    background: #fff;
+    color: var(--color-ink);
+    transition:
+        transform 0.2s var(--app-ease),
+        box-shadow 0.2s ease;
+}
+
+.app-headlink.is-solid {
+    background: var(--color-ink);
+    color: #fff;
+}
+
+.app-headlink:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 16px -10px
+        color-mix(in srgb, var(--color-ink) 70%, transparent);
+}
+
+.employee-header-link-short {
+    display: none;
+}
+
+@media (max-width: 460px) {
+    .employee-header-link-label {
+        display: none;
+    }
+    .employee-header-link-short {
+        display: inline;
+    }
+    .app-headlink {
+        padding: 0 0.7rem;
+    }
+}
+
+.app-badge-dot {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.3rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.25rem;
+    border-radius: 9999px;
+    border: 2px solid var(--color-cream);
+    background: var(--color-brand-red);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    animation: app-pop 0.5s var(--app-ease) 0.4s backwards;
+}
+
+/* --- Hero sapaan --- */
+.app-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0.1rem;
+}
+
+.app-hero-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-muted);
 }
 
 .app-hero-eyebrow::before {
-    content: "";
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 9999px;
-    background: var(--color-brand-green);
-    box-shadow: 0 0 0 4px rgba(39, 200, 77, 0.18);
+    display: none;
 }
 
 .app-hero-title {
-    margin-top: 0.5rem;
-    font-size: clamp(2.125rem, 9vw, 2.75rem);
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: -0.035em;
+    margin-top: 0.15rem;
+    font-size: clamp(1.9rem, 8vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+}
+
+.app-hero-sub {
+    margin-top: 0.3rem;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-muted);
 }
 
 .app-wave {
     display: inline-block;
     transform-origin: 70% 70%;
     animation: app-wave 2.6s ease-in-out 0.6s 2;
+}
+
+.app-flower {
+    width: 3.6rem;
+    height: 3.6rem;
+    flex: none;
+    transform-origin: 50% 50%;
+    animation: app-sway 7s ease-in-out infinite;
+}
+
+.app-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    border: var(--app-soft-edge);
+    background: rgba(255, 255, 255, 0.8);
+    padding: 0.3rem 0.75rem;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-ink);
+}
+
+/* --- Kartu --- */
+.app-card {
+    position: relative;
+    border-radius: 24px;
+    border: var(--app-edge);
+    background: #fff;
+    padding: 1.15rem;
+    color: var(--color-ink);
+    box-shadow: var(--app-shadow);
+    transition:
+        transform 0.3s var(--app-ease),
+        box-shadow 0.3s ease;
+}
+
+a.app-card:hover,
+.app-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--app-shadow-lg);
+}
+
+a.app-card:active,
+.app-lift:active {
+    transform: translateY(0) scale(0.99);
+}
+
+.app-card.is-lemon {
+    background: var(--color-brand-yellow);
+}
+.app-card.is-mint {
+    background: var(--color-brand-lime);
+}
+.app-card.is-lilac {
+    background: var(--app-lilac);
+}
+.app-card.is-blue {
+    background: var(--app-blue);
+}
+.app-card.is-ink {
+    background: var(--color-ink);
+    color: #fff;
+}
+.app-card.is-flat {
+    box-shadow: none;
+}
+
+.app-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.app-card-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+}
+
+.app-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-ink) 78%, transparent);
+}
+
+.app-label::before {
+    content: "";
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 9999px;
+    background: var(--dot, var(--color-ink));
+}
+
+.app-tile {
+    border-radius: 18px;
+    background: var(--app-soft);
+    padding: 0.85rem;
+}
+
+.app-tile.is-white {
+    background: rgba(255, 255, 255, 0.72);
+}
+.app-tile.is-mint {
+    background: var(--color-brand-lime);
+}
+.app-tile.is-lemon {
+    background: var(--color-brand-yellow);
+}
+.app-tile.is-lilac {
+    background: var(--app-lilac);
+}
+.app-tile.is-blue {
+    background: var(--app-blue);
+}
+
+.app-icon-bubble {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.75);
+    font-size: 1.0625rem;
+    line-height: 1;
+}
+
+/* Hiasan lingkaran di kartu berwarna (padanan detail kartu lama). */
+.app-deco {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.app-deco::before,
+.app-deco::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 9999px;
+    pointer-events: none;
+}
+
+.app-deco::before {
+    top: -3.75rem;
+    right: -2.75rem;
+    width: 11rem;
+    height: 11rem;
+    background: rgba(255, 255, 255, 0.38);
+}
+
+.app-deco::after {
+    bottom: -3.25rem;
+    right: 2.75rem;
+    width: 6.5rem;
+    height: 6.5rem;
+    border: 15px solid rgba(255, 255, 255, 0.34);
+}
+
+.app-card.is-ink.app-deco::before {
+    background: rgba(255, 255, 255, 0.07);
+}
+.app-card.is-ink.app-deco::after {
+    border-color: rgba(255, 255, 255, 0.09);
+}
+
+.app-deco.deco-alt::before {
+    top: auto;
+    bottom: -4rem;
+    right: auto;
+    left: -3rem;
+}
+
+.app-deco.deco-alt::after {
+    bottom: auto;
+    top: -2.5rem;
+    right: 2rem;
+    width: 5rem;
+    height: 5rem;
+}
+
+.app-arrowbtn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: inherit;
+    transition:
+        transform 0.25s var(--app-ease),
+        background-color 0.2s ease;
+}
+
+a:hover > .app-arrowbtn,
+.app-arrowbtn:hover {
+    transform: translate(2px, -2px);
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.app-card:not(.is-ink) .app-arrowbtn {
+    background: rgba(23, 43, 77, 0.08);
+}
+
+/* --- Pill & status --- */
+.app-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    background: var(--app-soft);
+    padding: 0.3rem 0.75rem;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--color-ink);
+}
+
+.app-pill.is-mint {
+    background: var(--color-brand-lime);
+}
+.app-pill.is-lemon {
+    background: var(--color-brand-yellow);
+}
+.app-pill.is-lilac {
+    background: var(--app-lilac);
+}
+.app-pill.is-blue {
+    background: var(--app-blue);
+}
+.app-pill.is-ink {
+    background: var(--color-ink);
+    color: #fff;
+}
+.app-pill.is-white {
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.app-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: currentColor;
+    flex: none;
+}
+
+.app-dot.is-live {
+    background: #2fb25d;
+    box-shadow: 0 0 0 0 rgba(47, 178, 93, 0.55);
+    animation: app-ping 1.9s ease-out infinite;
+}
+
+.app-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 0.3rem 0.8rem;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--color-ink);
+}
+
+.app-status-pill::before {
+    display: none;
+}
+
+/* --- Tombol --- */
+.app-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border-radius: 14px;
+    border: var(--app-edge);
+    background: #fff;
+    padding: 0.6rem 1.1rem;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--color-ink);
+    transition:
+        transform 0.2s var(--app-ease),
+        box-shadow 0.25s ease,
+        background-color 0.2s ease,
+        filter 0.2s ease;
+}
+
+.app-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px -12px
+        color-mix(in srgb, var(--color-ink) 75%, transparent);
+}
+
+.app-btn:active {
+    transform: scale(0.975);
+    box-shadow: none;
+}
+
+.app-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    transform: none;
+    box-shadow: none;
+}
+
+.app-btn.is-primary {
+    background: var(--color-ink);
+    color: #fff;
+}
+.app-btn.is-lemon {
+    background: var(--color-brand-yellow);
+}
+.app-btn.is-mint {
+    background: var(--color-brand-lime);
+}
+.app-btn.is-block {
+    display: flex;
+    width: 100%;
+}
+.app-btn.is-sm {
+    min-height: 2.25rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 12px;
+    border-radius: 12px;
+}
+.app-btn.is-soft {
+    border: var(--app-soft-edge);
+    background: rgba(255, 255, 255, 0.8);
+}
+.app-btn.is-ghost {
+    border-color: transparent;
+    background: transparent;
+}
+
+.app-cta {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3.1rem;
+    border-radius: 16px;
+    border: var(--app-edge);
+    background: var(--color-ink);
+    padding: 0.8rem 1.25rem;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: 0 16px 26px -16px
+        color-mix(in srgb, var(--color-ink) 90%, transparent);
+    transition:
+        transform 0.2s var(--app-ease),
+        box-shadow 0.25s ease,
+        filter 0.2s ease;
+}
+
+.app-cta:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.12);
+}
+
+.app-cta:active {
+    transform: scale(0.98);
+}
+
+.app-cta:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+}
+
+.app-cta.is-mint {
+    background: var(--color-brand-lime);
+    color: var(--color-ink);
+}
+
+.app-cta.is-lemon {
+    background: var(--color-brand-yellow);
+    color: var(--color-ink);
+}
+
+.app-cta svg {
+    transition: transform 0.25s var(--app-ease);
+}
+
+.app-cta:hover svg {
+    transform: translate(2px, -2px);
+}
+
+/* Tombol lama (btn-wsm-*) ikut gaya baru di App Mode. */
+.app-mode .btn-wsm-black,
+.app-mode .btn-wsm-white,
+.app-mode .btn-wsm-red,
+.app-mode .btn-wsm-blue {
+    gap: 0.5rem;
+    border: var(--app-edge);
+    border-radius: 14px;
+    padding: 0.7rem 1.1rem;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+        transform 0.2s var(--app-ease),
+        box-shadow 0.25s ease,
+        background-color 0.2s ease,
+        filter 0.2s ease;
+}
+
+.app-mode .btn-wsm-black:hover,
+.app-mode .btn-wsm-white:hover,
+.app-mode .btn-wsm-red:hover,
+.app-mode .btn-wsm-blue:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px -12px
+        color-mix(in srgb, var(--color-ink) 75%, transparent);
+}
+
+.app-mode .btn-wsm-black:active,
+.app-mode .btn-wsm-white:active,
+.app-mode .btn-wsm-red:active,
+.app-mode .btn-wsm-blue:active {
+    transform: scale(0.975);
+    box-shadow: none;
+}
+
+.app-mode .btn-wsm-black {
+    background: var(--color-ink);
+    color: #fff;
+}
+.app-mode .btn-wsm-black:hover {
+    background: var(--color-ink);
+    filter: brightness(1.14);
+}
+.app-mode .btn-wsm-white {
+    background: #fff;
+    color: var(--color-ink);
+}
+.app-mode .btn-wsm-white:hover {
+    background: var(--color-brand-yellow);
+}
+.app-mode .btn-wsm-blue {
+    background: var(--app-blue);
+    color: var(--color-ink);
+}
+.app-mode .btn-wsm-red {
+    border-color: var(--color-brand-red);
+    background: color-mix(in srgb, var(--color-brand-red) 9%, #fff);
+    color: var(--color-brand-red);
+}
+
+@media (pointer: coarse) {
+    .app-mode .btn-wsm-white,
+    .app-mode .btn-wsm-black,
+    .app-mode .btn-wsm-red {
+        min-height: 2.5rem;
+    }
+}
+
+/* --- Badge status (dipakai juga di daftar riwayat) --- */
+.app-mode .badge-wsm-green,
+.app-mode .badge-wsm-yellow,
+.app-mode .badge-wsm-red,
+.app-mode .badge-wsm-blue,
+.app-mode .badge-wsm-gray {
+    padding: 0.3rem 0.7rem;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.app-mode .badge-wsm-green {
+    background: var(--color-brand-green);
+    color: color-mix(in srgb, var(--color-brand-green) 28%, #0b2515);
+}
+
+.app-mode .badge-wsm-yellow {
+    background: var(--color-brand-yellow);
+    color: color-mix(in srgb, var(--color-brand-yellow) 25%, #2c2a00);
+}
+
+.app-mode .badge-wsm-red {
+    background: color-mix(in srgb, var(--color-brand-red) 13%, #fff);
+    color: color-mix(in srgb, var(--color-brand-red) 78%, #000);
+}
+
+.app-mode .badge-wsm-blue {
+    background: var(--app-blue);
+    color: #2c4a86;
+}
+
+.app-mode .badge-wsm-gray {
+    background: var(--app-soft);
+    color: var(--color-muted);
+}
+
+/* Kartu statistik warna solid lama -> pastel baru. */
+.app-mode .stat-wsm-blue,
+.app-mode .stat-wsm-yellow,
+.app-mode .stat-wsm-green,
+.app-mode .stat-wsm-lime {
+    min-height: 0;
+    border: var(--app-edge);
+    border-radius: 20px;
+    padding: 1rem 1.1rem;
+    color: var(--color-ink);
+    box-shadow: var(--app-shadow);
+}
+
+.app-mode .stat-wsm-blue {
+    background: var(--app-blue);
+}
+.app-mode .stat-wsm-yellow {
+    background: var(--color-brand-yellow);
+}
+.app-mode .stat-wsm-green,
+.app-mode .stat-wsm-lime {
+    background: var(--color-brand-lime);
+}
+.app-mode .stat-wsm-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    opacity: 0.8;
+}
+.app-mode .stat-wsm-value {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+}
+.app-mode .stat-wsm-note {
+    font-size: 12px;
+    opacity: 0.72;
+}
+
+/* --- Kontrol form (input bawaan browser dihaluskan) --- */
+.app-mode .field-label-wsm,
+.app-mode .app-field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: color-mix(in srgb, var(--color-ink) 80%, transparent);
+}
+
+.app-mode .input-wsm,
+.app-mode input[type="text"].input-wsm,
+.app-mode select.input-wsm,
+.app-mode textarea.input-wsm {
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    border-radius: 14px;
+    border: 1.5px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    background-color: #fff;
+    padding: 0.7rem 1rem;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-ink);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 6px 14px -12px color-mix(in srgb, var(--color-ink) 55%, transparent);
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.25s ease,
+        background-color 0.2s ease;
+}
+
+@media (min-width: 640px) {
+    .app-mode .input-wsm {
+        font-size: 14px;
+    }
+}
+
+.app-mode .input-wsm::placeholder {
+    color: color-mix(in srgb, var(--color-muted) 75%, transparent);
+    font-weight: 500;
+}
+
+.app-mode .input-wsm:hover {
+    border-color: color-mix(in srgb, var(--color-ink) 40%, transparent);
+}
+
+.app-mode .input-wsm:focus {
+    outline: none;
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.app-mode textarea.input-wsm {
+    min-height: 6.5rem;
+    resize: vertical;
+    line-height: 1.55;
+    padding-top: 0.8rem;
+}
+
+/* Select: panah sendiri, tanpa tampilan bawaan OS */
+.app-mode select.input-wsm {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2.6rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172b4d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.95rem center;
+    background-size: 1rem;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+/* Tanggal & jam: tinggi seragam, teks rata kiri & di tengah (iOS/Android) */
+.app-mode input[type="date"].input-wsm,
+.app-mode input[type="time"].input-wsm,
+.app-mode input[type="month"].input-wsm,
+.app-mode input[type="datetime-local"].input-wsm {
+    -webkit-appearance: none;
+    appearance: none;
+    display: flex;
+    align-items: center;
+    text-align: left;
+    min-height: 3rem;
+    cursor: pointer;
+}
+
+.app-mode input[type="date"]::-webkit-date-and-time-value,
+.app-mode input[type="time"]::-webkit-date-and-time-value {
+    min-height: 1.4em;
+    margin: 0;
+    text-align: left;
+}
+
+.app-mode input[type="date"]::-webkit-calendar-picker-indicator,
+.app-mode input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
+    border-radius: 8px;
+    padding: 0.25rem;
+    transition:
+        opacity 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.app-mode input[type="date"]::-webkit-calendar-picker-indicator:hover,
+.app-mode input[type="time"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+    background: var(--app-soft);
+}
+
+/* Input file */
+.app-mode input[type="file"] {
+    width: 100%;
+    border-radius: 14px;
+    border: 1.5px dashed color-mix(in srgb, var(--color-ink) 35%, transparent);
+    background: rgba(255, 255, 255, 0.7);
+    padding: 0.5rem;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-muted);
+}
+
+.app-mode input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    cursor: pointer;
+    border: var(--app-edge);
+    border-radius: 10px;
+    background: var(--color-ink);
+    padding: 0.5rem 0.9rem;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    transition: filter 0.2s ease;
+}
+
+.app-mode input[type="file"]::file-selector-button:hover {
+    filter: brightness(1.15);
+}
+
+/* Checkbox & radio */
+.app-mode input[type="checkbox"],
+.app-mode input[type="radio"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin: 0;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 7px;
+    background: #fff;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        transform 0.15s ease;
+}
+
+.app-mode input[type="radio"] {
+    border-radius: 9999px;
+}
+
+.app-mode input[type="checkbox"]:checked,
+.app-mode input[type="radio"]:checked {
+    background-color: var(--color-ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    background-size: 78%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.app-mode input[type="checkbox"]:active,
+.app-mode input[type="radio"]:active {
+    transform: scale(0.88);
+}
+
+/* --- Popup / bottom-sheet --- */
+.app-sheet-backdrop {
+    display: grid;
+    place-items: end center;
+    padding: 0;
+    background: color-mix(in srgb, var(--color-ink) 48%, transparent);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+@media (min-width: 640px) {
+    .app-sheet-backdrop {
+        place-items: center;
+        padding: 1.5rem;
+    }
+}
+
+.app-sheet {
+    position: relative;
+    width: 100%;
+    max-width: 30rem;
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: var(--app-edge);
+    border-bottom: 0;
+    border-radius: 28px 28px 0 0;
+    background: #fff;
+    padding: 0.5rem 1.25rem calc(1.4rem + env(safe-area-inset-bottom, 0px));
+    color: var(--color-ink);
+    box-shadow: var(--app-shadow-lg);
+    animation: app-sheet-up 0.38s var(--app-ease);
+}
+
+.app-sheet.is-lg {
+    max-width: 34rem;
+}
+.app-sheet.is-sm {
+    max-width: 26rem;
+}
+
+@media (min-width: 640px) {
+    .app-sheet {
+        border-bottom: var(--app-edge);
+        border-radius: 28px;
+        padding-bottom: 1.5rem;
+        animation-name: app-sheet-pop;
+    }
+}
+
+.app-sheet-grip {
+    display: block;
+    width: 2.6rem;
+    height: 0.3rem;
+    margin: 0 auto 0.9rem;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-ink) 20%, transparent);
+}
+
+@media (min-width: 640px) {
+    .app-sheet-grip {
+        display: none;
+    }
+    .app-sheet {
+        padding-top: 1.4rem;
+    }
+}
+
+.app-sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.app-sheet-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.app-sheet-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+}
+
+.app-sheet-sub {
+    margin-top: 0.2rem;
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+/* --- Bottom navigation (pill lemon, FAB tengah) --- */
+.bottom-nav-wsm {
+    position: fixed;
+    inset-inline: 0;
+    bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    display: grid;
+    width: min(31rem, calc(100% - 1.5rem));
+    margin-inline: auto;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.2rem;
+    border: var(--app-edge);
+    border-radius: 9999px;
+    background: var(--color-brand-yellow);
+    padding: 0.4rem 0.5rem;
+    box-shadow: 0 22px 40px -18px
+        color-mix(in srgb, var(--color-ink) 70%, transparent);
+    animation: app-nav-in 0.6s var(--app-ease) 0.15s backwards;
+}
+
+.bottom-nav-wsm-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+    min-height: 3.35rem;
+    border-radius: 9999px;
+    padding: 0.3rem 0.15rem;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    color: color-mix(in srgb, var(--color-ink) 82%, transparent);
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.2s var(--app-ease);
+}
+
+.bottom-nav-wsm-item:active {
+    transform: scale(0.93);
+}
+
+.bottom-nav-wsm-item.active {
+    background: var(--color-ink);
+    color: #fff;
+}
+
+.bottom-nav-wsm-item.active svg {
+    animation: app-pop 0.45s var(--app-ease);
+}
+
+.bottom-nav-wsm-item.center {
+    position: relative;
+    width: 3.5rem;
+    height: 3.5rem;
+    min-height: 0;
+    margin-inline: auto;
+    padding: 0;
+    border: 3px solid var(--color-brand-yellow);
+    background: var(--color-ink);
+    color: #fff;
+    transform: translateY(-0.7rem);
+    box-shadow:
+        0 0 0 1.5px var(--color-ink),
+        0 14px 24px -10px color-mix(in srgb, var(--color-ink) 85%, transparent);
+}
+
+.bottom-nav-wsm-item.center::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 0
+        color-mix(in srgb, var(--color-brand-green) 90%, transparent);
+    animation: app-fab-ring 2.8s ease-out infinite;
+    pointer-events: none;
+}
+
+.bottom-nav-wsm-item.center:active {
+    transform: translateY(-0.7rem) scale(0.92);
+}
+
+/* --- Kartu absensi --- */
+.mood-figure {
+    height: 7.4rem;
+    width: auto;
+    flex: none;
+    max-width: 100%;
+    aspect-ratio: var(--frame-ratio, 434 / 545);
+    background-image: url("/aset/wos-mood.webp");
+    background-position: var(--frame-x, 0%) 69.343%;
+    background-size: var(--frame-size, 471.889%) 125.138%;
+    background-repeat: no-repeat;
+    mix-blend-mode: multiply;
+    animation: app-float 5.5s ease-in-out infinite;
+}
+
+.mood-caption {
+    max-width: 100%;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: color-mix(in srgb, var(--color-ink) 82%, transparent);
+}
+
+.app-clock {
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(2.2rem, 10vw, 3rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+}
+
+.app-minibtns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.app-minibtns .app-btn {
+    flex: 1 1 auto;
+}
+
+.app-metric {
+    border-radius: 18px;
+    padding: 0.85rem 0.95rem;
+    min-height: 0;
+}
+
+.app-metric-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--color-ink) 78%, transparent);
+}
+
+.app-metric-value {
+    margin-top: 0.35rem;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1;
+}
+
+.app-metric-note {
+    margin-top: 0.3rem;
+    font-size: 11.5px;
+    color: color-mix(in srgb, var(--color-ink) 70%, transparent);
+}
+
+/* Pilihan mode kerja & geo di popup absen */
+.mode-toggle-wsm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.mode-toggle-wsm-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 3rem;
+    border-radius: 14px;
+    border: 1.5px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    background: #fff;
+    padding: 0.6rem 0.75rem;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-ink);
+    transition:
+        transform 0.2s var(--app-ease),
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.mode-toggle-wsm-btn:hover {
+    border-color: var(--color-ink);
+}
+
+.mode-toggle-wsm-btn:active {
+    transform: scale(0.96);
+}
+
+.mode-toggle-wsm-btn.active {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
+    box-shadow: 0 12px 20px -14px
+        color-mix(in srgb, var(--color-ink) 90%, transparent);
+}
+
+.geo-status-wsm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border: var(--app-soft-edge);
+    border-radius: 16px;
+    background: var(--app-soft);
+    padding: 0.8rem 0.9rem;
+}
+
+.wsm-map {
+    height: 13rem;
+    width: 100%;
+    overflow: hidden;
+    border: var(--app-edge);
+    border-radius: 18px;
+    background: var(--app-blue);
+}
+
+/* --- Widget kecil (KPI, Birthday, Milestones, Team Moments) --- */
+.app-widget {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 7.6rem;
+    text-align: left;
+    cursor: pointer;
+    padding: 1rem;
+}
+
+.app-widget-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.app-widget-value {
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+}
+
+.app-widget-note {
+    font-size: 12px;
+    line-height: 1.35;
+    color: color-mix(in srgb, var(--color-ink) 74%, transparent);
+}
+
+/* --- Daftar & baris riwayat --- */
+.app-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    border-radius: 18px;
+    border: var(--app-soft-edge);
+    background: #fff;
+    padding: 0.85rem 1rem;
+    transition:
+        transform 0.25s var(--app-ease),
+        box-shadow 0.25s ease,
+        border-color 0.2s ease;
+}
+
+.app-row:hover {
+    border-color: color-mix(in srgb, var(--color-ink) 40%, transparent);
+    box-shadow: var(--app-shadow);
+}
+
+.history-card {
+    border-radius: 18px !important;
+    border: var(--app-soft-edge) !important;
+    background: var(--app-soft) !important;
+    padding: 0.9rem 1rem !important;
+}
+
+.app-progress {
+    height: 0.5rem;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.75);
+}
+
+.app-progress > i {
+    display: block;
+    height: 100%;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    transform-origin: left center;
+    animation: app-grow 0.9s var(--app-ease) 0.2s backwards;
+}
+
+/* --- Tab pill (Request, scope task) --- */
+.app-tabs {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding: 0.15rem 0.1rem 0.35rem;
+    scrollbar-width: none;
+}
+
+.app-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.app-tab {
+    flex: none;
+    border-radius: 9999px;
+    border: var(--app-edge);
+    background: #fff;
+    padding: 0.5rem 1rem;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-ink);
+    white-space: nowrap;
+    transition:
+        transform 0.2s var(--app-ease),
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.app-tab:hover {
+    background: var(--color-brand-yellow);
+}
+
+.app-tab:active {
+    transform: scale(0.96);
+}
+
+.app-tab.is-active {
+    background: var(--color-ink);
+    color: #fff;
+}
+
+.app-mode .app-seg {
+    display: inline-flex;
+    max-width: 100%;
+    border-radius: 9999px;
+    border: var(--app-edge);
+    background: #fff;
+    padding: 0.2rem;
+}
+
+/* --- Heading halaman dalam --- */
+.app-page-title {
+    font-size: clamp(1.7rem, 7vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+}
+
+.app-page-sub {
+    margin-top: 0.4rem;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-muted);
+}
+
+/* Kartu lama berpola `rounded-wsm border border-line bg-white` di halaman request */
+.app-mode .rounded-wsm.border-line.bg-white {
+    border-radius: 20px;
+    border: var(--app-soft-edge);
+    box-shadow: var(--app-shadow);
+}
+
+/* Kartu member (Profile) */
+.app-member {
+    position: relative;
+    overflow: hidden;
+    border: var(--app-edge);
+    border-radius: 28px;
+    background: var(--color-ink);
+    color: #fff;
+    padding: 1.25rem;
+    box-shadow: var(--app-shadow-lg);
+}
+
+/* Baris warna personal */
+.app-color-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 16px;
+    border: var(--app-soft-edge);
+    background: #fff;
+    padding: 0.6rem 0.7rem;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.25s ease;
+}
+
+.app-color-row:focus-within {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+
+.app-swatch {
+    position: relative;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    cursor: pointer;
+    overflow: hidden;
+    border-radius: 9999px;
+    border: var(--app-edge);
+    box-shadow: inset 0 0 0 3px #fff;
+    transition: transform 0.2s var(--app-ease);
+}
+
+.app-swatch:hover {
+    transform: scale(1.08);
+}
+
+.app-hex {
+    width: 6.25rem;
+    flex: none;
+    border-radius: 12px;
+    border: 1.5px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    background: var(--app-soft);
+    padding: 0.5rem 0.6rem;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    outline: none;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.25s ease;
+}
+
+.app-hex:focus {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+/* --- Pelengkap App Mode v3: memo, peringatan, kartu task, grid bento --- */
+@media (min-width: 1024px) {
+    .app-bento > .rows-2 {
+        grid-row: span 2;
+    }
+}
+
+.app-memo-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.4rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.62);
+    padding: 0.7rem 0.9rem;
+    color: inherit;
+    transition:
+        background-color 0.2s ease,
+        transform 0.25s var(--app-ease);
+}
+
+.app-memo-tile:hover {
+    background: rgba(255, 255, 255, 0.9);
+    transform: translateY(-1px);
+}
+
+.app-memo-tile:active {
+    transform: scale(0.985);
+}
+
+.app-mode .app-alert {
+    border-color: color-mix(in srgb, var(--color-brand-red) 55%, transparent);
+    background: color-mix(in srgb, var(--color-brand-red) 8%, #fff);
+    color: color-mix(in srgb, var(--color-brand-red) 85%, #000);
+    box-shadow: none;
+}
+
+.app-work-card {
+    border-radius: 20px;
+    border: var(--app-soft-edge);
+    border-left: 5px solid #c5cbda;
+    background: var(--app-soft);
+    padding: 1rem;
+    transition:
+        box-shadow 0.25s ease,
+        transform 0.25s var(--app-ease);
+}
+
+.app-work-card:hover {
+    box-shadow: var(--app-shadow);
+}
+
+.app-work-card.is-dev {
+    border-left-color: #7d9be0;
+}
+.app-work-card.is-done {
+    border-left-color: #5fc27c;
+}
+.app-work-card.is-follow {
+    border-left-color: #d3c52e;
+    background: color-mix(in srgb, var(--color-brand-yellow) 32%, #fff);
+}
+.app-work-card.is-overdue {
+    border-left-color: var(--color-brand-red);
+    background: color-mix(in srgb, var(--color-brand-red) 7%, #fff);
+}
+
+/* --- Animasi --- */
+@keyframes app-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes app-pop {
+    0% {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+    60% {
+        transform: scale(1.12);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes app-sheet-up {
+    from {
+        opacity: 0.6;
+        transform: translateY(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes app-sheet-pop {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes app-nav-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes app-ping {
+    0% {
+        box-shadow: 0 0 0 0 rgba(47, 178, 93, 0.5);
+    }
+    70%,
+    100% {
+        box-shadow: 0 0 0 0.55rem rgba(47, 178, 93, 0);
+    }
+}
+
+@keyframes app-fab-ring {
+    0% {
+        box-shadow: 0 0 0 0
+            color-mix(in srgb, var(--color-brand-green) 95%, transparent);
+    }
+    65%,
+    100% {
+        box-shadow: 0 0 0 0.9rem
+            color-mix(in srgb, var(--color-brand-green) 0%, transparent);
+    }
+}
+
+@keyframes app-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+@keyframes app-sway {
+    0%,
+    100% {
+        transform: rotate(-5deg);
+    }
+    50% {
+        transform: rotate(7deg);
+    }
+}
+
+@keyframes app-grow {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
 }
 
 @keyframes app-wave {
@@ -875,263 +2484,54 @@ input[type="week"] {
     }
 }
 
-.app-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    border-radius: 9999px;
-    border: 1px solid var(--color-line);
-    background: #fff;
-    padding: 0.3125rem 0.75rem;
-    font-size: 11px;
-    font-weight: 800;
-    color: #5e5951;
+/* Masuk halus berurutan. `backwards` (bukan `both`) supaya setelah selesai
+   tidak ada transform tersisa — popup `fixed` di dalam kartu tetap benar. */
+.app-stack > *,
+.app-bento > * {
+    animation: app-rise 0.6s var(--app-ease) backwards;
 }
 
-/* --- Kartu & label --- */
-.app-card {
-    border-radius: 28px;
-    border: 1px solid var(--color-line);
-    background: #fff;
-    padding: 1.25rem;
-    box-shadow:
-        0 1px 0 rgba(16, 16, 16, 0.02),
-        0 14px 32px -22px rgba(16, 16, 16, 0.22);
+.app-stack > :nth-child(1),
+.app-bento > :nth-child(1) {
+    animation-delay: 0.02s;
 }
-
-.app-label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: #4a463f;
+.app-stack > :nth-child(2),
+.app-bento > :nth-child(2) {
+    animation-delay: 0.07s;
 }
-
-.app-label::before {
-    content: "";
-    flex: none;
-    width: 0.4375rem;
-    height: 0.4375rem;
-    border-radius: 9999px;
-    background: var(--dot, var(--color-brand-blue));
+.app-stack > :nth-child(3),
+.app-bento > :nth-child(3) {
+    animation-delay: 0.12s;
 }
-
-/* Tile di dalam kartu: tanpa garis, latar krem lembut. */
-.app-tile {
-    border-radius: 20px;
-    background: #f6f3ec;
-    padding: 0.875rem;
+.app-stack > :nth-child(4),
+.app-bento > :nth-child(4) {
+    animation-delay: 0.17s;
 }
-
-.app-icon-bubble {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.75);
-    font-size: 1.0625rem;
-    line-height: 1;
+.app-stack > :nth-child(5),
+.app-bento > :nth-child(5) {
+    animation-delay: 0.22s;
 }
-
-/* Hiasan lingkaran di kartu berwarna. */
-.app-deco {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
+.app-stack > :nth-child(6),
+.app-bento > :nth-child(6) {
+    animation-delay: 0.27s;
 }
-
-.app-deco::before,
-.app-deco::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    border-radius: 9999px;
-    pointer-events: none;
+.app-stack > :nth-child(7),
+.app-bento > :nth-child(7) {
+    animation-delay: 0.32s;
 }
-
-.app-deco::before {
-    top: -3.5rem;
-    right: -2.5rem;
-    width: 11rem;
-    height: 11rem;
-    background: rgba(255, 255, 255, 0.13);
-}
-
-.app-deco::after {
-    bottom: -3rem;
-    right: 2.5rem;
-    width: 6rem;
-    height: 6rem;
-    border: 14px solid rgba(255, 255, 255, 0.1);
-}
-
-.app-status-card {
-    border-radius: 32px;
-    padding: 1.5rem;
-}
-
-.app-status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4375rem;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.18);
-    padding: 0.3125rem 0.75rem;
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-}
-
-.app-status-pill::before {
-    content: "";
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: 9999px;
-    background: currentColor;
-}
-
-.app-clock {
-    font-variant-numeric: tabular-nums;
-    font-size: clamp(2.75rem, 14vw, 3.5rem);
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: -0.04em;
-}
-
-.app-metric {
-    border-radius: 28px !important;
-    padding: 1.125rem !important;
-}
-
-/* --- Menu absensi: mode kerja & tile geo/selfie --- */
-.mode-toggle-wsm {
-    gap: 0.625rem;
-}
-
-.mode-toggle-wsm-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4375rem;
-    min-height: 3rem;
-    border-radius: 18px;
-    border: 1px solid transparent;
-    background: #f1ede4;
-    padding: 0.625rem 0.75rem;
-    font-size: 12px;
-    font-weight: 800;
-    color: #5e5951;
-    transition:
-        transform 0.15s ease,
-        background-color 0.15s ease,
-        box-shadow 0.15s ease;
-}
-
-.mode-toggle-wsm-btn:active {
-    transform: scale(0.97);
-}
-
-.mode-toggle-wsm-btn.active {
-    background: var(--color-ink);
-    color: #fff;
-    box-shadow: 0 10px 20px -12px rgba(16, 16, 16, 0.6);
-}
-
-.geo-status-wsm {
-    border: 0;
-    border-radius: 20px;
-    background: #f6f3ec;
-    padding: 0.875rem;
-}
-
-.app-cta {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 1rem 1.25rem;
-    font-size: 15px;
-    font-weight: 900;
-    color: #fff;
-    box-shadow: 0 16px 28px -16px rgba(16, 16, 16, 0.55);
-    transition:
-        transform 0.15s ease,
-        filter 0.15s ease;
-}
-
-.app-cta:active {
-    transform: scale(0.985);
-}
-
-.app-cta:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-}
-
-/* --- Bottom navigation melayang --- */
-.bottom-nav-wsm {
-    align-items: center;
-    gap: 0.25rem;
-    border-radius: 9999px;
-    border: 1px solid rgba(16, 16, 16, 0.06);
-    background: rgba(255, 255, 255, 0.92);
-    padding: 0.375rem 0.5rem;
-    padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
-    box-shadow: 0 18px 44px -12px rgba(16, 16, 16, 0.28);
-}
-
-.bottom-nav-wsm-item {
-    min-height: 3.25rem;
-    gap: 0.25rem;
-    border-radius: 9999px;
-    font-size: 10.5px;
-    transition:
-        background-color 0.15s ease,
-        color 0.15s ease;
-}
-
-.bottom-nav-wsm-item.center {
-    width: 3.5rem;
-    height: 3.5rem;
-    min-height: 0;
-    margin-inline: auto;
-    padding: 0;
-    border: 4px solid var(--color-cream);
-    background: var(--color-brand-green);
-    color: #fff;
-    transform: translateY(-0.875rem);
-    box-shadow: 0 14px 24px -10px rgba(39, 200, 77, 0.75);
-}
-
-@media (max-width: 420px) {
-    .bottom-nav-wsm {
-        border-radius: 9999px;
-        padding: 0.3125rem 0.375rem;
-    }
-
-    .bottom-nav-wsm-item {
-        min-height: 3.125rem;
-    }
-
-    .bottom-nav-wsm-item.center {
-        width: 3.375rem;
-        height: 3.375rem;
-        min-height: 0;
-        transform: translateY(-0.875rem);
-    }
+.app-stack > :nth-child(n + 8),
+.app-bento > :nth-child(n + 8) {
+    animation-delay: 0.36s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .app-wave {
-        animation: none;
+    .app-mode *,
+    .app-mode *::before,
+    .app-mode *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
     }
 }
 
@@ -1776,4 +3176,23 @@ input[type="week"] {
         text-align: center;
         font-size: 11px;
     }
+}
+
+/* Segmented control (scope & tab My Work Tracker) */
+.app-seg-item {
+    border-radius: 9999px;
+    padding: 0.5rem 1.05rem;
+    color: var(--color-ink);
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.app-seg-item:hover {
+    background: var(--color-brand-yellow);
+}
+
+.app-seg-item.is-active {
+    background: var(--color-ink);
+    color: #fff;
 }

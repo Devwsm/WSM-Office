@@ -11,7 +11,7 @@
     - $replyRoute  : string, hasil route('...', $memo)
     ---------------------------------------------------------------------
 --}}
-<div class="mt-3 border-t border-[#eee8df] pt-3">
+<div class="mt-3 border-t border-ink/10 pt-3">
     @if ($memo->threadMessages->isEmpty())
         <p class="text-[11px] text-muted">Belum ada reply.</p>
     @else
@@ -19,7 +19,7 @@
             @foreach ($memo->threadMessages as $msg)
                 @php $mine = $msg->user_id === auth()->id(); @endphp
                 <div
-                    class="max-w-[85%] rounded-2xl px-3 py-2 text-[11px] {{ $mine ? 'ml-auto bg-ink text-white' : ($msg->isFromManagement() ? 'bg-[#eef2f6] text-ink' : 'bg-[#f2f0eb] text-ink') }}">
+                    class="max-w-[85%] rounded-2xl px-3.5 py-2 text-[12.5px] {{ $mine ? 'ml-auto bg-ink text-white' : ($msg->isFromManagement() ? 'bg-[#e1e9fa] text-ink' : 'bg-[#f4f5f9] text-ink') }}">
                     <strong class="block text-[10px] {{ $mine ? 'text-white/70' : 'text-muted' }}">
                         {{ $mine ? 'Kamu' : $msg->author->name }}
                         @if (!$mine && $msg->isFromManagement())
@@ -38,7 +38,7 @@
     <form method="POST" action="{{ $replyRoute }}" class="mt-2.5 flex gap-2">
         @csrf
         <input type="text" name="message" placeholder="Reply memo ini..." required maxlength="2000"
-            class="input-wsm flex-1 py-2! text-base! sm:text-xs!">
-        <button type="submit" class="btn-wsm-black flex-none py-2! px-3.5! text-xs">Reply</button>
+            class="input-wsm flex-1">
+        <button type="submit" class="btn-wsm-black flex-none px-4! text-xs!">Reply</button>
     </form>
 </div>

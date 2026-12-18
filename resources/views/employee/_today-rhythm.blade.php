@@ -1,34 +1,27 @@
 {{--
     employee/_today-rhythm.blade.php
     ---------------------------------------------------------------------
-    Polish (2026-09-28, dari audit tampilan absensi vs prototype v32) —
-    padanan `todayRhythmCard()` di prototype (dipanggil dari
-    employeeCelebrationMarkup, tapi tampil PALING ATAS sebelum
-    Milestones — screenshot user konfirmasi ini). Sebelumnya kartu ini
-    TIDAK ADA sama sekali di Home; weekly rhythm cuma dipakai di
-    Timeline Calendar & CEO Dashboard.
-
-    Dipakai persis pola OfficeSetting::weeklyRhythm() yang sudah ada
-    (key 1=Senin..5=Jumat, sama seperti Carbon::dayOfWeek). Weekend
-    (Sabtu/Minggu) tidak punya baris rhythm -> kartu disembunyikan
-    total, sama seperti prototype (`if(!x)return''`).
+    Kartu "Today's Work Rhythm" (padanan todayRhythmCard di prototype),
+    App Mode v3: kartu lemon bergaris navy, fokus hari ini besar, pill
+    mode kerja, dan tombol panah ke Kalender Bersama.
+    Pola OfficeSetting::weeklyRhythm() (1=Senin..5=Jumat). Akhir pekan
+    tidak punya baris rhythm -> kartu disembunyikan total.
+    ---------------------------------------------------------------------
 --}}
 @php
     $todayRhythm = \App\Models\OfficeSetting::current()->weeklyRhythm()[now()->dayOfWeek] ?? null;
 @endphp
 
 @if ($todayRhythm)
-    <div class="app-deco flex items-center justify-between gap-3 rounded-wsm-lg bg-ink p-5 text-white">
-        <div class="min-w-0">
-            <span
-                class="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.09em] text-white/60"><i
-                    class="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-lime"></i>Today's Work Rhythm</span>
-            <p class="mt-2 truncate text-xl font-black leading-tight tracking-tight">{{ $todayRhythm['focus'] }}</p>
-            <p class="mt-1 text-[11px] font-semibold text-white/65">{{ $todayRhythm['mode'] }} ·
-                {{ $todayRhythm['hours'] }}</p>
+    <section class="app-card is-lemon app-deco {{ $class ?? '' }}">
+        <div class="app-card-head mb-3!">
+            <h2 class="app-card-title">Today's Work Rhythm</h2>
+            <a href="{{ route('employee.workTracker.calendar') }}" class="app-arrowbtn" aria-label="Buka kalender tim">
+                <x-icon name="arrow-up-right" class="h-4 w-4" />
+            </a>
         </div>
-        <a href="{{ route('employee.workTracker.calendar') }}"
-            class="grid h-10 w-10 flex-none place-items-center rounded-full bg-white/12 text-base transition hover:bg-white/20"
-            aria-label="Buka kalender tim"><x-icon name="arrow-up-right" class="h-4 w-4" /></a>
-    </div>
+        <p class="text-[1.55rem] font-extrabold leading-tight tracking-tight">{{ $todayRhythm['focus'] }}</p>
+        <p class="mt-1 text-[13px] font-semibold opacity-75">{{ $todayRhythm['hours'] }}</p>
+        <span class="app-pill is-white mt-4"><span class="app-dot is-live"></span>{{ $todayRhythm['mode'] }}</span>
+    </section>
 @endif

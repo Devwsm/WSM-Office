@@ -185,7 +185,7 @@ class MemoInboxTest extends TestCase
         $this->assertSame(3, MemoThreadMessage::count());
     }
 
-    public function test_announcements_on_home_are_collapsible_cards_with_the_thread_inside(): void
+    public function test_announcements_on_home_are_tiles_that_open_a_popup_with_the_thread_inside(): void
     {
         $memo = $this->memo(['title' => 'Libur Akhir Tahun', 'content' => 'Kantor libur 31 Desember.', 'pinned' => true]);
         $memo->threadMessages()->create(['user_id' => $this->p['owner']->id, 'message' => 'Mohon konfirmasi ya']);
@@ -193,19 +193,18 @@ class MemoInboxTest extends TestCase
 
         $html = $this->actingAs($this->p['gepeng'])->get(route('employee.home'))->assertOk()->getContent();
 
-        // Satu kartu per pengumuman, header-nya tombol dropdown.
-        $this->assertSame(2, substr_count($html, 'aria-controls="memo-body-'));
+        // Satu tile per pengumuman; isinya terbuka di popup (x-sheet), bukan accordion.
+        $this->assertSame(2, substr_count($html, 'class="app-memo-tile"'));
         $this->assertStringContainsString('x-data="{ open: false }"', $html);
-        $this->assertStringContainsString(':aria-expanded="open', $html);
 
-        // Isi, balasan, dan form balas ada di bagian dropdown kartunya.
-        $this->assertStringContainsString('id="memo-body-' . $memo->id . '"', $html);
+        // Isi, balasan, dan form balas ada di popup tiap pengumuman.
+        $this->assertStringContainsString('Kantor libur 31 Desember.', $html);
         $this->assertStringContainsString('Mohon konfirmasi ya', $html);
         $this->assertStringContainsString('action="' . route('employee.memo.reply', $memo) . '"', $html);
         $this->assertStringContainsString('action="' . route('employee.memo.toggleHidden', $memo) . '"', $html);
     }
 
-    public function test_announcement_card_shows_the_reply_count_and_unread_dot(): void
+    public function test_announcement_tile_shows_the_reply_count_and_unread_dot(): void
     {
         $memo = $this->memo(['title' => 'Rapat Besok']);
         $memo->threadMessages()->create(['user_id' => $this->p['owner']->id, 'message' => 'Satu']);
@@ -214,6 +213,6 @@ class MemoInboxTest extends TestCase
         $html = $this->actingAs($this->p['gepeng'])->get(route('employee.home'))->assertOk()->getContent();
 
         $this->assertStringContainsString('title="Belum dibaca"', $html);
-        $this->assertMatchesRegularExpression('/<\/svg>\s*2\s*<\/span>/', $html);
+        $this->assertStringContainsString('2 komentar', $html);
     }
 }

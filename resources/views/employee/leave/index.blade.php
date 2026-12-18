@@ -5,34 +5,27 @@
     kerja di form (buat cek kuota) dihitung di JS cuma buat UX (disable
     tombol lebih awal) — validasi & potongan saldo yang BENERAN tetap di
     server (LeaveRequest::countWorkDays, StoreLeaveRequestRequest).
+        2026-12-18 — App Mode v3: tab Izin/Cuti | Lembur | Koreksi Presensi
+    (_request-tabs), kartu sisa cuti pastel, input & tombol bergaya baru.
     ---------------------------------------------------------------------
 --}}
 @extends('layouts.employee', ['title' => 'Pengajuan', 'navActive' => 'pengajuan'])
 
 @section('content')
-    <div class="mb-5 flex items-start justify-between gap-3">
-        <div>
-            <h2 class="text-[30px] font-black leading-none tracking-tight">Pengajuan Izin/Cuti</h2>
-            <p class="mt-1.5 text-xs text-muted">Diajukan ke atasan langsung kamu, atau Owner kalau kamu gak punya
-                atasan.</p>
-        </div>
-        <div class="flex flex-none flex-col gap-1.5">
-            <a href="{{ route('employee.overtime.index') }}" class="btn-wsm-white py-2! px-3! text-[11px]!">Lembur →</a>
-            <a href="{{ route('employee.attendanceCorrection.index') }}"
-                class="btn-wsm-white py-2! px-3! text-[11px]!">Koreksi Presensi →</a>
-        </div>
+    <div>
+        <h1 class="app-page-title">Request</h1>
+        <p class="app-page-sub">Pengajuan pribadi — diajukan ke atasan langsung kamu, atau Owner kalau kamu gak punya
+            atasan.</p>
     </div>
-
-    <div class="stat-wsm-blue mb-4">
-        <span class="stat-wsm-label">Sisa Cuti Tahunan</span>
-        <div>
-            <strong class="stat-wsm-value">{{ $remainingLeave }}</strong>
-            <p class="stat-wsm-note mt-1">dari jatah {{ $entitlement }} hari kerja/tahun</p>
-        </div>
+    @include('employee._request-tabs', ['active' => 'cuti'])
+    <div class="app-card is-mint app-deco">
+        <span class="app-label">Sisa Cuti Tahunan</span>
+        <strong class="mt-2 block text-[2.4rem] font-extrabold leading-none tracking-tighter">{{ $remainingLeave }}
+            <span class="text-base font-bold tracking-normal opacity-70">hari</span></strong>
+        <p class="mt-1.5 text-[12.5px] opacity-75">dari jatah {{ $entitlement }} hari kerja/tahun</p>
     </div>
-
     {{-- Form ajukan --}}
-    <div class="app-card mb-6" x-data="{
+    <div class="app-card" x-data="{
         type: 'cuti_tahunan',
         start: '',
         end: '',
@@ -52,69 +45,81 @@
             return this.type === 'cuti_tahunan' && this.workDays > {{ $remainingLeave }};
         },
     }">
-        <p class="app-label mb-3.5">Ajukan Baru</p>
+        <p class="app-label mb-4">Ajukan Baru</p>
         <form method="POST" action="{{ route('employee.leave.store') }}" class="grid gap-3">
             @csrf
-            <select name="type" x-model="type" class="input-wsm">
-                <option value="cuti_tahunan">Cuti Tahunan</option>
-                <option value="izin_sakit">Izin Sakit</option>
-                <option value="izin_pribadi">Izin Pribadi</option>
-                <option value="lainnya">Lainnya</option>
-            </select>
-            <div class="grid grid-cols-2 gap-3">
-                <input type="date" name="start_date" x-model="start" min="{{ now()->toDateString() }}" class="input-wsm"
-                    required>
-                <input type="date" name="end_date" x-model="end" :min="start || '{{ now()->toDateString() }}'"
-                    class="input-wsm" required>
+            <div>
+                <label class="field-label-wsm mb-1.5" for="leave-type">Jenis pengajuan</label>
+                <select id="leave-type" name="type" x-model="type" class="input-wsm">
+                    <option value="cuti_tahunan">Cuti Tahunan</option>
+                    <option value="izin_sakit">Izin Sakit</option>
+                    <option value="izin_pribadi">Izin Pribadi</option>
+                    <option value="lainnya">Lainnya</option>
+                </select>
             </div>
-            <p class="text-[11px] text-muted" x-show="start && end">
+            <div class="grid grid-cols-2 gap-3">
+                <div class="min-w-0">
+                    <label class="field-label-wsm mb-1.5" for="leave-start">Tanggal mulai</label>
+                    <input id="leave-start" type="date" name="start_date" x-model="start"
+                        min="{{ now()->toDateString() }}" class="input-wsm" required>
+                </div>
+                <div class="min-w-0">
+                    <label class="field-label-wsm mb-1.5" for="leave-end">Tanggal selesai</label>
+                    <input id="leave-end" type="date" name="end_date" x-model="end"
+                        :min="start || '{{ now()->toDateString() }}'" class="input-wsm" required>
+                </div>
+            </div>
+            <p class="text-[12.5px] text-muted" x-show="start && end">
                 Estimasi <strong x-text="workDays"></strong> hari kerja.
-                <span class="font-extrabold text-[#a83d35]" x-show="exceedsQuota">Melebihi sisa cuti tahunan kamu
+                <span class="font-extrabold text-brand-red" x-show="exceedsQuota">Melebihi sisa cuti tahunan kamu
                     ({{ $remainingLeave }} hari)!</span>
             </p>
-            <textarea name="reason" rows="3" placeholder="Alasan pengajuan..." class="input-wsm" required></textarea>
+            <div>
+                <label class="field-label-wsm mb-1.5" for="leave-reason">Alasan pengajuan</label>
+                <textarea id="leave-reason" name="reason" rows="3" placeholder="Alasan pengajuan..." class="input-wsm" required></textarea>
+            </div>
             <button type="submit" :disabled="exceedsQuota"
-                class="btn-wsm-black disabled:cursor-not-allowed disabled:opacity-40">
+                class="btn-wsm-black disabled:cursor-not-allowed disabled:opacity-40 w-full">
                 Kirim Pengajuan
             </button>
         </form>
     </div>
 
     {{-- Riwayat --}}
-    <p class="app-label mb-2.5">Riwayat Pengajuan</p>
+    <p class="app-label -mb-1 mt-2">Riwayat Pengajuan</p>
     @if ($rows->isEmpty())
         <div class="app-card text-center">
-            <p class="text-xs text-muted">Belum ada pengajuan.</p>
+            <p class="text-[13px] text-muted">Belum ada pengajuan.</p>
         </div>
     @else
         <div class="grid gap-2.5">
             @foreach ($rows as $row)
-                <div class="rounded-wsm border border-line bg-white p-4" x-data="{ showCancel: false }">
+                <div class="app-row block!" x-data="{ showCancel: false }">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <strong class="block text-sm">{{ $row->typeLabel() }}</strong>
-                            <span class="mt-0.5 block text-[11px] text-muted">
+                            <strong class="block text-[14px] font-extrabold">{{ $row->typeLabel() }}</strong>
+                            <span class="mt-0.5 block text-[12px] text-muted">
                                 {{ $row->start_date->translatedFormat('d M Y') }}
                                 @if (!$row->start_date->isSameDay($row->end_date))
                                     – {{ $row->end_date->translatedFormat('d M Y') }}
                                 @endif
                                 · {{ $row->work_days }} hari kerja
                             </span>
-                            <p class="mt-1.5 text-xs text-ink">{{ $row->reason }}</p>
+                            <p class="mt-1.5 text-[13px] text-ink">{{ $row->reason }}</p>
 
                             @if ($row->status === 'ditolak' && $row->decision_note)
-                                <p class="mt-2 rounded-xl bg-[#fff0ee] p-2.5 text-[11px] text-[#a83d35]">
+                                <p class="mt-2 rounded-xl app-alert border p-2.5 text-[12px]">
                                     <strong>Alasan ditolak:</strong> {{ $row->decision_note }}
                                 </p>
                             @endif
                             @if ($row->status === 'dibatalkan')
-                                <p class="mt-2 rounded-xl bg-[#f2f0eb] p-2.5 text-[11px] text-[#5e5952]">
+                                <p class="mt-2 rounded-xl bg-[#f4f5f9] p-2.5 text-[12px] text-ink/80">
                                     <strong>Dibatalkan oleh {{ $row->canceller?->name ?? '-' }}:</strong>
                                     {{ $row->cancellation_reason }}
                                 </p>
                             @endif
                             @if ($row->status === 'disetujui')
-                                <p class="mt-1.5 text-[11px] text-muted">Disetujui oleh
+                                <p class="mt-1.5 text-[12px] text-muted">Disetujui oleh
                                     {{ $row->approver?->name ?? '-' }}</p>
                             @endif
                         </div>
@@ -122,9 +127,9 @@
                     </div>
 
                     @if ($row->isCancellable())
-                        <div class="mt-3 border-t border-[#eee8df] pt-3">
+                        <div class="mt-3 border-t border-ink/10 pt-3">
                             <button type="button" x-show="!showCancel" @click="showCancel = true"
-                                class="text-[11px] font-extrabold text-[#a83d35]">
+                                class="text-[12px] font-extrabold text-brand-red">
                                 Batalkan pengajuan
                             </button>
                             <form x-show="showCancel" method="POST" action="{{ route('employee.leave.cancel', $row) }}"
@@ -133,12 +138,11 @@
                                 data-confirm-title="Batalkan pengajuan?" data-confirm-button="Ya, batalkan"
                                 data-confirm-danger="1">
                                 @csrf
-                                <textarea name="cancellation_reason" rows="2" placeholder="Alasan pembatalan..."
-                                    class="input-wsm text-base! sm:text-xs!" required></textarea>
+                                <textarea name="cancellation_reason" rows="2" placeholder="Alasan pembatalan..." class="input-wsm" required></textarea>
                                 <div class="flex gap-2">
                                     <button type="button" @click="showCancel = false"
-                                        class="btn-wsm-white py-2! text-[11px]!">Batal</button>
-                                    <button type="submit" class="btn-wsm-red py-2! text-[11px]!">Ya, Batalkan
+                                        class="btn-wsm-white py-2! text-xs!">Batal</button>
+                                    <button type="submit" class="btn-wsm-red py-2! text-xs!">Ya, Batalkan
                                         Pengajuan</button>
                                 </div>
                             </form>
