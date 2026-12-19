@@ -5,6 +5,7 @@ namespace Tests\Feature\Employee;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\CreatesWsmFixtures;
 use Tests\TestCase;
@@ -74,7 +75,7 @@ class ProfilePhotoTest extends TestCase
     {
         $user = $this->p['aldora'];
         $this->actingAs($user)->post(route('employee.profile.avatar.update'), ['photo' => UploadedFile::fake()->image('a.jpg')]);
-        auth()->logout();
+        Auth::logout();
 
         $this->get(route('avatar.show', $user))->assertRedirect(route('login'));
     }

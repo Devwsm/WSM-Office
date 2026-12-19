@@ -10,6 +10,7 @@
     - Ganti password ada di MODAL yang dibuka dari kartu Security; modal
         otomatis terbuka lagi kalau validasi gagal atau password masih
         sementara (must_change_password).
+    - Maskot Attendance (2026-12-19): unggah gambar sendiri untuk kartu absen Home; bawaan = maskot WSM.
     - Personal Colors: 7 warna tampilan pribadi (hanya App Mode milik user
         ini), pratinjau langsung sebelum disimpan.
     ---------------------------------------------------------------------
@@ -217,30 +218,77 @@
                 </x-sheet>
             </div>
 
+            {{-- Maskot Attendance — gambar di kartu absen Home. Bawaan = maskot WSM (5 pose sesuai jam);
+                unggahan sendiri menggantikannya sampai dikembalikan ke bawaan. Upload langsung
+                tersimpan (tanpa tombol simpan), pola yang sama dengan foto profil. --}}
+            <div class="app-card" x-data="{ tooBig: false }">
+                <div class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 flex-none place-items-center rounded-2xl bg-brand-lime">
+                        <x-icon name="camera" class="h-5 w-5" />
+                    </span>
+                    <div class="min-w-0">
+                        <p class="app-card-title text-base!">Maskot Attendance</p>
+                        <p class="mt-0.5 text-xs text-muted">Gambar yang tampil di kartu absen Home.</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center gap-4">
+                    <div class="grid min-h-36 min-w-36 flex-none place-items-center rounded-3xl bg-(--app-soft) p-3">
+                        @include('employee._mascot', ['user' => $user])
+                    </div>
+                    <div class="grid min-w-0 flex-1 gap-2">
+                        <p class="text-[12px] text-muted">
+                            {{ $user->hasMascot() ? 'Kamu memakai maskot buatan sendiri.' : 'Sekarang memakai maskot bawaan WSM (berganti pose sesuai jam).' }}
+                            PNG atau WebP transparan paling cocok. JPG, PNG, atau WebP, maksimal 2 MB.
+                        </p>
+                        <form method="POST" action="{{ route('employee.profile.mascot.update') }}"
+                            enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+                            @csrf
+                            <label class="app-btn is-sm cursor-pointer">
+                                <x-icon name="camera" class="h-3.5 w-3.5" />
+                                {{ $user->hasMascot() ? 'Ganti Maskot' : 'Upload Maskot' }}
+                                <input type="file" name="mascot" accept="image/jpeg,image/png,image/webp"
+                                    class="hidden"
+                                    @change="
+                                        tooBig = $el.files[0] && $el.files[0].size > 2097152;
+                                        if ($el.files[0] && !tooBig) { $el.form.submit(); }
+                                    ">
+                            </label>
+                            @if ($user->hasMascot())
+                                <button type="submit" form="mascot-remove-form"
+                                    class="app-btn is-sm is-ghost text-brand-red!">Kembalikan ke Bawaan</button>
+                            @endif
+                        </form>
+                        <p x-show="tooBig" x-cloak class="text-[12px] font-extrabold text-brand-red">Ukuran maskot
+                            maksimal 2 MB. Pilih gambar yang lebih kecil.</p>
+                        @error('mascot')
+                            <p class="text-[12px] font-extrabold text-brand-red">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                @if ($user->hasMascot())
+                    <form id="mascot-remove-form" method="POST" action="{{ route('employee.profile.mascot.destroy') }}"
+                        class="hidden" data-confirm="Maskot buatan kamu dihapus dan diganti maskot bawaan WSM."
+                        data-confirm-title="Kembalikan ke bawaan?" data-confirm-button="Ya, kembalikan">
+                        @csrf
+                        @method('DELETE')
+                    </form>
+                @endif
+            </div>
+
         </div>
     </div>
 
     {{-- Personal Colors. Teks hex & swatch saling sinkron; halaman ini ikut berubah
         langsung (pratinjau), tapi baru tersimpan setelah "Simpan Warna".
         "Reset" menghapus warna tersimpan dan mengembalikan bawaan WSM. --}}
-    <div class="app-card" x-data="{
+    <div class="app-card" x-data="personalColors({
         colors: @js($colorsInit),
         template: @js($user->appTemplate()),
         presets: @js(\App\Models\User::THEME_PRESETS),
-        vars: { background: '--color-cream', primary: '--color-ink', success: '--color-brand-green', attention: '--color-brand-yellow', danger: '--color-brand-red', leave: '--color-brand-lime' },
-        valid(v) { return /^#[0-9a-fA-F]{6}$/.test(v || ''); },
-        apply() {
-            const b = document.body;
-            for (const [key, cssVar] of Object.entries(this.vars)) {
-                if (this.valid(this.colors[key])) b.style.setProperty(cssVar, this.colors[key]);
-            }
-            if (this.valid(this.colors.text)) b.style.color = this.colors.text;
-        },
-        pick(t) {
-            // Ganti template = pakai palet bawaan template itu (pratinjau langsung; tersimpan setelah "Simpan Warna"). this.template=t; this.colors={ ...this.presets[t] };
-        document.body.classList.remove('tpl-candy', 'tpl-klasik' ); document.body.classList.add('tpl-' + t); this.apply();
-        }, init() { this.$watch('colors', ()=> this.apply()); },
-        }">
+        templates: @js(collect(\App\Models\User::TEMPLATES)->map(fn($tpl) => ['dark' => $tpl['dark']])->all()),
+    })">
         <div class="flex items-center gap-3">
             <span class="grid h-10 w-10 flex-none place-items-center rounded-2xl bg-brand-yellow">
                 <x-icon name="palette" class="h-5 w-5" />
@@ -283,7 +331,8 @@
                 :style="`background:${colors.background};color:${colors.text}`">
                 <p class="text-[10px] font-extrabold uppercase tracking-widest opacity-60">Pratinjau</p>
                 <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-[10px] font-black">
-                    <span class="rounded-full px-3 py-1.5" :style="`background:${colors.primary};color:#fff`">Utama</span>
+                    <span class="rounded-full px-3 py-1.5"
+                        :style="`background:${colors.primary};color:${onInk(colors.primary)}`">Utama</span>
                     <span class="rounded-full px-3 py-1.5 text-[#111]"
                         :style="`background:${colors.success}`">Selesai</span>
                     <span class="rounded-full px-3 py-1.5 text-[#111]" :style="`background:${colors.attention}`">Follow

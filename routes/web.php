@@ -150,6 +150,10 @@ Route::middleware(['auth', 'role:karyawan,manajer,owner,hrd,developer'])->prefix
     // --- 2026-10-02: foto profil & warna tampilan pribadi ---
     Route::post('/profile/foto', [ProfileController::class, 'updateAvatar'])->middleware('throttle:10,1')->name('profile.avatar.update');
     Route::delete('/profile/foto', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
+    // --- 2026-12-19: maskot attendance buatan sendiri (bawaan = sprite WSM) ---
+    Route::get('/profile/maskot', [ProfileController::class, 'mascot'])->name('profile.mascot.show');
+    Route::post('/profile/maskot', [ProfileController::class, 'updateMascot'])->middleware('throttle:10,1')->name('profile.mascot.update');
+    Route::delete('/profile/maskot', [ProfileController::class, 'destroyMascot'])->name('profile.mascot.destroy');
     Route::patch('/profile/warna', [ProfileController::class, 'updateTheme'])->name('profile.theme.update');
     Route::delete('/profile/warna', [ProfileController::class, 'resetTheme'])->name('profile.theme.reset');
 

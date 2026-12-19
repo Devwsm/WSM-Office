@@ -5,6 +5,7 @@ namespace Tests\Feature\Owner;
 use App\Models\OfficeSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\CreatesWsmFixtures;
 use Tests\TestCase;
@@ -48,7 +49,7 @@ class PublicLandingEditorTest extends TestCase
             ],
         ])->assertSessionHasNoErrors();
 
-        auth()->logout();
+        Auth::logout();
 
         $this->get(route('public.home'))
             ->assertSee('Judul Baru Beranda')

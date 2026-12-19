@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Employee;
 use App\Models\AuditLog;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Employee\UpdateAvatarRequest;
+use App\Http\Requests\Employee\UpdateMascotRequest;
 use App\Http\Requests\Employee\UpdatePasswordRequest;
 use App\Http\Requests\Employee\UpdateThemeRequest;
 use App\Models\User;
@@ -20,6 +21,8 @@ use Illuminate\Support\Facades\Hash;
  * dibuat. Prototype W.O.S 2.0 punya `renderEmployeeProfile()` isinya
  * data diri (nama/role/divisi) + form ganti password
  * (`pwCurrent`/`pwNew`/`pwConfirm`) — halaman ini disamakan ke situ.
+ *
+ * 2026-12-19 — ditambah maskot attendance buatan sendiri (updateMascot/destroyMascot/mascot).
  *
  * 2026-10-02 — ditambah foto profil (updateAvatar/destroyAvatar/avatar)
  * dan Personal Colors (updateTheme/resetTheme), padanan selisih #10.
@@ -78,6 +81,50 @@ class ProfileController extends Controller
         abort_unless($user->hasAvatar(), 404);
 
         return PrivateFile::response($user->avatar_path);
+    }
+
+    /**
+     * Maskot attendance — gambar pengganti maskot bawaan WSM di kartu absen Home.
+     * Disimpan di disk private seperti foto profil, hanya milik user yang login.
+     */
+    public function updateMascot(UpdateMascotRequest $request)
+    {
+        /** @var User $me */
+        $me = Auth::user();
+
+        $old = $me->mascot_path;
+        $me->update(['mascot_path' => PrivateFile::store($request->file('mascot'), 'mascots')]);
+        PrivateFile::delete($old);
+
+        return back()->with('status', 'Maskot attendance diperbarui.');
+    }
+
+    public function destroyMascot()
+    {
+        /** @var User $me */
+        $me = Auth::user();
+
+        PrivateFile::delete($me->mascot_path);
+        $me->update(['mascot_path' => null]);
+
+        return back()->with('status', 'Maskot dikembalikan ke bawaan WSM.');
+    }
+
+    /**
+     * Alirkan maskot milik user yang sedang login (dipakai <img> di kartu absen & Profile).
+     * Belum punya maskot sendiri = arahkan ke sprite bawaan, jadi URL ini selalu valid
+     * (bukan 404, sama seperti halaman GET lain tanpa parameter).
+     */
+    public function mascot()
+    {
+        /** @var User $me */
+        $me = Auth::user();
+
+        if (! $me->hasMascot()) {
+            return redirect(asset('aset/wos-mood.webp'));
+        }
+
+        return PrivateFile::response($me->mascot_path);
     }
 
     /** Personal Colors — hanya mengubah tampilan App Mode milik user ini. */

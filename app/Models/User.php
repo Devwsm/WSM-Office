@@ -41,6 +41,7 @@ use Illuminate\Support\Carbon;
     'flat_overtime_rate',
     'work_team',
     'avatar_path',
+    'mascot_path',
     'theme_colors',
 ])]
 #[Hidden(['password', 'remember_token'])]
@@ -153,8 +154,10 @@ class User extends Authenticatable
      * WSM (krem + hitam). Disimpan di theme_colors['template'].
      */
     public const TEMPLATES = [
-        'candy' => ['label' => 'Candy Bento', 'note' => 'Template Office Manager'],
-        'klasik' => ['label' => 'Klasik WSM', 'note' => 'Template lama'],
+        'candy' => ['label' => 'Candy Bento', 'note' => 'Template Office Manager', 'dark' => false],
+        'klasik' => ['label' => 'Klasik WSM', 'note' => 'Template lama', 'dark' => false],
+        'midnight' => ['label' => 'Midnight Bento', 'note' => 'Gelap, biru malam', 'dark' => true],
+        'espresso' => ['label' => 'Espresso Dark', 'note' => 'Gelap, cokelat hangat', 'dark' => true],
     ];
 
     /** Warna bawaan tiap template (key `candy` = THEME_DEFAULTS). */
@@ -169,6 +172,26 @@ class User extends Authenticatable
             'danger' => '#f16c61',
             'leave' => '#b4ef4b',
         ],
+        // Template gelap (2026-12-19). `text` = `primary` karena di tema gelap warna utama
+        // (garis, tombol, judul) adalah warna terang yang sama dengan teks.
+        'midnight' => [
+            'background' => '#0e1322',
+            'text' => '#e9edfa',
+            'primary' => '#e9edfa',
+            'success' => '#6ee7a8',
+            'attention' => '#f6d365',
+            'danger' => '#ff7a85',
+            'leave' => '#7ce3b5',
+        ],
+        'espresso' => [
+            'background' => '#1b1512',
+            'text' => '#f4ece4',
+            'primary' => '#f4ece4',
+            'success' => '#9be7a1',
+            'attention' => '#ffd166',
+            'danger' => '#ff8a7a',
+            'leave' => '#b8f2c0',
+        ],
     ];
 
     /** Template yang dipilih user (candy kalau belum memilih / nilainya tidak dikenal). */
@@ -177,6 +200,32 @@ class User extends Authenticatable
         $saved = is_array($this->theme_colors) ? ($this->theme_colors['template'] ?? null) : null;
 
         return is_string($saved) && isset(self::TEMPLATES[$saved]) ? $saved : 'candy';
+    }
+
+    /** True kalau template yang dipilih bertema gelap (body dapat class `tpl-dark`). */
+    public function isDarkTemplate(): bool
+    {
+        return self::TEMPLATES[$this->appTemplate()]['dark'] ?? false;
+    }
+
+    /**
+     * Warna teks yang terbaca di atas warna "Primary" (tombol, tab aktif, kartu member).
+     * Primary terang (tema gelap) -> teks gelap; primary gelap -> teks putih.
+     */
+    public static function onInkColor(string $primaryHex): string
+    {
+        $hex = ltrim($primaryHex, '#');
+        if (! preg_match('/^[0-9a-fA-F]{6}$/', $hex)) {
+            return '#ffffff';
+        }
+
+        $channel = fn(string $pair): float => hexdec($pair) / 255;
+        $linear = fn(float $c): float => $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+        $luminance = 0.2126 * $linear($channel(substr($hex, 0, 2)))
+            + 0.7152 * $linear($channel(substr($hex, 2, 2)))
+            + 0.0722 * $linear($channel(substr($hex, 4, 2)));
+
+        return $luminance > 0.4 ? '#0d1020' : '#ffffff';
     }
 
     /** Warna efektif: pilihan tersimpan (yang valid) menimpa warna bawaan template. */
@@ -207,7 +256,8 @@ class User extends Authenticatable
 
         return "--color-cream:{$c['background']};--color-ink:{$c['primary']};"
             . "--color-brand-green:{$c['success']};--color-brand-yellow:{$c['attention']};"
-            . "--color-brand-red:{$c['danger']};--color-brand-lime:{$c['leave']};color:{$c['text']};";
+            . "--color-brand-red:{$c['danger']};--color-brand-lime:{$c['leave']};"
+            . '--color-on-ink:' . self::onInkColor($c['primary']) . ";color:{$c['text']};";
     }
 
     /** True kalau user sudah menyimpan warna yang berbeda dari bawaan. */
@@ -220,6 +270,22 @@ class User extends Authenticatable
     public function hasAvatar(): bool
     {
         return filled($this->avatar_path);
+    }
+
+    /** Maskot attendance buatan sendiri (disk private). Kosong = pakai maskot bawaan WSM. */
+    public function hasMascot(): bool
+    {
+        return filled($this->mascot_path);
+    }
+
+    public function mascotUrl(): ?string
+    {
+        if (! $this->hasMascot()) {
+            return null;
+        }
+
+        // `v` hanya pemecah cache browser saat maskot diganti.
+        return route('employee.profile.mascot.show', ['v' => $this->updated_at?->timestamp]);
     }
 
     public function avatarUrl(): ?string

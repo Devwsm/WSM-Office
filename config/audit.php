@@ -39,6 +39,7 @@ return [
         'dashboard.work.reply',
         // Preferensi pribadi (foto profil, warna tema).
         'employee.profile.avatar.*',
+        'employee.profile.mascot.*',
         'employee.profile.theme.*',
         // Pratinjau: tidak menyimpan apa pun (simpan = commit, yang dicatat).
         'dashboard.export-import.import.preview',

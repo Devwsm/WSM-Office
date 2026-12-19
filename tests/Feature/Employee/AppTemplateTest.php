@@ -5,6 +5,7 @@ namespace Tests\Feature\Employee;
 use App\Models\LeaveRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\Concerns\CreatesWsmFixtures;
 use Tests\TestCase;
 
@@ -83,7 +84,7 @@ class AppTemplateTest extends TestCase
 
             $this->post('/login', ['email' => $user->email, 'password' => 'password'])
                 ->assertRedirect(route('employee.home'));
-            auth()->logout();
+            Auth::logout();
         }
     }
 
@@ -106,6 +107,78 @@ class AppTemplateTest extends TestCase
         $this->assertStringContainsString('leaveMiniCal', $html);
         $this->assertStringContainsString('Leave Calendar', $html);
         $this->assertStringContainsString($start, $html);
+    }
+
+    public function test_dark_templates_are_available_and_add_the_dark_class_without_inline_colors(): void
+    {
+        foreach (['midnight', 'espresso'] as $template) {
+            $user = $this->user();
+
+            $this->actingAs($user)->patch(route('employee.profile.theme.update'), $this->colors($template))
+                ->assertRedirect();
+
+            $fresh = $user->fresh();
+            $this->assertSame($template, $fresh->appTemplate());
+            $this->assertTrue($fresh->isDarkTemplate());
+            $this->assertFalse($fresh->hasCustomTheme());
+
+            $html = $this->actingAs($fresh)->get(route('employee.home'))->getContent();
+            $this->assertStringContainsString("app-mode tpl-{$template} tpl-dark", $html);
+            $this->assertStringNotContainsString('--color-cream:', $html);
+        }
+    }
+
+    public function test_light_templates_do_not_get_the_dark_class(): void
+    {
+        $user = $this->user();
+
+        $html = $this->actingAs($user)->get(route('employee.home'))->getContent();
+
+        $this->assertFalse($user->isDarkTemplate());
+        $this->assertStringNotContainsString('tpl-dark', $html);
+    }
+
+    public function test_every_template_preset_has_all_seven_colors_and_dark_ones_use_light_text(): void
+    {
+        foreach (array_keys(User::TEMPLATES) as $template) {
+            $this->assertSame(array_keys(User::THEME_DEFAULTS), array_keys(User::THEME_PRESETS[$template]), $template);
+        }
+
+        foreach (['midnight', 'espresso'] as $template) {
+            $preset = User::THEME_PRESETS[$template];
+            $this->assertSame($preset['primary'], $preset['text'], $template);
+            $this->assertSame('#0d1020', User::onInkColor($preset['primary']), $template);
+        }
+    }
+
+    public function test_text_color_on_primary_follows_the_primary_brightness(): void
+    {
+        $this->assertSame('#ffffff', User::onInkColor('#172b4d'));
+        $this->assertSame('#ffffff', User::onInkColor('#101010'));
+        $this->assertSame('#0d1020', User::onInkColor('#f2efe7'));
+        $this->assertSame('#ffffff', User::onInkColor('bukan-warna'));
+
+        $user = $this->user(['theme_colors' => ['template' => 'midnight', 'background' => '#101830']]);
+        $html = $this->actingAs($user)->get(route('employee.home'))->getContent();
+
+        $this->assertStringContainsString('--color-cream:#101830', $html);
+        $this->assertStringContainsString('--color-on-ink:#0d1020', $html);
+    }
+
+    public function test_profile_lists_four_templates_and_its_color_form_is_driven_by_a_js_component(): void
+    {
+        $user = $this->user();
+
+        $html = $this->actingAs($user)->get(route('employee.profile.index'))->assertOk()->getContent();
+
+        foreach (['Candy Bento', 'Klasik WSM', 'Midnight Bento', 'Espresso Dark'] as $label) {
+            $this->assertStringContainsString($label, $html);
+        }
+        // Regresi: x-data inline pernah terpotong oleh tanda kutip di komentar sehingga
+        // kolom warna kosong dan template tidak bisa diklik.
+        $this->assertStringContainsString('personalColors(', $html);
+        $this->assertStringNotContainsString('this.apply(); },', $html);
+        $this->assertStringContainsString("pick('midnight')", $html);
     }
 
     private function colors(string $template): array

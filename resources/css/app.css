@@ -916,7 +916,7 @@ input[type="week"] {
     height: 2.5rem;
     border-radius: 9999px;
     border: var(--app-edge);
-    background: #fff;
+    background: var(--color-paper);
     color: var(--color-ink);
     transition:
         transform 0.2s var(--app-ease),
@@ -943,7 +943,7 @@ input[type="week"] {
     padding: 0 0.95rem;
     font-size: 12px;
     font-weight: 800;
-    background: #fff;
+    background: var(--color-paper);
     color: var(--color-ink);
     transition:
         transform 0.2s var(--app-ease),
@@ -952,7 +952,7 @@ input[type="week"] {
 
 .app-headlink.is-solid {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
 }
 
 .app-headlink:hover {
@@ -1051,7 +1051,7 @@ input[type="week"] {
     gap: 0.375rem;
     border-radius: 9999px;
     border: var(--app-soft-edge);
-    background: rgba(255, 255, 255, 0.8);
+    background: color-mix(in srgb, var(--color-paper) 80%, transparent);
     padding: 0.3rem 0.75rem;
     font-size: 11px;
     font-weight: 700;
@@ -1063,7 +1063,7 @@ input[type="week"] {
     position: relative;
     border-radius: 24px;
     border: var(--app-edge);
-    background: #fff;
+    background: var(--color-paper);
     padding: 1.15rem;
     color: var(--color-ink);
     box-shadow: var(--app-shadow);
@@ -1097,7 +1097,7 @@ a.app-card:active,
 }
 .app-card.is-ink {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
 }
 .app-card.is-flat {
     box-shadow: none;
@@ -1145,7 +1145,7 @@ a.app-card:active,
 }
 
 .app-tile.is-white {
-    background: rgba(255, 255, 255, 0.72);
+    background: color-mix(in srgb, var(--color-paper) 72%, transparent);
 }
 .app-tile.is-mint {
     background: var(--color-brand-lime);
@@ -1167,7 +1167,7 @@ a.app-card:active,
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.75);
+    background: color-mix(in srgb, var(--color-paper) 75%, transparent);
     font-size: 1.0625rem;
     line-height: 1;
 }
@@ -1247,7 +1247,7 @@ a:hover > .app-arrowbtn,
 }
 
 .app-card:not(.is-ink) .app-arrowbtn {
-    background: rgba(23, 43, 77, 0.08);
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
 }
 
 /* --- Pill & status --- */
@@ -1278,10 +1278,10 @@ a:hover > .app-arrowbtn,
 }
 .app-pill.is-ink {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
 }
 .app-pill.is-white {
-    background: rgba(255, 255, 255, 0.85);
+    background: color-mix(in srgb, var(--color-paper) 85%, transparent);
 }
 
 .app-dot {
@@ -1311,7 +1311,7 @@ a:hover > .app-arrowbtn,
     align-items: center;
     gap: 0.45rem;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.7);
+    background: color-mix(in srgb, var(--color-paper) 70%, transparent);
     padding: 0.3rem 0.8rem;
     font-size: 12px;
     font-weight: 800;
@@ -1331,7 +1331,7 @@ a:hover > .app-arrowbtn,
     min-height: 2.75rem;
     border-radius: 14px;
     border: var(--app-edge);
-    background: #fff;
+    background: var(--color-paper);
     padding: 0.6rem 1.1rem;
     font-size: 13px;
     font-weight: 800;
@@ -1363,7 +1363,7 @@ a:hover > .app-arrowbtn,
 
 .app-btn.is-primary {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
 }
 .app-btn.is-lemon {
     background: var(--color-brand-yellow);
@@ -1383,7 +1383,7 @@ a:hover > .app-arrowbtn,
 }
 .app-btn.is-soft {
     border: var(--app-soft-edge);
-    background: rgba(255, 255, 255, 0.8);
+    background: color-mix(in srgb, var(--color-paper) 80%, transparent);
 }
 .app-btn.is-ghost {
     border-color: transparent;
@@ -1403,7 +1403,7 @@ a:hover > .app-arrowbtn,
     padding: 0.8rem 1.25rem;
     font-size: 15px;
     font-weight: 800;
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
     box-shadow: 0 16px 26px -16px
         color-mix(in srgb, var(--color-ink) 90%, transparent);
     transition:
@@ -1484,14 +1484,14 @@ a:hover > .app-arrowbtn,
 
 .app-mode .btn-wsm-black {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
 }
 .app-mode .btn-wsm-black:hover {
     background: var(--color-ink);
     filter: brightness(1.14);
 }
 .app-mode .btn-wsm-white {
-    background: #fff;
+    background: var(--color-paper);
     color: var(--color-ink);
 }
 .app-mode .btn-wsm-white:hover {
@@ -1503,7 +1503,11 @@ a:hover > .app-arrowbtn,
 }
 .app-mode .btn-wsm-red {
     border-color: var(--color-brand-red);
-    background: color-mix(in srgb, var(--color-brand-red) 9%, #fff);
+    background: color-mix(
+        in srgb,
+        var(--color-brand-red) 9%,
+        var(--color-paper)
+    );
     color: var(--color-brand-red);
 }
 
@@ -1538,7 +1542,11 @@ a:hover > .app-arrowbtn,
 }
 
 .app-mode .badge-wsm-red {
-    background: color-mix(in srgb, var(--color-brand-red) 13%, #fff);
+    background: color-mix(
+        in srgb,
+        var(--color-brand-red) 13%,
+        var(--color-paper)
+    );
     color: color-mix(in srgb, var(--color-brand-red) 78%, #000);
 }
 
@@ -1613,7 +1621,7 @@ a:hover > .app-arrowbtn,
     min-height: 3rem;
     border-radius: 14px;
     border: 1.5px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
-    background-color: #fff;
+    background-color: var(--color-paper);
     padding: 0.7rem 1rem;
     font-size: 16px;
     font-weight: 600;
@@ -1712,7 +1720,7 @@ a:hover > .app-arrowbtn,
     width: 100%;
     border-radius: 14px;
     border: 1.5px dashed color-mix(in srgb, var(--color-ink) 35%, transparent);
-    background: rgba(255, 255, 255, 0.7);
+    background: color-mix(in srgb, var(--color-paper) 70%, transparent);
     padding: 0.5rem;
     font-size: 13px;
     font-weight: 600;
@@ -1728,7 +1736,7 @@ a:hover > .app-arrowbtn,
     padding: 0.5rem 0.9rem;
     font-size: 12px;
     font-weight: 800;
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
     transition: filter 0.2s ease;
 }
 
@@ -1749,7 +1757,7 @@ a:hover > .app-arrowbtn,
     margin: 0;
     border: 1.5px solid var(--color-ink);
     border-radius: 7px;
-    background: #fff;
+    background: var(--color-paper);
     cursor: pointer;
     transition:
         background-color 0.2s ease,
@@ -1799,7 +1807,7 @@ a:hover > .app-arrowbtn,
     border: var(--app-edge);
     border-bottom: 0;
     border-radius: 28px 28px 0 0;
-    background: #fff;
+    background: var(--color-paper);
     padding: 0.5rem 1.25rem calc(1.4rem + env(safe-area-inset-bottom, 0px));
     color: var(--color-ink);
     box-shadow: var(--app-shadow-lg);
@@ -1915,7 +1923,7 @@ a:hover > .app-arrowbtn,
 
 .bottom-nav-wsm-item.active {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
 }
 
 .bottom-nav-wsm-item.active svg {
@@ -1931,7 +1939,7 @@ a:hover > .app-arrowbtn,
     padding: 0;
     border: 3px solid var(--color-brand-yellow);
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
     transform: translateY(-0.7rem);
     box-shadow:
         0 0 0 1.5px var(--color-ink),
@@ -1963,6 +1971,15 @@ a:hover > .app-arrowbtn,
     background-position: var(--frame-x, 0%) 69.343%;
     background-size: var(--frame-size, 471.889%) 125.138%;
     background-repeat: no-repeat;
+    animation: app-float 5.5s ease-in-out infinite;
+}
+
+.mood-custom {
+    height: 7.4rem;
+    width: auto;
+    max-width: 9.5rem;
+    flex: none;
+    object-fit: contain;
     animation: app-float 5.5s ease-in-out infinite;
 }
 
@@ -2034,7 +2051,7 @@ a:hover > .app-arrowbtn,
     min-height: 3rem;
     border-radius: 14px;
     border: 1.5px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
-    background: #fff;
+    background: var(--color-paper);
     padding: 0.6rem 0.75rem;
     font-size: 13px;
     font-weight: 700;
@@ -2057,7 +2074,7 @@ a:hover > .app-arrowbtn,
 .mode-toggle-wsm-btn.active {
     border-color: var(--color-ink);
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
     box-shadow: 0 12px 20px -14px
         color-mix(in srgb, var(--color-ink) 90%, transparent);
 }
@@ -2126,7 +2143,7 @@ a:hover > .app-arrowbtn,
     gap: 0.85rem;
     border-radius: 18px;
     border: var(--app-soft-edge);
-    background: #fff;
+    background: var(--color-paper);
     padding: 0.85rem 1rem;
     transition:
         transform 0.25s var(--app-ease),
@@ -2151,7 +2168,7 @@ a:hover > .app-arrowbtn,
     width: 100%;
     overflow: hidden;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.75);
+    background: color-mix(in srgb, var(--color-paper) 75%, transparent);
 }
 
 .app-progress > i {
@@ -2180,7 +2197,7 @@ a:hover > .app-arrowbtn,
     flex: none;
     border-radius: 9999px;
     border: var(--app-edge);
-    background: #fff;
+    background: var(--color-paper);
     padding: 0.5rem 1rem;
     font-size: 13px;
     font-weight: 700;
@@ -2202,7 +2219,7 @@ a:hover > .app-arrowbtn,
 
 .app-tab.is-active {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
 }
 
 .app-mode .app-seg {
@@ -2210,7 +2227,7 @@ a:hover > .app-arrowbtn,
     max-width: 100%;
     border-radius: 9999px;
     border: var(--app-edge);
-    background: #fff;
+    background: var(--color-paper);
     padding: 0.2rem;
 }
 
@@ -2243,7 +2260,7 @@ a:hover > .app-arrowbtn,
     border: var(--app-edge);
     border-radius: 28px;
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
     padding: 1.25rem;
     box-shadow: var(--app-shadow-lg);
 }
@@ -2255,7 +2272,7 @@ a:hover > .app-arrowbtn,
     gap: 0.75rem;
     border-radius: 16px;
     border: var(--app-soft-edge);
-    background: #fff;
+    background: var(--color-paper);
     padding: 0.6rem 0.7rem;
     transition:
         border-color 0.2s ease,
@@ -2321,7 +2338,7 @@ a:hover > .app-arrowbtn,
     width: 100%;
     min-height: 3.4rem;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.62);
+    background: color-mix(in srgb, var(--color-paper) 62%, transparent);
     padding: 0.7rem 0.9rem;
     color: inherit;
     transition:
@@ -2330,7 +2347,7 @@ a:hover > .app-arrowbtn,
 }
 
 .app-memo-tile:hover {
-    background: rgba(255, 255, 255, 0.9);
+    background: color-mix(in srgb, var(--color-paper) 90%, transparent);
     transform: translateY(-1px);
 }
 
@@ -2340,7 +2357,11 @@ a:hover > .app-arrowbtn,
 
 .app-mode .app-alert {
     border-color: color-mix(in srgb, var(--color-brand-red) 55%, transparent);
-    background: color-mix(in srgb, var(--color-brand-red) 8%, #fff);
+    background: color-mix(
+        in srgb,
+        var(--color-brand-red) 8%,
+        var(--color-paper)
+    );
     color: color-mix(in srgb, var(--color-brand-red) 85%, #000);
     box-shadow: none;
 }
@@ -2368,11 +2389,19 @@ a:hover > .app-arrowbtn,
 }
 .app-work-card.is-follow {
     border-left-color: #d3c52e;
-    background: color-mix(in srgb, var(--color-brand-yellow) 32%, #fff);
+    background: color-mix(
+        in srgb,
+        var(--color-brand-yellow) 32%,
+        var(--color-paper)
+    );
 }
 .app-work-card.is-overdue {
     border-left-color: var(--color-brand-red);
-    background: color-mix(in srgb, var(--color-brand-red) 7%, #fff);
+    background: color-mix(
+        in srgb,
+        var(--color-brand-red) 7%,
+        var(--color-paper)
+    );
 }
 
 /* Saat popup terbuka, hentikan animasi yang berulang (halaman di belakang diam,
@@ -2380,6 +2409,7 @@ a:hover > .app-arrowbtn,
 html.wsm-scroll-locked .app-mode .bottom-nav-wsm-item.center::before,
 html.wsm-scroll-locked .app-mode .app-dot.is-live::after,
 html.wsm-scroll-locked .app-mode .mood-figure,
+html.wsm-scroll-locked .app-mode .mood-custom,
 html.wsm-scroll-locked .app-mode .app-flower {
     animation-play-state: paused;
 }
@@ -2408,13 +2438,182 @@ html.wsm-scroll-locked .app-mode .app-flower {
     color: #fff;
 }
 
+/* --- Template gelap (2026-12-19): "Midnight Bento" & "Espresso Dark" ---
+   Di tema gelap `--color-ink` (Primary) adalah warna TERANG yang juga jadi warna teks,
+   garis, dan tombol utama; `--color-on-ink` = warna teks di atas tombol terang itu
+   (dihitung otomatis dari Primary di User::themeStyle() dan personal-colors.js).
+   Permukaan kartu/ubin turun dari warna latar lewat color-mix, jadi mengubah
+   "Latar halaman" di Personal Colors ikut menyesuaikan seluruh tampilan.
+   Palet bawaan harus sama dengan User::THEME_PRESETS (tanpa inline style). */
+.app-mode.tpl-midnight {
+    --color-cream: #0e1322;
+    --color-ink: #e9edfa;
+    --color-brand-green: #6ee7a8;
+    --color-brand-yellow: #f6d365;
+    --color-brand-lime: #7ce3b5;
+    --color-brand-red: #ff7a85;
+}
+
+.app-mode.tpl-espresso {
+    --color-cream: #1b1512;
+    --color-ink: #f4ece4;
+    --color-brand-green: #9be7a1;
+    --color-brand-yellow: #ffd166;
+    --color-brand-lime: #b8f2c0;
+    --color-brand-red: #ff8a7a;
+}
+
+.app-mode.tpl-dark {
+    color-scheme: dark;
+    --color-on-ink: #0d1020;
+    --color-on-bright: #13151d;
+    --color-paper: color-mix(in srgb, var(--color-cream) 90%, #fff);
+    --color-line: color-mix(in srgb, var(--color-cream) 76%, #fff);
+    --color-muted: color-mix(in srgb, var(--color-ink) 64%, var(--color-cream));
+    --app-soft: color-mix(in srgb, var(--color-cream) 82%, #fff);
+    --app-lilac: color-mix(in srgb, #b07cff 26%, var(--color-cream));
+    --app-blue: color-mix(in srgb, #5b8def 28%, var(--color-cream));
+    --app-edge: 1.5px solid
+        color-mix(in srgb, var(--color-ink) 42%, transparent);
+    --app-soft-edge: 1px solid
+        color-mix(in srgb, var(--color-ink) 16%, transparent);
+    --app-shadow: 0 16px 30px -22px rgba(0, 0, 0, 0.8);
+    --app-shadow-lg: 0 28px 60px -24px rgba(0, 0, 0, 0.85);
+    background-image: radial-gradient(
+        48rem 24rem at 100% -8%,
+        color-mix(in srgb, var(--color-brand-lime) 9%, transparent),
+        transparent 62%
+    );
+}
+
+/* Permukaan terang (lemon/mint/status) di tema gelap = "pulau terang": di dalamnya
+   semua variabel kembali ke versi terang, jadi teks gelap, tombol hitam, dan kalender
+   mini tetap terbaca persis seperti di tema terang. */
+.app-mode.tpl-dark
+    :is(
+        .app-card.is-lemon,
+        .app-card.is-mint,
+        .app-tile.is-lemon,
+        .app-tile.is-mint,
+        .app-pill.is-lemon,
+        .app-pill.is-mint,
+        .app-btn.is-lemon,
+        .app-btn.is-mint,
+        .app-cta.is-lemon,
+        .app-cta.is-mint,
+        .stat-wsm-yellow,
+        .stat-wsm-green,
+        .stat-wsm-lime,
+        [class*="bg-brand-yellow"],
+        [class*="bg-brand-green"],
+        [class*="bg-brand-lime"],
+        [class*="bg-brand-red"]
+    ) {
+    --color-ink: var(--color-on-bright);
+    --color-on-ink: #fff;
+    --color-paper: #fff;
+    --color-muted: #566074;
+    --color-line: #dfe3ee;
+    --app-soft: rgba(255, 255, 255, 0.55);
+    --app-lilac: #efd0f7;
+    --app-blue: #e1e9fa;
+    --app-edge: 1.5px solid var(--color-on-bright);
+    --app-soft-edge: 1px solid
+        color-mix(in srgb, var(--color-on-bright) 16%, transparent);
+    --app-shadow: 0 16px 30px -22px
+        color-mix(in srgb, var(--color-on-bright) 70%, transparent);
+    color: var(--color-on-bright);
+}
+
+.app-mode.tpl-dark [class*="bg-brand-yellow"][class*="text-ink"],
+.app-mode.tpl-dark [class*="bg-brand-lime"][class*="text-ink"],
+.app-mode.tpl-dark [class*="bg-brand-green"][class*="text-ink"] {
+    color: var(--color-on-bright) !important;
+}
+
+/* Elemen lama yang memadukan bg-ink + text-white (mis. tag "Kamu") */
+.app-mode.tpl-dark .bg-ink.text-white {
+    color: var(--color-on-ink);
+}
+
+/* Bottom nav: permukaan gelap, tombol "+" memakai warna sukses */
+.app-mode.tpl-dark .bottom-nav-wsm {
+    background: var(--color-paper);
+}
+.app-mode.tpl-dark .bottom-nav-wsm-item.center {
+    border-color: var(--color-paper);
+    background: var(--color-brand-green);
+    color: var(--color-on-bright);
+}
+
+/* Kartu member: gelap hangat (bukan blok terang), teks putih tetap terbaca */
+.app-mode.tpl-dark .app-member {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-yellow) 16%,
+        var(--color-cream)
+    );
+    color: #fff;
+}
+
+.app-mode.tpl-dark .app-member .bg-white\/10 {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.app-mode.tpl-dark .badge-wsm-blue {
+    color: color-mix(in srgb, #8fb2ff 80%, #fff);
+}
+
+.app-mode.tpl-dark .app-alert {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-red) 14%,
+        var(--color-cream)
+    );
+    color: var(--color-brand-red);
+}
+
+.app-mode.tpl-dark .app-work-card.is-follow {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-yellow) 14%,
+        var(--color-cream)
+    );
+}
+
+.app-mode.tpl-dark .app-work-card.is-overdue {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-red) 14%,
+        var(--color-cream)
+    );
+}
+
+.app-mode.tpl-dark .app-tab:hover,
+.app-mode.tpl-dark .app-seg-item:hover {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-yellow) 28%,
+        var(--color-cream)
+    );
+    color: var(--color-ink);
+}
+
+.app-mode.tpl-dark .btn-wsm-white:hover {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-yellow) 28%,
+        var(--color-cream)
+    );
+}
+
 /* --- Pilihan template (Profile) --- */
 .app-tpl {
     display: grid;
     gap: 0.5rem;
     border-radius: 18px;
     border: 1.5px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
-    background: #fff;
+    background: var(--color-paper);
     padding: 0.8rem;
     text-align: left;
     transition:
@@ -2450,7 +2649,7 @@ html.wsm-scroll-locked .app-mode .app-flower {
 /* --- Kalender mini cuti (kartu Leave & Time Off) --- */
 .app-minical {
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.82);
+    background: color-mix(in srgb, var(--color-paper) 82%, transparent);
     padding: 0.8rem;
     color: var(--color-ink);
 }
@@ -2499,7 +2698,7 @@ html.wsm-scroll-locked .app-mode .app-flower {
 .app-minical-day.is-mine {
     background: var(--color-ink);
     border-color: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
 }
 .app-minical-day.is-today {
     background: var(--color-brand-yellow);
@@ -2509,7 +2708,7 @@ html.wsm-scroll-locked .app-mode .app-flower {
 }
 .app-minical-day.is-today.is-mine {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, var(--color-paper));
     box-shadow: 0 0 0 2px var(--color-brand-yellow);
 }
 
@@ -2575,6 +2774,38 @@ html.wsm-scroll-locked .app-mode .app-flower {
     }
     .app-att > .att-metrics {
         align-self: start;
+    }
+}
+
+.att-latest-list {
+    display: grid;
+    gap: 0.5rem;
+}
+
+@container (min-width: 40rem) and (max-width: 63.99rem) {
+    .att-latest-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Kartu absen selebar halaman (>= 64rem): tiga kolom — identitas & jam, tombol &
+   ringkasan, lalu Latest Attendance di kolom kanan. Tidak ada ruang kosong di bawah. */
+@container (min-width: 64rem) {
+    .app-att {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.05fr);
+        grid-template-areas:
+            "top actions latest"
+            "top metrics latest"
+            "sessions sessions latest";
+        column-gap: 2rem;
+    }
+    .app-att > .att-latest {
+        margin-top: 0;
+        border-top: 0;
+        border-left: 1px solid
+            color-mix(in srgb, var(--color-ink) 12%, transparent);
+        padding-top: 0;
+        padding-left: 2rem;
     }
 }
 
@@ -3436,5 +3667,5 @@ html.wsm-scroll-locked .app-mode .app-flower {
 
 .app-seg-item.is-active {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink, #fff);
 }

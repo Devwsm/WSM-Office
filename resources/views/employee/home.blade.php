@@ -168,8 +168,9 @@
             </div>
         @endif
 
-        {{-- Attendance --}}
-        <div class="span-7 {{ $teamLeaves->isNotEmpty() ? 'rows-2' : '' }} grid content-start gap-4">
+        {{-- Attendance: selebar kartu (span-12). Isinya menata diri lewat container query
+            (.app-att di app.css): makin lebar, makin banyak kolom, jadi tidak ada ruang kosong. --}}
+        <div class="span-12 grid content-start gap-4">
             @if ($todayLeave)
                 <section class="app-card is-blue app-deco">
                     <span class="app-status-pill">Status Kehadiran</span>
@@ -247,13 +248,8 @@
                                     </p>
                                 @endif
                             </div>
-                            {{-- Maskot: ilustrasi berganti sesuai jam WIB (sprite 5 pose) --}}
-                            <div x-data="moodMascot({ sprite: {{ \Illuminate\Support\Js::from(asset('aset/wos-mood.webp')) }} })" class="flex flex-col items-center gap-1"
-                                style="min-width: 5.5rem">
-                                <div class="mood-figure" :style="figureStyle" role="img" :aria-label="alt">
-                                </div>
-                                <span class="mood-caption" x-text="caption">Fokus kerja</span>
-                            </div>
+                            {{-- Maskot: gambar buatan sendiri (Profile) atau bawaan WSM yang berganti sesuai jam WIB --}}
+                            @include('employee._mascot', ['user' => $me])
                         </div>
 
                         @if ($isFinished)
@@ -281,7 +277,7 @@
 
                         {{-- Fase 7: ringkasan sesi hari ini, hanya kalau sudah ada >1 sesi (mode Lapangan/Gigs) --}}
                         @if ($sessions->count() > 1)
-                            <div class="att-sessions mt-4 grid gap-1.5 rounded-2xl bg-[#f4f5f9] p-3">
+                            <div class="att-sessions mt-4 grid gap-1.5 rounded-2xl bg-(--app-soft) p-3">
                                 <p class="app-label mb-0.5">Sesi Hari Ini</p>
                                 @foreach ($sessions as $session)
                                     <div class="flex items-center justify-between text-[12.5px]">
@@ -310,7 +306,7 @@
                             @if ($latestAttendance->isEmpty())
                                 <p class="text-[13px] text-muted">Belum ada riwayat.</p>
                             @else
-                                <div class="grid gap-2 xl:grid-cols-2">
+                                <div class="att-latest-list">
                                     @foreach ($latestAttendance as $row)
                                         @include('employee.attendance._history-card', [
                                             'row' => $row,
@@ -462,8 +458,8 @@
             @endif
         </div>
 
-        {{-- Paid Leave & Jadwal Cuti --}}
-        @include('employee._paid-leave', ['class' => 'span-5'])
+        {{-- Kalender Cuti & Jadwal Cuti: sebelahan (kalau tidak ada jadwal cuti, kalender melebar penuh) --}}
+        @include('employee._paid-leave', ['class' => $teamLeaves->isNotEmpty() ? 'span-7' : 'span-12'])
         @include('employee._team-leave-list', ['class' => 'span-5'])
 
         {{-- My Work Tracker (8 task teratas; sisanya di halaman lengkap) --}}

@@ -31,7 +31,8 @@
         tanpa <style> tambahan di sini. --}}
 </head>
 
-<body class="app-mode tpl-{{ auth()->user()?->appTemplate() ?? 'candy' }} bg-cream text-ink antialiased"
+<body
+    class="app-mode tpl-{{ auth()->user()?->appTemplate() ?? 'candy' }}{{ auth()->user()?->isDarkTemplate() ? ' tpl-dark' : '' }} bg-cream text-ink antialiased"
     @if (auth()->user()?->hasCustomTheme()) style="{{ auth()->user()->themeStyle() }}" @endif>
     @include('partials.flash-data')
 

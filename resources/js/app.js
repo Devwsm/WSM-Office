@@ -8,6 +8,7 @@ import "./attendance";
 import "./entry-popups";
 import "./mini-calendar";
 import "./org-chart";
+import "./personal-colors";
 import "./public-motion";
 import "./scroll-lock";
 
