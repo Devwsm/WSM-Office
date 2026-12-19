@@ -128,6 +128,18 @@ class HomeController extends Controller
         // bukan buat diumumin ke tim). Lihat App\Support\TeamLeaves.
         $teamLeaves = TeamLeaves::upcoming(now(), (int) Auth::id());
 
+        // Kalender mini cuti di kartu Leave & Time Off: tanggal => ringkasan (jumlah orang, ada cuti sendiri?,
+        // nama), untuk bulan ini sampai akhir bulan ke-3 (jendela yang sama dengan daftar di atas).
+        $leaveDays = collect(TeamLeaves::byDate(
+            now()->startOfMonth(),
+            now()->addMonths(TeamLeaves::MONTHS_AHEAD)->endOfMonth(),
+            (int) Auth::id(),
+        ))->map(fn(array $people) => [
+            'n' => count($people),
+            'mine' => collect($people)->contains('mine', true),
+            'names' => collect($people)->pluck('name')->take(4)->implode(', '),
+        ])->all();
+
         // Kartu "Info dari Owner" — sengaja kelihatan buat SEMUA role
         // internal terlepas dari dashboard_access (Fase 6a), karena ini
         // pengumuman ke tim, bukan modul kerja yang butuh akses. Fase 8:
@@ -275,6 +287,7 @@ class HomeController extends Controller
             'officeSetting' => OfficeSetting::current(),
             'memos' => $memos,
             'teamLeaves' => $teamLeaves,
+            'leaveDays' => $leaveDays,
             'latestAttendance' => $latestAttendance,
             'kpis' => $kpis,
             'teamMoments' => $teamMoments,

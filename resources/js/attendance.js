@@ -199,7 +199,8 @@ const MOOD_FRAMES = [
     },
 ];
 
-Alpine.data("moodMascot", () => ({
+Alpine.data("moodMascot", (config = {}) => ({
+    sprite: config.sprite || "",
     index: 0,
     caption: "Fokus kerja",
     alt: MOOD_FRAMES[0].alt,
@@ -227,7 +228,10 @@ Alpine.data("moodMascot", () => ({
                 : hour >= 18
                   ? "Selesai kerja"
                   : f.caption;
+        // URL sprite dari Blade (asset()), bukan path CSS: saat `npm run dev`
+        // CSS disajikan dari server Vite, jadi path absolut "/aset/..." 404.
         this.figureStyle =
+            (this.sprite ? `--mood-url:url('${this.sprite}');` : "") +
             `--frame-ratio:${f.w}/545;--frame-size:${(2048 / f.w) * 100}%;` +
             `--frame-x:${(f.x / (2048 - f.w)) * 100}%`;
     },

@@ -50,12 +50,12 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_owner_lands_on_owner_dashboard_after_login(): void
+    public function test_owner_also_lands_on_app_mode_home_after_login(): void
     {
         $owner = $this->makeUser('owner');
 
         $this->post('/login', ['email' => $owner->email, 'password' => 'password'])
-            ->assertRedirect(route('owner.dashboard'));
+            ->assertRedirect(route('employee.home'));
 
         $this->assertAuthenticatedAs($owner);
     }

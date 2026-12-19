@@ -47,7 +47,7 @@
     @else
         <div class="app-card">
             <p class="app-label mb-3">Daftar Presensi</p>
-            <div class="list grid gap-2.5">
+            <div class="list grid gap-2.5 xl:grid-cols-2">
                 @foreach ($rows as $row)
                     @include('employee.attendance._history-card', ['row' => $row, 'setting' => $setting])
                 @endforeach

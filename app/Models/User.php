@@ -147,11 +147,43 @@ class User extends Authenticatable
         'leave' => '#c0f5bc',
     ];
 
-    /** Warna efektif: pilihan tersimpan (yang valid) menimpa warna bawaan. */
+    /**
+     * Template tampilan App Mode (2026-12-18). `candy` = Candy Bento (template
+     * Office Manager, dari demo; bawaan semua karyawan), `klasik` = palet lama
+     * WSM (krem + hitam). Disimpan di theme_colors['template'].
+     */
+    public const TEMPLATES = [
+        'candy' => ['label' => 'Candy Bento', 'note' => 'Template Office Manager'],
+        'klasik' => ['label' => 'Klasik WSM', 'note' => 'Template lama'],
+    ];
+
+    /** Warna bawaan tiap template (key `candy` = THEME_DEFAULTS). */
+    public const THEME_PRESETS = [
+        'candy' => self::THEME_DEFAULTS,
+        'klasik' => [
+            'background' => '#f2efe7',
+            'text' => '#101010',
+            'primary' => '#101010',
+            'success' => '#27c84d',
+            'attention' => '#deb92e',
+            'danger' => '#f16c61',
+            'leave' => '#b4ef4b',
+        ],
+    ];
+
+    /** Template yang dipilih user (candy kalau belum memilih / nilainya tidak dikenal). */
+    public function appTemplate(): string
+    {
+        $saved = is_array($this->theme_colors) ? ($this->theme_colors['template'] ?? null) : null;
+
+        return is_string($saved) && isset(self::TEMPLATES[$saved]) ? $saved : 'candy';
+    }
+
+    /** Warna efektif: pilihan tersimpan (yang valid) menimpa warna bawaan template. */
     public function themeColors(): array
     {
         $saved = is_array($this->theme_colors) ? $this->theme_colors : [];
-        $colors = self::THEME_DEFAULTS;
+        $colors = self::THEME_PRESETS[$this->appTemplate()];
 
         foreach ($colors as $key => $default) {
             $value = $saved[$key] ?? null;
@@ -181,7 +213,7 @@ class User extends Authenticatable
     /** True kalau user sudah menyimpan warna yang berbeda dari bawaan. */
     public function hasCustomTheme(): bool
     {
-        return $this->themeColors() !== self::THEME_DEFAULTS;
+        return $this->themeColors() !== self::THEME_PRESETS[$this->appTemplate()];
     }
 
     /** Foto profil tersimpan di disk private, keluar lewat route `avatar.show`. */

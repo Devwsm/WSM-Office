@@ -27,7 +27,7 @@
         </a>
     </div>
 
-    <div class="grid grid-cols-2 gap-2.5">
+    <div class="grid grid-cols-2 gap-2.5 md:grid-cols-3">
         <div class="app-tile is-lemon">
             <p class="text-[12px] font-semibold opacity-75">Open Tasks</p>
             <p class="mt-1 text-[1.9rem] font-extrabold leading-none tracking-tighter">{{ $openCount }}</p>
@@ -36,7 +36,7 @@
             <p class="text-[12px] font-semibold opacity-75">Completed</p>
             <p class="mt-1 text-[1.9rem] font-extrabold leading-none tracking-tighter">{{ $doneWorkItemsCount }}</p>
         </div>
-        <div class="app-tile is-lilac col-span-2">
+        <div class="app-tile is-lilac col-span-2 md:col-span-1">
             <div class="flex items-center justify-between text-[12px] font-semibold">
                 <span class="opacity-75">Completion</span><strong>{{ $completionPct }}%</strong>
             </div>
@@ -44,11 +44,11 @@
         </div>
     </div>
 
-    <div class="mt-4 grid gap-3">
+    <div class="mt-4 grid gap-3 md:grid-cols-2 min-[1600px]:grid-cols-3">
         @forelse ($openWorkItems->take(8) as $item)
             @include('employee._work-item-card', ['item' => $item])
         @empty
-            <div class="app-tile text-center text-[13px] text-muted">Tidak ada item aktif.</div>
+            <div class="app-tile text-center text-[13px] text-muted md:col-span-full">Tidak ada item aktif.</div>
         @endforelse
     </div>
 
@@ -78,7 +78,7 @@
             </summary>
             <p class="mb-2 mt-2 text-[11.5px] text-muted">Salah tandai selesai? Ubah statusnya untuk membuka kembali.
             </p>
-            <div class="grid gap-3">
+            <div class="grid gap-3 md:grid-cols-2 min-[1600px]:grid-cols-3">
                 @foreach ($doneWorkItems as $item)
                     @include('employee._work-item-card', ['item' => $item])
                 @endforeach

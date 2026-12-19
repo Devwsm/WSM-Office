@@ -80,7 +80,7 @@
             @if ($memos->isEmpty())
                 <p class="text-[13px] opacity-75">Belum ada memo.</p>
             @else
-                <div class="grid gap-2">
+                <div class="grid gap-2 md:grid-cols-2 min-[1500px]:grid-cols-3">
                     @foreach ($visibleMemos as $memo)
                         @php
                             $isRead = $memo->isReadBy($me);
@@ -197,7 +197,7 @@
                     radiusMeters: {{ \Illuminate\Support\Js::from($officeSetting->radius_meters) }},
                     hasClockIn: {{ \Illuminate\Support\Js::from($isWorking) }},
                     canAct: {{ \Illuminate\Support\Js::from(!$isFinished) }},
-                })" id="attendance-card" class="scroll-mt-24">
+                })" id="attendance-card" class="app-att-wrap scroll-mt-24">
 
                     {{-- Form tersembunyi — hidden input diisi dari JS saat user konfirmasi di popup --}}
                     <form x-ref="clockInForm" method="POST" action="{{ route('employee.attendance.clockIn') }}"
@@ -219,8 +219,8 @@
                         <input type="hidden" name="photo">
                     </form>
 
-                    <section class="app-card app-deco">
-                        <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                    <section class="app-card app-deco app-att">
+                        <div class="att-top grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                             <div class="min-w-0">
                                 <h2 class="app-card-title mb-2!">Attendance</h2>
                                 @if ($isFinished)
@@ -248,7 +248,7 @@
                                 @endif
                             </div>
                             {{-- Maskot: ilustrasi berganti sesuai jam WIB (sprite 5 pose) --}}
-                            <div x-data="moodMascot()" class="flex flex-col items-center gap-1"
+                            <div x-data="moodMascot({ sprite: {{ \Illuminate\Support\Js::from(asset('aset/wos-mood.webp')) }} })" class="flex flex-col items-center gap-1"
                                 style="min-width: 5.5rem">
                                 <div class="mood-figure" :style="figureStyle" role="img" :aria-label="alt">
                                 </div>
@@ -257,28 +257,31 @@
                         </div>
 
                         @if ($isFinished)
-                            <div class="mt-4">
+                            <div class="att-actions mt-4">
                                 <span class="{{ $attendance->statusBadgeClass($officeSetting) }}">
                                     {{ $attendance->statusLabel($officeSetting) }}
                                 </span>
                             </div>
                         @else
-                            <button type="button" @click="openSheet()" :disabled="geoLoading" class="app-cta mt-4">
-                                <span x-text="hasClockIn ? 'Absen Pulang' : 'Absen Masuk'">Absen</span>
-                                <x-icon name="arrow-up-right" class="h-4 w-4" />
-                            </button>
-                            <div class="app-minibtns mt-2.5">
-                                <button type="button" @click="quickTest()" class="app-btn is-sm"><x-icon name="map-pin"
-                                        class="h-3.5 w-3.5" /> Test Lokasi</button>
-                                <button type="button" @click="quickSelfie()" class="app-btn is-sm"><x-icon
-                                        name="camera" class="h-3.5 w-3.5" /> Selfie</button>
-                                <button type="button" @click="openSheet()" class="app-btn is-sm">Menu Absensi</button>
+                            <div class="att-actions">
+                                <button type="button" @click="openSheet()" :disabled="geoLoading" class="app-cta mt-4">
+                                    <span x-text="hasClockIn ? 'Absen Pulang' : 'Absen Masuk'">Absen</span>
+                                    <x-icon name="arrow-up-right" class="h-4 w-4" />
+                                </button>
+                                <div class="app-minibtns mt-2.5">
+                                    <button type="button" @click="quickTest()" class="app-btn is-sm"><x-icon
+                                            name="map-pin" class="h-3.5 w-3.5" /> Test Lokasi</button>
+                                    <button type="button" @click="quickSelfie()" class="app-btn is-sm"><x-icon
+                                            name="camera" class="h-3.5 w-3.5" /> Selfie</button>
+                                    <button type="button" @click="openSheet()" class="app-btn is-sm">Menu
+                                        Absensi</button>
+                                </div>
                             </div>
                         @endif
 
                         {{-- Fase 7: ringkasan sesi hari ini, hanya kalau sudah ada >1 sesi (mode Lapangan/Gigs) --}}
                         @if ($sessions->count() > 1)
-                            <div class="mt-4 grid gap-1.5 rounded-2xl bg-[#f4f5f9] p-3">
+                            <div class="att-sessions mt-4 grid gap-1.5 rounded-2xl bg-[#f4f5f9] p-3">
                                 <p class="app-label mb-0.5">Sesi Hari Ini</p>
                                 @foreach ($sessions as $session)
                                     <div class="flex items-center justify-between text-[12.5px]">
@@ -293,12 +296,12 @@
                             </div>
                         @endif
 
-                        <div class="mt-4 grid grid-cols-2 gap-2.5">
+                        <div class="att-metrics mt-4 grid grid-cols-2 gap-2.5">
                             @include('employee._metrics')
                         </div>
 
                         {{-- Latest Attendance (padanan historyCards(id,5) prototype) --}}
-                        <div class="mt-4 border-t border-ink/10 pt-3.5">
+                        <div class="att-latest mt-4 border-t border-ink/10 pt-3.5">
                             <div class="mb-2.5 flex items-center justify-between gap-3">
                                 <p class="app-label">Latest Attendance</p>
                                 <a href="{{ route('employee.attendance.history') }}" class="app-btn is-sm min-h-8!">Lihat
@@ -307,7 +310,7 @@
                             @if ($latestAttendance->isEmpty())
                                 <p class="text-[13px] text-muted">Belum ada riwayat.</p>
                             @else
-                                <div class="grid gap-2">
+                                <div class="grid gap-2 xl:grid-cols-2">
                                     @foreach ($latestAttendance as $row)
                                         @include('employee.attendance._history-card', [
                                             'row' => $row,

@@ -114,11 +114,11 @@
         </div>
     </form>
 
-    <div class="grid gap-3 lg:grid-cols-2">
+    <div class="grid gap-3 lg:grid-cols-2 min-[1600px]:grid-cols-3">
         @forelse ($items as $item)
             @include('employee._work-item-card', ['item' => $item, 'returnTo' => $returnTo])
         @empty
-            <div class="app-card text-center text-[13px] text-muted lg:col-span-2">
+            <div class="app-card text-center text-[13px] text-muted lg:col-span-full">
                 @if ($hasFilter)
                     Tidak ada task yang cocok dengan pencarian atau filter ini.
                 @elseif ($tab === 'selesai')

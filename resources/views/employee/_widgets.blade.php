@@ -17,7 +17,7 @@
     $kpiAvg = $kpis->isNotEmpty() ? (int) round($kpis->avg(fn($k) => $k->achievementPct())) : null;
     $firstMoment = $teamMoments->first();
 @endphp
-<div class="{{ $class ?? '' }} grid grid-cols-2 gap-3 lg:grid-cols-4" x-data="{ kpi: false, bday: false, mile: false, team: false }">
+<div class="{{ $class ?? '' }} grid grid-cols-2 gap-3 md:grid-cols-4" x-data="{ kpi: false, bday: false, mile: false, team: false }">
     {{-- My KPI --}}
     <button type="button" @click="kpi = true" class="app-card app-widget is-blue app-lift">
         <span class="app-widget-title">My KPI <x-icon name="trending" class="h-5 w-5 opacity-70" /></span>

@@ -86,7 +86,11 @@ class ProfileController extends Controller
         /** @var User $me */
         $me = Auth::user();
 
-        $me->update(['theme_colors' => array_map('strtolower', $request->validated())]);
+        $data = $request->validated();
+        $template = $data['template'] ?? 'candy';
+        unset($data['template']);
+
+        $me->update(['theme_colors' => ['template' => $template] + array_map('strtolower', $data)]);
 
         return back()->with('status', 'Warna tampilan kamu disimpan.');
     }
@@ -96,7 +100,9 @@ class ProfileController extends Controller
         /** @var User $me */
         $me = Auth::user();
 
-        $me->update(['theme_colors' => null]);
+        // Reset mengembalikan warna ke bawaan template yang sedang dipakai (template tidak ikut berubah).
+        $template = $me->appTemplate();
+        $me->update(['theme_colors' => $template === 'candy' ? null : ['template' => $template]]);
 
         return back()->with('status', 'Warna tampilan dikembalikan ke bawaan.');
     }

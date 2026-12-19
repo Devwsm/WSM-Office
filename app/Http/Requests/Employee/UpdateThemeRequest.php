@@ -4,6 +4,7 @@ namespace App\Http\Requests\Employee;
 
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Warna tampilan pribadi (Profile → Personal Colors). Semua field wajib
@@ -19,7 +20,7 @@ class UpdateThemeRequest extends FormRequest
 
     public function rules(): array
     {
-        $rules = [];
+        $rules = ['template' => ['nullable', Rule::in(array_keys(User::TEMPLATES))]];
 
         foreach (array_keys(User::THEME_DEFAULTS) as $key) {
             $rules[$key] = ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'];

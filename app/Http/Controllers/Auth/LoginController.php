@@ -72,7 +72,9 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended($this->redirectPath());
+        // Semua akun (termasuk Owner) masuk ke App Mode dulu; dashboard dibuka dari tombol di header.
+        // Kalau sebelum login user sedang menuju halaman tertentu (tautan langsung), tujuan itu dihormati.
+        return redirect()->intended(route('employee.home'));
     }
 
     private function throttleKey(Request $request, string $email): string
@@ -87,13 +89,5 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
-    }
-
-    private function redirectPath(): string
-    {
-        return match (Auth::user()->role) {
-            'owner' => route('owner.dashboard'),
-            default => route('employee.home'),
-        };
     }
 }
