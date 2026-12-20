@@ -114,7 +114,7 @@
                                 $isRead = $memo->isReadBy(auth()->user());
                                 $isMom = $memo->type === 'mom';
                             @endphp
-                            <article class="rounded-[20px] p-3.5 {{ $isRead ? 'bg-[#f4f5f9]' : 'bg-white' }}"
+                            <article class="rounded-[20px] p-3.5 {{ $isRead ? 'bg-(--app-soft)' : 'bg-paper' }}"
                                 style="border: {{ $isRead ? '1px solid color-mix(in srgb, var(--color-ink) 12%, transparent)' : '1.5px solid var(--color-ink)' }}">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="min-w-0">
@@ -152,7 +152,7 @@
                                 </div>
                             </article>
                         @empty
-                            <p class="rounded-2xl bg-[#f4f5f9] p-4 text-center text-sm text-muted">Inbox kosong.</p>
+                            <p class="rounded-2xl bg-(--app-soft) p-4 text-center text-sm text-muted">Inbox kosong.</p>
                         @endforelse
                     </div>
                 </x-sheet>

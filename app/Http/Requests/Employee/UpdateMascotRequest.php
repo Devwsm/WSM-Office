@@ -17,6 +17,12 @@ class UpdateMascotRequest extends FormRequest
         return true;
     }
 
+    /** Satu halaman memuat 5 form (satu per mood): error masuk ke bag per mood supaya tampil di kartu yang benar. */
+    protected function prepareForValidation(): void
+    {
+        $this->errorBag = 'mascot_' . $this->route('mood');
+    }
+
     public function rules(): array
     {
         return [

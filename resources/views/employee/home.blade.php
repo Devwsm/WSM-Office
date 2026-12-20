@@ -225,12 +225,12 @@
                             <div class="min-w-0">
                                 <h2 class="app-card-title mb-2!">Attendance</h2>
                                 @if ($isFinished)
-                                    <span class="app-status-pill bg-(--app-soft)!">Selesai</span>
+                                    <span class="app-status-pill is-soft">Selesai</span>
                                 @elseif ($isWorking)
-                                    <span class="app-status-pill bg-brand-green!"><span
-                                            class="app-dot is-live"></span>Sedang Bekerja</span>
+                                    <span class="app-status-pill is-mint"><span class="app-dot is-live"></span>Sedang
+                                        Bekerja</span>
                                 @else
-                                    <span class="app-status-pill bg-brand-yellow!">
+                                    <span class="app-status-pill is-lemon">
                                         {{ $canStartNewSession && $sessions->isNotEmpty() ? 'Mau Absen Sesi Baru?' : 'Belum Absen' }}</span>
                                 @endif
                                 <div x-data="liveClock()" class="mt-3">
@@ -386,7 +386,7 @@
                                 {{-- Selfie opsional --}}
                                 <div class="geo-status-wsm">
                                     <div
-                                        class="grid h-14 w-14 flex-none place-items-center overflow-hidden rounded-2xl bg-white text-muted">
+                                        class="grid h-14 w-14 flex-none place-items-center overflow-hidden rounded-2xl bg-paper text-muted">
                                         <template x-if="photoDataUrl"><img :src="photoDataUrl"
                                                 class="h-full w-full object-cover" alt="Preview selfie"></template>
                                         <template x-if="!photoDataUrl"><x-icon name="camera" class="h-6 w-6" /></template>

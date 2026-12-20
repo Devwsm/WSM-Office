@@ -125,7 +125,7 @@ aa{{--
         <div class="flex gap-2" style="min-width:max-content">
             @foreach ($weeklyRhythm as $dow => $rhythm)
                 <div
-                    class="w-32 flex-none rounded-2xl border p-2.5 {{ now()->dayOfWeek === $dow ? 'border-ink bg-ink text-white' : 'border-line bg-white' }}">
+                    class="w-32 flex-none rounded-2xl border p-2.5 {{ now()->dayOfWeek === $dow ? 'border-ink bg-ink text-white' : 'border-line bg-paper' }}">
                     <strong class="block text-[11px] font-black">{{ $rhythm['day'] }}</strong>
                     <span
                         class="mt-1 block text-[10px] leading-tight {{ now()->dayOfWeek === $dow ? 'text-white/80' : 'text-muted' }}">{{ $rhythm['focus'] }}</span>
@@ -174,7 +174,7 @@ aa{{--
                     <button type="button"
                         @click="popup = days['{{ $cell['key'] }}'] ?? null; popupKey = '{{ $cell['key'] }}'"
                         aria-label="Lihat agenda {{ $cell['date']->translatedFormat('j F Y') }}"
-                        class="block min-h-16 w-full cursor-pointer overflow-hidden rounded-lg border p-1 text-left sm:min-h-24 sm:rounded-xl sm:p-1.5 {{ $cell['outside'] ? 'border-line/60 bg-[#faf8f3] opacity-40' : ($cell['isToday'] ? 'border-ink ring-2 ring-ink/10 bg-white' : 'border-line bg-white') }}">
+                        class="block min-h-16 w-full cursor-pointer overflow-hidden rounded-lg border p-1 text-left sm:min-h-24 sm:rounded-xl sm:p-1.5 {{ $cell['outside'] ? 'border-line/60 bg-(--app-soft) opacity-40' : ($cell['isToday'] ? 'border-ink ring-2 ring-ink/10 bg-paper' : 'border-line bg-paper') }}">
                         <div class="flex items-center justify-between gap-0.5">
                             <span class="text-[9px] font-black sm:text-[11px]">{{ $cell['date']->day }}</span>
                             @if ($cell['rhythm'])
@@ -230,7 +230,7 @@ aa{{--
                     <button type="button" @click="popup = null" aria-label="Tutup" class="app-iconbtn">×</button>
                 </div>
                 <template x-if="popup && popup.rhythm">
-                    <p class="mt-3 rounded-xl bg-[#f4f5f9] px-3 py-2 text-[12px] font-bold">
+                    <p class="mt-3 rounded-xl bg-(--app-soft) px-3 py-2 text-[12px] font-bold">
                         <span x-text="popup.rhythm.focus"></span>
                         <span class="text-muted"> · <span x-text="popup.rhythm.mode"></span> · <span
                                 x-text="popup.rhythm.hours"></span></span>
@@ -259,7 +259,7 @@ aa{{--
                         </div>
                     </template>
                     <template x-if="popup && popup.items.length === 0 && popup.leaves.length === 0">
-                        <p class="rounded-xl bg-white px-3 py-4 text-center text-[12px] text-muted">Tidak ada item di
+                        <p class="rounded-xl bg-paper px-3 py-4 text-center text-[12px] text-muted">Tidak ada item di
                             tanggal ini.</p>
                     </template>
                     <template x-for="(it, i) in (popup ? popup.items : [])" :key="i">
@@ -272,7 +272,7 @@ aa{{--
                                 x-text="[it.pic ? 'PIC: ' + it.pic : null, it.progress, it.priority, it.focus].filter(Boolean).join(' · ')"></span>
                             {{-- Hanya muncul untuk PIC task ini (server hanya mengirim alamat simpan ke PIC). --}}
                             <template x-if="it.mine">
-                                <div class="mt-2.5 grid gap-2 rounded-xl bg-white p-2.5 text-ink">
+                                <div class="mt-2.5 grid gap-2 rounded-xl bg-paper p-2.5 text-ink">
                                     <form method="POST" :action="it.progress_url">
                                         @csrf
                                         @method('PATCH')

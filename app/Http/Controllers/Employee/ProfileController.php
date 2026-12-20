@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\Hash;
  * data diri (nama/role/divisi) + form ganti password
  * (`pwCurrent`/`pwNew`/`pwConfirm`) — halaman ini disamakan ke situ.
  *
- * 2026-12-19 — ditambah maskot attendance buatan sendiri (updateMascot/destroyMascot/mascot).
+ * 2026-12-19 — ditambah maskot attendance buatan sendiri, per mood/pose
+ * (updateMascot/destroyMascot/resetMascot/mascot).
  *
  * 2026-10-02 — ditambah foto profil (updateAvatar/destroyAvatar/avatar)
  * dan Personal Colors (updateTheme/resetTheme), padanan selisih #10.
@@ -84,47 +85,77 @@ class ProfileController extends Controller
     }
 
     /**
-     * Maskot attendance — gambar pengganti maskot bawaan WSM di kartu absen Home.
+     * Maskot attendance — gambar pengganti maskot bawaan WSM di kartu absen Home, per mood.
      * Disimpan di disk private seperti foto profil, hanya milik user yang login.
      */
-    public function updateMascot(UpdateMascotRequest $request)
+    public function updateMascot(UpdateMascotRequest $request, string $mood)
     {
         /** @var User $me */
         $me = Auth::user();
 
-        $old = $me->mascot_path;
-        $me->update(['mascot_path' => PrivateFile::store($request->file('mascot'), 'mascots')]);
-        PrivateFile::delete($old);
+        $paths = $me->mascot_paths ?? [];
+        $old = $paths[$mood] ?? null;
+        $paths[$mood] = PrivateFile::store($request->file('mascot'), 'mascots');
+        $me->update(['mascot_paths' => $paths]);
+        $this->releaseMascotFile($me, $old);
 
-        return back()->with('status', 'Maskot attendance diperbarui.');
+        return back()->with('status', 'Maskot "' . User::MASCOT_MOODS[$mood]['label'] . '" diperbarui.');
     }
 
-    public function destroyMascot()
+    /** Kembalikan satu mood ke maskot bawaan. */
+    public function destroyMascot(string $mood)
     {
         /** @var User $me */
         $me = Auth::user();
 
-        PrivateFile::delete($me->mascot_path);
-        $me->update(['mascot_path' => null]);
+        $paths = $me->mascot_paths ?? [];
+        $old = $paths[$mood] ?? null;
+        unset($paths[$mood]);
+        $me->update(['mascot_paths' => $paths ?: null]);
+        $this->releaseMascotFile($me, $old);
 
-        return back()->with('status', 'Maskot dikembalikan ke bawaan WSM.');
+        return back()->with('status', 'Maskot "' . User::MASCOT_MOODS[$mood]['label'] . '" dikembalikan ke bawaan.');
+    }
+
+    /** Kembalikan semua mood ke maskot bawaan WSM. */
+    public function resetMascot()
+    {
+        /** @var User $me */
+        $me = Auth::user();
+
+        $files = collect($me->mascot_paths ?? [])->filter()->unique();
+        $me->update(['mascot_paths' => null]);
+        $files->each(fn(string $path) => PrivateFile::delete($path));
+
+        return back()->with('status', 'Semua maskot dikembalikan ke bawaan WSM.');
     }
 
     /**
-     * Alirkan maskot milik user yang sedang login (dipakai <img> di kartu absen & Profile).
-     * Belum punya maskot sendiri = arahkan ke sprite bawaan, jadi URL ini selalu valid
-     * (bukan 404, sama seperti halaman GET lain tanpa parameter).
+     * Alirkan maskot buatan sendiri untuk satu mood (dipakai <img> di kartu absen & Profile).
+     * Mood tanpa gambar sendiri = 404: halaman memakai sprite bawaan, tidak pernah meminta URL ini.
      */
-    public function mascot()
+    public function mascot(string $mood)
     {
         /** @var User $me */
         $me = Auth::user();
 
-        if (! $me->hasMascot()) {
-            return redirect(asset('aset/wos-mood.webp'));
+        $path = $me->mascotPath($mood);
+        abort_if($path === null, 404);
+
+        return PrivateFile::response($path);
+    }
+
+    /**
+     * Hapus file lama hanya kalau tidak ada mood lain yang masih memakainya
+     * (data lama dari migrasi memakai satu file untuk kelima mood).
+     */
+    private function releaseMascotFile(User $me, ?string $path): void
+    {
+        if ($path === null || in_array($path, $me->fresh()?->mascot_paths ?? [], true)) {
+            return;
         }
 
-        return PrivateFile::response($me->mascot_path);
+        PrivateFile::delete($path);
     }
 
     /** Personal Colors — hanya mengubah tampilan App Mode milik user ini. */

@@ -72,7 +72,7 @@
 
     {{-- Riwayat task selesai. Ubah statusnya untuk membuka kembali task yang tidak sengaja ditandai Done. --}}
     @if (($doneWorkItems ?? collect())->isNotEmpty())
-        <details class="mt-3 rounded-[18px] bg-[#f4f5f9] p-3.5">
+        <details class="mt-3 rounded-[18px] bg-(--app-soft) p-3.5">
             <summary class="cursor-pointer text-[12px] font-extrabold text-muted">
                 Lihat item selesai ({{ $doneWorkItems->count() }} terbaru dari {{ $doneWorkItemsCount }})
             </summary>

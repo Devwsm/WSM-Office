@@ -19,7 +19,7 @@
             @foreach ($memo->threadMessages as $msg)
                 @php $mine = $msg->user_id === auth()->id(); @endphp
                 <div
-                    class="max-w-[85%] rounded-2xl px-3.5 py-2 text-[12.5px] {{ $mine ? 'ml-auto bg-ink text-white' : ($msg->isFromManagement() ? 'bg-[#e1e9fa] text-ink' : 'bg-[#f4f5f9] text-ink') }}">
+                    class="max-w-[85%] rounded-2xl px-3.5 py-2 text-[12.5px] {{ $mine ? 'ml-auto bg-ink text-white' : ($msg->isFromManagement() ? 'bg-(--app-blue) text-ink' : 'bg-(--app-soft) text-ink') }}">
                     <strong class="block text-[10px] {{ $mine ? 'text-white/70' : 'text-muted' }}">
                         {{ $mine ? 'Kamu' : $msg->author->name }}
                         @if (!$mine && $msg->isFromManagement())

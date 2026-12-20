@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\CreatesWsmFixtures;
 use Tests\TestCase;
@@ -32,6 +33,15 @@ class ProfilePhotoTest extends TestCase
         $this->p = $this->company();
     }
 
+    /** Disk `local` palsu dengan tipe FilesystemAdapter, supaya assertExists/assertMissing dikenali editor. */
+    private function disk(): FilesystemAdapter
+    {
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk;
+    }
+
     public function test_employee_can_upload_replace_and_delete_a_profile_photo(): void
     {
         $user = $this->p['aldora'];
@@ -42,18 +52,18 @@ class ProfilePhotoTest extends TestCase
 
         $first = $user->fresh()->avatar_path;
         $this->assertNotNull($first);
-        Storage::disk('local')->assertExists($first);
+        $this->disk()->assertExists($first);
 
         $this->post(route('employee.profile.avatar.update'), ['photo' => UploadedFile::fake()->image('b.png', 200, 200)]);
         $second = $user->fresh()->avatar_path;
         $this->assertNotSame($first, $second);
-        Storage::disk('local')->assertMissing($first);
+        $this->disk()->assertMissing($first);
 
         $this->get(route('avatar.show', $user))->assertOk();
 
         $this->delete(route('employee.profile.avatar.destroy'));
         $this->assertNull($user->fresh()->avatar_path);
-        Storage::disk('local')->assertMissing($second);
+        $this->disk()->assertMissing($second);
         $this->get(route('avatar.show', $user))->assertNotFound();
     }
 

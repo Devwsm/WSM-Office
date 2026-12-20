@@ -50,7 +50,7 @@
         <button type="button" x-ref="trigger" @click="open = true" aria-haspopup="dialog" aria-controls="page-guide-dialog"
             :aria-expanded="open ? 'true' : 'false'"
             class="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-10 inline-flex items-center gap-2 rounded-full bg-ink py-2.5 pl-2.5 pr-4 text-xs font-extrabold text-white shadow-[0_14px_40px_rgba(16,16,16,0.25)] transition hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue lg:bottom-6 lg:right-6">
-            <span class="grid h-6 w-6 place-items-center rounded-full bg-white text-[13px] font-black text-ink"
+            <span class="grid h-6 w-6 place-items-center rounded-full bg-paper text-[13px] font-black text-ink"
                 aria-hidden="true">?</span>
             Panduan
         </button>
@@ -86,7 +86,7 @@
                         <ul class="mt-2 grid gap-2">
                             @foreach ($items as $item)
                                 <li
-                                    class="flex gap-2.5 rounded-2xl border border-line bg-white px-3.5 py-3 text-[13px] leading-relaxed">
+                                    class="flex gap-2.5 rounded-2xl border border-line bg-paper px-3.5 py-3 text-[13px] leading-relaxed">
                                     <span class="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-ink"
                                         aria-hidden="true"></span>
                                     <span class="min-w-0">

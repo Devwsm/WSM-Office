@@ -20,7 +20,8 @@
     $selectedCount = count($selectedStatuses);
 @endphp
 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
-    <label class="mb-1 block text-[10px] font-extrabold uppercase text-muted">{{ $label ?? 'Status' }}</label>
+    <label
+        class="app-filter-label mb-1 block text-[10px] font-extrabold uppercase text-muted">{{ $label ?? 'Status' }}</label>
     <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true"
         class="input-wsm flex w-full items-center justify-between gap-2 text-left">
         <span class="truncate">
@@ -35,7 +36,7 @@
         <span aria-hidden="true" class="flex-none text-muted">▾</span>
     </button>
     <div x-show="open" x-cloak
-        class="absolute left-0 z-30 mt-1 w-full min-w-52 rounded-2xl border border-line bg-white p-2 shadow-[0_18px_40px_-20px_rgba(16,16,16,0.45)]">
+        class="absolute left-0 z-30 mt-1 w-full min-w-52 rounded-2xl border border-line bg-paper p-2 shadow-[0_18px_40px_-20px_rgba(16,16,16,0.45)]">
         @foreach ($statusOptions as $option)
             <label
                 class="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-[12px] font-bold hover:bg-cream">

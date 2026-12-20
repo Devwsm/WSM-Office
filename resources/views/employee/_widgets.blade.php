@@ -107,7 +107,7 @@
                                 {{ \App\Models\Kpi::formatNumber($kpi->target) }}
                                 {{ $kpi->unit }}</small>
                         </p>
-                        <div class="app-progress mt-2 bg-white!"><i class="{{ $kpi->progressBarClass() }}"
+                        <div class="app-progress mt-2"><i class="{{ $kpi->progressBarClass() }}"
                                 style="width: {{ $pct }}%"></i></div>
                         <div class="mt-2 flex items-center justify-between text-[11px] text-muted">
                             <span>Weight {{ \App\Models\Kpi::formatNumber($kpi->weight) }}%</span>

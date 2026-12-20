@@ -41,7 +41,7 @@ use Illuminate\Support\Carbon;
     'flat_overtime_rate',
     'work_team',
     'avatar_path',
-    'mascot_path',
+    'mascot_paths',
     'theme_colors',
 ])]
 #[Hidden(['password', 'remember_token'])]
@@ -99,6 +99,7 @@ class User extends Authenticatable
             'target_hours_per_day' => 'integer',
             'flat_overtime_rate' => 'float',
             'theme_colors' => 'array',
+            'mascot_paths' => 'array',
         ];
     }
 
@@ -175,22 +176,22 @@ class User extends Authenticatable
         // Template gelap (2026-12-19). `text` = `primary` karena di tema gelap warna utama
         // (garis, tombol, judul) adalah warna terang yang sama dengan teks.
         'midnight' => [
-            'background' => '#0e1322',
-            'text' => '#e9edfa',
-            'primary' => '#e9edfa',
-            'success' => '#6ee7a8',
-            'attention' => '#f6d365',
-            'danger' => '#ff7a85',
-            'leave' => '#7ce3b5',
+            'background' => '#161c2d',
+            'text' => '#d3d9e8',
+            'primary' => '#d3d9e8',
+            'success' => '#86d6ac',
+            'attention' => '#e6c677',
+            'danger' => '#ee8d96',
+            'leave' => '#86d3bd',
         ],
         'espresso' => [
-            'background' => '#1b1512',
-            'text' => '#f4ece4',
-            'primary' => '#f4ece4',
-            'success' => '#9be7a1',
-            'attention' => '#ffd166',
-            'danger' => '#ff8a7a',
-            'leave' => '#b8f2c0',
+            'background' => '#1e1a17',
+            'text' => '#e4dbd0',
+            'primary' => '#e4dbd0',
+            'success' => '#a9d8a1',
+            'attention' => '#e5c47f',
+            'danger' => '#e99c8e',
+            'leave' => '#b4dcb0',
         ],
     ];
 
@@ -272,20 +273,76 @@ class User extends Authenticatable
         return filled($this->avatar_path);
     }
 
-    /** Maskot attendance buatan sendiri (disk private). Kosong = pakai maskot bawaan WSM. */
-    public function hasMascot(): bool
+    /**
+     * Maskot attendance: 5 mood (pose) yang berganti menurut jam WIB di kartu absen Home.
+     * Bawaan = sprite WSM (x/w = posisi & lebar bingkai di public/aset/wos-mood.webp, 2048 px).
+     * Tiap mood boleh diganti gambar buatan sendiri (users.mascot_paths[mood], disk private);
+     * mood yang tidak diganti tetap memakai bawaan. Urutan = urutan di sprite.
+     */
+    public const MASCOT_MOODS = [
+        'kerja' => ['label' => 'Fokus kerja', 'time' => 'Sebelum 12.00', 'x' => 0, 'w' => 434],
+        'makan' => ['label' => 'Lunch break', 'time' => '12.00 – 13.00', 'x' => 434, 'w' => 394],
+        'riset' => ['label' => 'Riset & kerja', 'time' => '13.00 – 15.00', 'x' => 828, 'w' => 400],
+        'deadline' => ['label' => 'Deadline mode', 'time' => '15.00 – 17.00', 'x' => 1228, 'w' => 412],
+        'pulang' => ['label' => 'Siap pulang', 'time' => 'Setelah 17.00', 'x' => 1640, 'w' => 408],
+    ];
+
+    /** Mood yang sedang tampil sekarang (jam Jakarta). Harus sama dengan moodMascot di attendance.js. */
+    public static function mascotMoodAt(?Carbon $at = null): string
     {
-        return filled($this->mascot_path);
+        $at = ($at ?? now())->copy()->setTimezone('Asia/Jakarta');
+        $minutes = $at->hour * 60 + $at->minute;
+
+        return match (true) {
+            $minutes < 720 => 'kerja',
+            $minutes < 780 => 'makan',
+            $minutes < 900 => 'riset',
+            $minutes < 1020 => 'deadline',
+            default => 'pulang',
+        };
     }
 
-    public function mascotUrl(): ?string
+    /** Path gambar buatan sendiri untuk satu mood (null = pakai bawaan). */
+    public function mascotPath(string $mood): ?string
     {
-        if (! $this->hasMascot()) {
+        $path = is_array($this->mascot_paths) ? ($this->mascot_paths[$mood] ?? null) : null;
+
+        return filled($path) && isset(self::MASCOT_MOODS[$mood]) ? $path : null;
+    }
+
+    /** True kalau minimal satu mood memakai gambar buatan sendiri (atau mood tertentu kalau diisi). */
+    public function hasMascot(?string $mood = null): bool
+    {
+        if ($mood !== null) {
+            return $this->mascotPath($mood) !== null;
+        }
+
+        return collect(array_keys(self::MASCOT_MOODS))->contains(fn(string $key) => $this->mascotPath($key) !== null);
+    }
+
+    public function mascotUrl(string $mood): ?string
+    {
+        if (! $this->hasMascot($mood)) {
             return null;
         }
 
         // `v` hanya pemecah cache browser saat maskot diganti.
-        return route('employee.profile.mascot.show', ['v' => $this->updated_at?->timestamp]);
+        return route('employee.profile.mascot.show', ['mood' => $mood, 'v' => $this->updated_at?->timestamp]);
+    }
+
+    /** Konfigurasi untuk Alpine `moodMascot` (urut sesuai sprite): label, posisi bingkai, dan URL kustom. */
+    public function mascotConfig(): array
+    {
+        return collect(self::MASCOT_MOODS)
+            ->map(fn(array $mood, string $key) => [
+                'key' => $key,
+                'label' => $mood['label'],
+                'x' => $mood['x'],
+                'w' => $mood['w'],
+                'url' => $this->mascotUrl($key),
+            ])
+            ->values()
+            ->all();
     }
 
     public function avatarUrl(): ?string

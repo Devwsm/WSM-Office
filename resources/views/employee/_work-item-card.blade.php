@@ -60,12 +60,12 @@
             style="background:{{ $focusColors['bg'] }};color:{{ $focusColors['text'] }}">
             {{ $focus }}
         </span>
-        <span class="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-ink/80">
+        <span class="rounded-full bg-paper px-2.5 py-1 text-[11px] font-bold text-ink/80">
             {{ $item->due_date ? $item->due_date->translatedFormat('d M') : 'No date' }}
         </span>
         @if ($item->link)
             <a href="{{ $item->link }}" target="_blank" rel="noopener"
-                class="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-ink/80 underline">
+                class="rounded-full bg-paper px-2.5 py-1 text-[11px] font-bold text-ink/80 underline">
                 Open Link
             </a>
         @endif
@@ -83,7 +83,7 @@
         <p class="mt-3 text-[12px] font-bold text-muted">Bersama: {{ $coPics->pluck('name')->implode(', ') }}</p>
     @endif
     @if ($item->notes)
-        <p class="mt-3 rounded-2xl bg-white px-3.5 py-3 text-[12.5px] leading-relaxed text-ink/85">
+        <p class="mt-3 rounded-2xl bg-paper px-3.5 py-3 text-[12.5px] leading-relaxed text-ink/85">
             {{ $item->notes }}</p>
     @endif
 

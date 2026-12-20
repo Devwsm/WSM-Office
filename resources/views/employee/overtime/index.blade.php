@@ -68,7 +68,7 @@
                                         </p>
                                     @endif
                                     @if ($row->status === 'dibatalkan')
-                                        <p class="mt-2 rounded-xl bg-[#f4f5f9] p-2.5 text-[12px] text-ink/80">
+                                        <p class="mt-2 rounded-xl bg-(--app-soft) p-2.5 text-[12px] text-ink/80">
                                             <strong>Dibatalkan oleh {{ $row->canceller?->name ?? '-' }}:</strong>
                                             {{ $row->cancellation_reason }}
                                         </p>

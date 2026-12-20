@@ -1602,6 +1602,7 @@ a:hover > .app-arrowbtn,
 }
 
 /* --- Kontrol form (input bawaan browser dihaluskan) --- */
+.app-mode .app-filter-label,
 .app-mode .field-label-wsm,
 .app-mode .app-field-label {
     display: block;
@@ -1744,6 +1745,19 @@ a:hover > .app-arrowbtn,
     filter: brightness(1.15);
 }
 
+/* Input file yang disembunyikan (sr-only): gaya input file di atas tidak boleh melebarkannya */
+.app-mode input[type="file"].sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+    opacity: 0;
+}
+
 /* Checkbox & radio */
 .app-mode input[type="checkbox"],
 .app-mode input[type="radio"] {
@@ -1787,7 +1801,7 @@ a:hover > .app-arrowbtn,
     display: grid;
     place-items: end center;
     padding: 0;
-    background: color-mix(in srgb, var(--color-ink) 52%, transparent);
+    background: rgba(9, 13, 26, 0.58);
 }
 
 @media (min-width: 640px) {
@@ -2438,72 +2452,307 @@ html.wsm-scroll-locked .app-mode .app-flower {
     color: #fff;
 }
 
-/* --- Template gelap (2026-12-19): "Midnight Bento" & "Espresso Dark" ---
-   Di tema gelap `--color-ink` (Primary) adalah warna TERANG yang juga jadi warna teks,
-   garis, dan tombol utama; `--color-on-ink` = warna teks di atas tombol terang itu
-   (dihitung otomatis dari Primary di User::themeStyle() dan personal-colors.js).
-   Permukaan kartu/ubin turun dari warna latar lewat color-mix, jadi mengubah
-   "Latar halaman" di Personal Colors ikut menyesuaikan seluruh tampilan.
+/* --- Template gelap: "Midnight Bento" & "Espresso Dark" (disetel ulang 2026-12-19 supaya nyaman di mata) ---
+   Prinsip: latar tidak hitam pekat tapi biru-abu / cokelat-arang; teks off-white lembut
+   (bukan putih murni); warna aksen diredam; blok warna besar (lemon/mint/lilac/biru) TIDAK
+   lagi terang menyala, melainkan permukaan gelap bertinta warna yang sama; tombol utama
+   memakai aksen lembut (`--app-accent`), bukan putih. Hanya elemen kecil (avatar, badge
+   logo) yang tetap terang.
+   `--color-ink` (Primary) = warna teks/garis terang; `--color-on-ink` = teks di atas tombol
+   aksen (dihitung dari Primary di User::themeStyle() & personal-colors.js). Permukaan turun dari
+   warna latar lewat color-mix, jadi mengubah "Latar halaman" ikut menyesuaikan semuanya.
    Palet bawaan harus sama dengan User::THEME_PRESETS (tanpa inline style). */
 .app-mode.tpl-midnight {
-    --color-cream: #0e1322;
-    --color-ink: #e9edfa;
-    --color-brand-green: #6ee7a8;
-    --color-brand-yellow: #f6d365;
-    --color-brand-lime: #7ce3b5;
-    --color-brand-red: #ff7a85;
+    --color-cream: #161c2d;
+    --color-ink: #d3d9e8;
+    --color-brand-green: #86d6ac;
+    --color-brand-yellow: #e6c677;
+    --color-brand-lime: #86d3bd;
+    --color-brand-red: #ee8d96;
+    --app-accent-hue: #7f96ee;
+    --color-on-ink: #0f1424;
 }
 
 .app-mode.tpl-espresso {
-    --color-cream: #1b1512;
-    --color-ink: #f4ece4;
-    --color-brand-green: #9be7a1;
-    --color-brand-yellow: #ffd166;
-    --color-brand-lime: #b8f2c0;
-    --color-brand-red: #ff8a7a;
+    --color-cream: #1e1a17;
+    --color-ink: #e4dbd0;
+    --color-brand-green: #a9d8a1;
+    --color-brand-yellow: #e5c47f;
+    --color-brand-lime: #b4dcb0;
+    --color-brand-red: #e99c8e;
+    --app-accent-hue: #e0b97a;
+    --color-on-ink: #1c1712;
 }
 
 .app-mode.tpl-dark {
     color-scheme: dark;
-    --color-on-ink: #0d1020;
-    --color-on-bright: #13151d;
-    --color-paper: color-mix(in srgb, var(--color-cream) 90%, #fff);
-    --color-line: color-mix(in srgb, var(--color-cream) 76%, #fff);
-    --color-muted: color-mix(in srgb, var(--color-ink) 64%, var(--color-cream));
-    --app-soft: color-mix(in srgb, var(--color-cream) 82%, #fff);
-    --app-lilac: color-mix(in srgb, #b07cff 26%, var(--color-cream));
-    --app-blue: color-mix(in srgb, #5b8def 28%, var(--color-cream));
+    --color-on-bright: #14161d;
+    --app-accent: color-mix(
+        in srgb,
+        var(--color-ink) 62%,
+        var(--app-accent-hue)
+    );
+    --color-paper: color-mix(in srgb, var(--color-cream) 94%, #fff);
+    --color-line: color-mix(in srgb, var(--color-cream) 84%, #fff);
+    --color-muted: color-mix(in srgb, var(--color-ink) 62%, var(--color-cream));
+    --app-soft: color-mix(in srgb, var(--color-cream) 88%, #fff);
+    --app-lilac: color-mix(in srgb, #b58cf0 20%, var(--color-cream));
+    --app-blue: color-mix(in srgb, #6f98ee 20%, var(--color-cream));
     --app-edge: 1.5px solid
-        color-mix(in srgb, var(--color-ink) 42%, transparent);
+        color-mix(in srgb, var(--color-ink) 22%, transparent);
     --app-soft-edge: 1px solid
-        color-mix(in srgb, var(--color-ink) 16%, transparent);
-    --app-shadow: 0 16px 30px -22px rgba(0, 0, 0, 0.8);
-    --app-shadow-lg: 0 28px 60px -24px rgba(0, 0, 0, 0.85);
+        color-mix(in srgb, var(--color-ink) 11%, transparent);
+    --app-shadow: 0 16px 30px -22px rgba(0, 0, 0, 0.7);
+    --app-shadow-lg: 0 28px 60px -24px rgba(0, 0, 0, 0.8);
+    --tint-mint: color-mix(
+        in srgb,
+        var(--color-brand-lime) 15%,
+        var(--color-cream)
+    );
+    --tint-lemon: color-mix(
+        in srgb,
+        var(--color-brand-yellow) 14%,
+        var(--color-cream)
+    );
+    --tint-green: color-mix(
+        in srgb,
+        var(--color-brand-green) 15%,
+        var(--color-cream)
+    );
+    --tint-red: color-mix(
+        in srgb,
+        var(--color-brand-red) 15%,
+        var(--color-cream)
+    );
     background-image: radial-gradient(
         48rem 24rem at 100% -8%,
-        color-mix(in srgb, var(--color-brand-lime) 9%, transparent),
+        color-mix(in srgb, var(--app-accent-hue) 7%, transparent),
         transparent 62%
     );
 }
 
-/* Permukaan terang (lemon/mint/status) di tema gelap = "pulau terang": di dalamnya
-   semua variabel kembali ke versi terang, jadi teks gelap, tombol hitam, dan kalender
-   mini tetap terbaca persis seperti di tema terang. */
+/* Blok warna: permukaan bertinta (bukan blok terang) */
+.app-mode.tpl-dark .app-card.is-mint,
+.app-mode.tpl-dark .app-tile.is-mint {
+    background: var(--tint-mint);
+}
+
+.app-mode.tpl-dark .app-card.is-lemon,
+.app-mode.tpl-dark .app-tile.is-lemon {
+    background: var(--tint-lemon);
+}
+
+.app-mode.tpl-dark .app-card.is-mint {
+    border-color: color-mix(in srgb, var(--color-brand-lime) 34%, transparent);
+}
+
+.app-mode.tpl-dark .app-card.is-lemon {
+    border-color: color-mix(
+        in srgb,
+        var(--color-brand-yellow) 34%,
+        transparent
+    );
+}
+
+.app-mode.tpl-dark .app-card.is-lilac {
+    border-color: color-mix(in srgb, #b58cf0 36%, transparent);
+}
+
+.app-mode.tpl-dark .app-card.is-blue {
+    border-color: color-mix(in srgb, #6f98ee 36%, transparent);
+}
+
+/* Pil, status, dan tombol berwarna: tinta lembut + teks terang */
+.app-mode.tpl-dark .app-pill.is-mint,
+.app-mode.tpl-dark .app-status-pill.is-mint,
+.app-mode.tpl-dark .app-btn.is-mint,
+.app-mode.tpl-dark .app-cta.is-mint,
+.app-mode.tpl-dark .badge-wsm-green {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-green) 24%,
+        var(--color-cream)
+    );
+    color: color-mix(in srgb, var(--color-brand-green) 72%, #fff);
+}
+
+.app-mode.tpl-dark .app-pill.is-lemon,
+.app-mode.tpl-dark .app-status-pill.is-lemon,
+.app-mode.tpl-dark .app-btn.is-lemon,
+.app-mode.tpl-dark .app-cta.is-lemon,
+.app-mode.tpl-dark .badge-wsm-yellow {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-yellow) 24%,
+        var(--color-cream)
+    );
+    color: color-mix(in srgb, var(--color-brand-yellow) 72%, #fff);
+}
+
+.app-mode.tpl-dark .badge-wsm-red {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-red) 24%,
+        var(--color-cream)
+    );
+    color: color-mix(in srgb, var(--color-brand-red) 72%, #fff);
+}
+
+.app-mode.tpl-dark .badge-wsm-blue {
+    background: color-mix(in srgb, #6f98ee 26%, var(--color-cream));
+    color: color-mix(in srgb, #8fb2ff 78%, #fff);
+}
+
+.app-mode.tpl-dark .badge-wsm-gray {
+    background: var(--app-soft);
+    color: var(--color-muted);
+}
+
+.app-mode.tpl-dark .app-btn.is-lemon,
+.app-mode.tpl-dark .app-btn.is-mint {
+    border-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.app-mode.tpl-dark .app-status-pill {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--color-ink);
+}
+
+.app-mode.tpl-dark .stat-wsm-yellow {
+    background: var(--tint-lemon);
+    color: var(--color-ink);
+}
+.app-mode.tpl-dark .stat-wsm-green,
+.app-mode.tpl-dark .stat-wsm-lime {
+    background: var(--tint-mint);
+    color: var(--color-ink);
+}
+.app-mode.tpl-dark .stat-wsm-blue {
+    background: var(--app-blue);
+    color: var(--color-ink);
+}
+
+/* Lapisan putih transparan di kartu berwarna -> lapisan terang tipis */
+.app-mode.tpl-dark .app-tile.is-white,
+.app-mode.tpl-dark .app-pill.is-white,
+.app-mode.tpl-dark .app-icon-bubble,
+.app-mode.tpl-dark .app-memo-tile {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--color-ink);
+}
+
+.app-mode.tpl-dark .app-memo-tile:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.app-mode.tpl-dark .app-progress {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.app-mode.tpl-dark .app-progress > i {
+    background: var(--app-accent);
+}
+
+.app-mode.tpl-dark .app-deco::before {
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.app-mode.tpl-dark .app-deco::after {
+    border-color: rgba(255, 255, 255, 0.04);
+}
+
+/* Tombol utama & penanda aktif: aksen lembut, bukan putih */
 .app-mode.tpl-dark
     :is(
-        .app-card.is-lemon,
-        .app-card.is-mint,
-        .app-tile.is-lemon,
-        .app-tile.is-mint,
-        .app-pill.is-lemon,
-        .app-pill.is-mint,
-        .app-btn.is-lemon,
-        .app-btn.is-mint,
-        .app-cta.is-lemon,
-        .app-cta.is-mint,
-        .stat-wsm-yellow,
-        .stat-wsm-green,
-        .stat-wsm-lime,
+        .app-btn.is-primary,
+        .btn-wsm-black,
+        .app-cta:not(.is-mint):not(.is-lemon),
+        .app-tab.is-active,
+        .app-seg-item.is-active,
+        .mode-toggle-wsm-btn.active,
+        .bottom-nav-wsm-item.active,
+        .app-headlink.is-solid,
+        .app-pill.is-ink
+    ) {
+    background: var(--app-accent);
+    color: var(--color-on-ink);
+}
+
+.app-mode.tpl-dark .app-cta:not(.is-mint):not(.is-lemon) {
+    box-shadow: 0 16px 26px -16px
+        color-mix(in srgb, var(--app-accent) 70%, transparent);
+}
+
+.app-mode.tpl-dark .app-tab:hover,
+.app-mode.tpl-dark .app-seg-item:hover,
+.app-mode.tpl-dark .btn-wsm-white:hover {
+    background: color-mix(in srgb, var(--app-accent) 18%, var(--color-cream));
+    color: var(--color-ink);
+}
+
+.app-mode.tpl-dark .app-tab.is-active:hover,
+.app-mode.tpl-dark .app-seg-item.is-active:hover {
+    background: var(--app-accent);
+    color: var(--color-on-ink);
+}
+
+/* Bottom nav: permukaan gelap, tombol "+" memakai aksen */
+.app-mode.tpl-dark .bottom-nav-wsm {
+    background: var(--color-paper);
+}
+
+.app-mode.tpl-dark .bottom-nav-wsm-item.center {
+    border-color: var(--color-paper);
+    background: var(--app-accent);
+    color: var(--color-on-ink);
+}
+
+.app-mode.tpl-dark .bottom-nav-wsm-item.center::before {
+    border-color: color-mix(in srgb, var(--app-accent) 70%, transparent);
+}
+
+/* Kalender mini cuti */
+.app-mode.tpl-dark .app-minical {
+    background: color-mix(in srgb, var(--color-cream) 55%, transparent);
+    box-shadow: inset 0 0 0 1px
+        color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+
+.app-mode.tpl-dark .app-minical-day.is-leave {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-lime) 30%,
+        var(--color-cream)
+    );
+    border-color: color-mix(in srgb, var(--color-brand-lime) 55%, transparent);
+    color: var(--color-ink);
+}
+
+.app-mode.tpl-dark .app-minical-day.is-mine {
+    background: var(--app-accent);
+    border-color: var(--app-accent);
+    color: var(--color-on-ink);
+}
+
+.app-mode.tpl-dark .app-minical-day.is-today {
+    background: color-mix(
+        in srgb,
+        var(--color-brand-yellow) 34%,
+        var(--color-cream)
+    );
+    border-color: var(--color-brand-yellow);
+    color: var(--color-ink);
+}
+
+.app-mode.tpl-dark .app-minical-day.is-today.is-mine {
+    background: var(--app-accent);
+    color: var(--color-on-ink);
+    box-shadow: 0 0 0 2px var(--color-brand-yellow);
+}
+
+/* Elemen kecil yang memang memakai warna terang (avatar, tanda) tetap terbaca */
+.app-mode.tpl-dark
+    :is(
         [class*="bg-brand-yellow"],
         [class*="bg-brand-green"],
         [class*="bg-brand-lime"],
@@ -2511,100 +2760,50 @@ html.wsm-scroll-locked .app-mode .app-flower {
     ) {
     --color-ink: var(--color-on-bright);
     --color-on-ink: #fff;
-    --color-paper: #fff;
-    --color-muted: #566074;
-    --color-line: #dfe3ee;
-    --app-soft: rgba(255, 255, 255, 0.55);
-    --app-lilac: #efd0f7;
-    --app-blue: #e1e9fa;
-    --app-edge: 1.5px solid var(--color-on-bright);
-    --app-soft-edge: 1px solid
-        color-mix(in srgb, var(--color-on-bright) 16%, transparent);
-    --app-shadow: 0 16px 30px -22px
-        color-mix(in srgb, var(--color-on-bright) 70%, transparent);
     color: var(--color-on-bright);
 }
 
-.app-mode.tpl-dark [class*="bg-brand-yellow"][class*="text-ink"],
-.app-mode.tpl-dark [class*="bg-brand-lime"][class*="text-ink"],
-.app-mode.tpl-dark [class*="bg-brand-green"][class*="text-ink"] {
-    color: var(--color-on-bright) !important;
-}
-
-/* Elemen lama yang memadukan bg-ink + text-white (mis. tag "Kamu") */
 .app-mode.tpl-dark .bg-ink.text-white {
     color: var(--color-on-ink);
 }
 
-/* Bottom nav: permukaan gelap, tombol "+" memakai warna sukses */
-.app-mode.tpl-dark .bottom-nav-wsm {
-    background: var(--color-paper);
-}
-.app-mode.tpl-dark .bottom-nav-wsm-item.center {
-    border-color: var(--color-paper);
-    background: var(--color-brand-green);
-    color: var(--color-on-bright);
-}
-
-/* Kartu member: gelap hangat (bukan blok terang), teks putih tetap terbaca */
+/* Kartu member: gelap bertinta aksen, teks terang */
 .app-mode.tpl-dark .app-member {
     background: color-mix(
         in srgb,
-        var(--color-brand-yellow) 16%,
-        var(--color-cream)
-    );
-    color: #fff;
-}
-
-.app-mode.tpl-dark .app-member .bg-white\/10 {
-    background: rgba(255, 255, 255, 0.08);
-}
-
-.app-mode.tpl-dark .badge-wsm-blue {
-    color: color-mix(in srgb, #8fb2ff 80%, #fff);
-}
-
-.app-mode.tpl-dark .app-alert {
-    background: color-mix(
-        in srgb,
-        var(--color-brand-red) 14%,
-        var(--color-cream)
-    );
-    color: var(--color-brand-red);
-}
-
-.app-mode.tpl-dark .app-work-card.is-follow {
-    background: color-mix(
-        in srgb,
-        var(--color-brand-yellow) 14%,
-        var(--color-cream)
-    );
-}
-
-.app-mode.tpl-dark .app-work-card.is-overdue {
-    background: color-mix(
-        in srgb,
-        var(--color-brand-red) 14%,
-        var(--color-cream)
-    );
-}
-
-.app-mode.tpl-dark .app-tab:hover,
-.app-mode.tpl-dark .app-seg-item:hover {
-    background: color-mix(
-        in srgb,
-        var(--color-brand-yellow) 28%,
+        var(--app-accent-hue) 17%,
         var(--color-cream)
     );
     color: var(--color-ink);
 }
 
-.app-mode.tpl-dark .btn-wsm-white:hover {
-    background: color-mix(
-        in srgb,
-        var(--color-brand-yellow) 28%,
-        var(--color-cream)
-    );
+.app-mode.tpl-dark .app-member .bg-white\/10 {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.app-mode.tpl-dark .app-alert {
+    background: var(--tint-red);
+    color: color-mix(in srgb, var(--color-brand-red) 78%, #fff);
+}
+
+.app-mode.tpl-dark .app-work-card.is-follow {
+    background: var(--tint-lemon);
+}
+
+.app-mode.tpl-dark .app-work-card.is-overdue {
+    background: var(--tint-red);
+}
+
+/* Maskot: gambarnya digambar untuk latar terang, jadi di tema gelap diberi "stiker" hangat */
+.app-mode.tpl-dark .mood-stage {
+    isolation: isolate;
+    border-radius: 1.2rem;
+    background: #ece6da;
+    padding: 0.4rem 0.6rem;
+}
+
+.app-mode.tpl-dark .mood-stage .mood-figure {
+    mix-blend-mode: multiply; /* latar putih sprite melebur ke stiker */
 }
 
 /* --- Pilihan template (Profile) --- */
@@ -2823,6 +3022,203 @@ html.wsm-scroll-locked .app-mode .app-flower {
     .app-leave-body .app-minical {
         margin-top: 0;
     }
+}
+
+#cuti-tim {
+    display: flex;
+    flex-direction: column;
+}
+
+#cuti-tim .app-jadwal-foot {
+    margin-top: auto;
+}
+
+#cuti-tim > .grid {
+    margin-bottom: 0.9rem;
+}
+
+/* --- Maskot Attendance: panggung di kartu absen & kartu mood di Profile --- */
+.mood-wrap {
+    min-width: 5.5rem;
+}
+
+.mood-stage {
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+
+.app-status-pill.is-mint {
+    background: var(--color-brand-green);
+}
+.app-status-pill.is-lemon {
+    background: var(--color-brand-yellow);
+}
+.app-status-pill.is-soft {
+    background: var(--app-soft);
+}
+
+.app-mood-card {
+    container-type: inline-size;
+}
+
+/* 5 mood + 1 kartu tips = 6 ubin: 2 kolom (HP), 3 kolom (kartu >= 30rem), 6 kolom (>= 64rem) */
+.app-mood-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@container (min-width: 30rem) {
+    .app-mood-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container (min-width: 64rem) {
+    .app-mood-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+.app-mood-tile.is-info {
+    border-style: dashed;
+    background: transparent;
+}
+
+.app-mood-tile.is-info:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.app-mood-tips {
+    display: grid;
+    gap: 0.4rem;
+    padding-left: 1rem;
+    list-style: disc;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--color-muted);
+}
+
+.app-mood-tile {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    min-width: 0;
+    border-radius: 20px;
+    border: var(--app-soft-edge);
+    background: var(--app-soft);
+    padding: 0.65rem;
+    transition:
+        box-shadow 0.25s ease,
+        border-color 0.2s ease,
+        transform 0.25s var(--app-ease);
+}
+
+.app-mood-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--app-shadow);
+}
+
+.app-mood-tile.is-now {
+    border: 1.5px solid var(--color-ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+
+/* Pratinjau selalu di panel terang: gambar maskot digambar untuk latar terang */
+.app-mood-preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1.1;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #f1ede4;
+    padding: 1.6rem 0.5rem 1.5rem;
+}
+
+.app-mood-preview > img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.app-mood-preview .mood-figure.is-static {
+    height: 100%;
+    max-height: 100%;
+    animation: none;
+    mix-blend-mode: multiply; /* latar putih sprite melebur ke panel krem */
+}
+
+.app-mood-badge {
+    position: absolute;
+    top: 0.4rem;
+    left: 0.4rem;
+    padding: 0.15rem 0.55rem;
+    font-size: 10px;
+    background: rgba(23, 43, 77, 0.82);
+    color: #fff;
+}
+
+.app-mood-badge.is-mint {
+    background: #2e7d52;
+    color: #fff;
+}
+
+.app-mood-now {
+    position: absolute;
+    bottom: 0.4rem;
+    left: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    background: rgba(23, 43, 77, 0.88);
+    padding: 0.18rem 0.55rem;
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.app-mood-meta {
+    display: grid;
+    gap: 0.1rem;
+    padding-inline: 0.15rem;
+}
+
+.app-mood-meta strong {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.app-mood-meta span {
+    font-size: 11.5px;
+    color: var(--color-muted);
+}
+
+.app-mood-actions {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.app-mood-actions > label {
+    flex: 1 1 auto;
+}
+
+.app-mood-reset {
+    flex: none;
+    width: 2.25rem;
+    padding: 0;
+}
+
+.app-mood-error {
+    padding-inline: 0.15rem;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-brand-red);
 }
 
 /* --- Animasi --- */

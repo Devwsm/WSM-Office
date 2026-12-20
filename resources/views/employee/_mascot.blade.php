@@ -1,23 +1,19 @@
 {{--
     employee/_mascot.blade.php
     ---------------------------------------------------------------------
-    Maskot di kartu Attendance (Home) dan pratinjau di Profile.
-
-    - Kalau user mengunggah maskot sendiri (Profile -> Maskot Attendance):
-    tampil gambar itu apa adanya.
-    - Kalau belum: maskot bawaan WSM, sprite 5 pose yang berganti menurut
-    jam WIB (Alpine `moodMascot`, lihat resources/js/attendance.js).
+    Maskot di kartu Attendance (Home). Ada 5 mood yang berganti menurut jam
+    WIB (Alpine `moodMascot`, lihat resources/js/attendance.js). Tiap mood
+    memakai gambar buatan sendiri kalau ada (Profile -> Maskot Attendance),
+    kalau tidak memakai bingkai bawaan dari sprite WSM.
 
     Props: $user (pemilik maskot).
     ---------------------------------------------------------------------
 --}}
-@if ($user->hasMascot())
-    <div class="flex flex-col items-center gap-1" style="min-width: 5.5rem">
-        <img src="{{ $user->mascotUrl() }}" alt="Maskot {{ $user->name }}" class="mood-custom" loading="lazy">
+<div x-data="moodMascot({ sprite: {{ \Illuminate\Support\Js::from(asset('aset/wos-mood.webp')) }}, moods: {{ \Illuminate\Support\Js::from($user->mascotConfig()) }} })" class="mood-wrap flex flex-col items-center gap-1.5">
+    <div class="mood-stage">
+        <img x-show="customUrl" x-cloak :src="customUrl" :alt="alt" class="mood-custom mood-custom-img"
+            decoding="async">
+        <div x-show="!customUrl" class="mood-figure" :style="figureStyle" role="img" :aria-label="alt"></div>
     </div>
-@else
-    <div x-data="moodMascot({ sprite: {{ \Illuminate\Support\Js::from(asset('aset/wos-mood.webp')) }} })" class="flex flex-col items-center gap-1" style="min-width: 5.5rem">
-        <div class="mood-figure" :style="figureStyle" role="img" :aria-label="alt"></div>
-        <span class="mood-caption" x-text="caption">Fokus kerja</span>
-    </div>
-@endif
+    <span class="mood-caption" x-text="caption">Fokus kerja</span>
+</div>

@@ -36,7 +36,7 @@
                     class="h-3 w-3" /> Ditutup otomatis sistem (lupa checkout)</span>
         @endif
         @if ($row->wasCorrected())
-            <p class="mt-2 rounded-xl bg-[#e1e9fa] p-2.5 text-[11px] leading-relaxed text-ink">
+            <p class="mt-2 rounded-xl bg-(--app-blue) p-2.5 text-[11px] leading-relaxed text-ink">
                 <strong>Dikoreksi oleh {{ $row->corrector?->name ?? '-' }}</strong>
                 ({{ $row->corrected_at->translatedFormat('d M, H:i') }})
                 : {{ $row->correction_note }}

@@ -19,7 +19,7 @@
     <ul class="mt-4 grid gap-2.5">
         <template x-for="(line, index) in current.body" :key="index">
             <li
-                class="flex gap-2.5 rounded-2xl border border-line bg-white px-3.5 py-3 text-[13px] leading-relaxed text-[#5e5951]">
+                class="flex gap-2.5 rounded-2xl border border-line bg-paper px-3.5 py-3 text-[13px] leading-relaxed text-[#5e5951]">
                 <span class="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-ink" aria-hidden="true"></span>
                 <span x-text="line"></span>
             </li>

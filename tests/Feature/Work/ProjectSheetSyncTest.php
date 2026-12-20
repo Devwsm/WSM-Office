@@ -109,7 +109,9 @@ class ProjectSheetSyncTest extends TestCase
         $this->assertInstanceOf(BinaryFileResponse::class, $response->baseResponse);
         $this->assertStringContainsString('album-q3', $response->headers->get('content-disposition'));
 
-        $book = IOFactory::load($response->baseResponse->getFile()->getPathname());
+        /** @var \Symfony\Component\HttpFoundation\BinaryFileResponse $file */
+        $file = $response->baseResponse;
+        $book = IOFactory::load($file->getFile()->getPathname());
         $this->assertSame(['Project', 'Tracker'], $book->getSheetNames());
 
         $info = $book->getSheetByName('Project')->toArray();
@@ -171,7 +173,9 @@ class ProjectSheetSyncTest extends TestCase
 
         $export = $this->actingAs($this->p['aldora'])
             ->get(route('dashboard.work.tracker.projects.excel', $this->project));
-        $rows = IOFactory::load($export->baseResponse->getFile()->getPathname())->getSheetByName('Tracker')->toArray();
+        /** @var \Symfony\Component\HttpFoundation\BinaryFileResponse $file */
+        $file = $export->baseResponse;
+        $rows = IOFactory::load($file->getFile()->getPathname())->getSheetByName('Tracker')->toArray();
 
         // Edit di "Google Sheet": ubah progress + catatan baris pertama, judul baris kedua tetap.
         $rows[1][6] = 'Done';

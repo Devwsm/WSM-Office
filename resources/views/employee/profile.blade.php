@@ -50,115 +50,121 @@
     </div>
 
     <div class="app-split is-even">
-        {{-- Kartu member. Latar = warna "Primary" user (bg-ink), jadi ikut tema pribadi. --}}
-        <div x-data="{ tooBig: false }">
-            <section class="app-member" aria-label="Kartu member {{ $user->name }}">
-                <span class="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-white/10"></span>
-                <span
-                    class="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border-16 border-white/10"></span>
-
-                <div class="relative flex items-center justify-between gap-3">
-                    <div class="flex min-w-0 items-center gap-2.5">
-                        <span
-                            class="grid h-9 w-9 flex-none place-items-center rounded-xl bg-brand-yellow text-[9px] font-black text-ink">WSM</span>
-                        <span class="truncate text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">Whisnu
-                            Santika Musik</span>
-                    </div>
+        <div class="grid content-start gap-4">
+            {{-- Kartu member. Latar = warna "Primary" user (bg-ink), jadi ikut tema pribadi. --}}
+            <div x-data="{ tooBig: false }">
+                <section class="app-member" aria-label="Kartu member {{ $user->name }}">
+                    <span class="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-white/10"></span>
                     <span
-                        class="flex-none rounded-full border border-white/25 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-white/80">Employee</span>
-                </div>
+                        class="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border-16 border-white/10"></span>
 
-                <div class="relative mt-6 flex items-center gap-4">
-                    <div class="relative flex-none">
-                        <x-avatar :user="$user"
-                            class="h-20 w-20 rounded-3xl bg-brand-yellow! text-2xl text-ink! ring-2 ring-white/40" />
-                        <form method="POST" action="{{ route('employee.profile.avatar.update') }}"
-                            enctype="multipart/form-data">
-                            @csrf
-                            <label
-                                class="absolute -bottom-1.5 -right-1.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 border-ink bg-brand-yellow text-ink shadow transition hover:scale-110"
-                                title="{{ $user->hasAvatar() ? 'Ganti foto' : 'Tambah foto' }}">
-                                <x-icon name="camera" class="h-4 w-4" />
-                                <span class="sr-only">{{ $user->hasAvatar() ? 'Ganti Foto' : 'Tambah Foto' }}</span>
-                                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="hidden"
-                                    @change="
+                    <div class="relative flex items-center justify-between gap-3">
+                        <div class="flex min-w-0 items-center gap-2.5">
+                            <span
+                                class="grid h-9 w-9 flex-none place-items-center rounded-xl bg-brand-yellow text-[9px] font-black text-ink">WSM</span>
+                            <span
+                                class="truncate text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">Whisnu
+                                Santika Musik</span>
+                        </div>
+                        <span
+                            class="flex-none rounded-full border border-white/25 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-white/80">Employee</span>
+                    </div>
+
+                    <div class="relative mt-6 flex items-center gap-4">
+                        <div class="relative flex-none">
+                            <x-avatar :user="$user"
+                                class="h-20 w-20 rounded-3xl bg-brand-yellow! text-2xl text-ink! ring-2 ring-white/40" />
+                            <form method="POST" action="{{ route('employee.profile.avatar.update') }}"
+                                enctype="multipart/form-data">
+                                @csrf
+                                <label
+                                    class="absolute -bottom-1.5 -right-1.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 border-ink bg-brand-yellow text-ink shadow transition hover:scale-110"
+                                    title="{{ $user->hasAvatar() ? 'Ganti foto' : 'Tambah foto' }}">
+                                    <x-icon name="camera" class="h-4 w-4" />
+                                    <span class="sr-only">{{ $user->hasAvatar() ? 'Ganti Foto' : 'Tambah Foto' }}</span>
+                                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"
+                                        class="hidden"
+                                        @change="
                                     tooBig = $el.files[0] && $el.files[0].size > 2097152;
                                     if ($el.files[0] && !tooBig) { $el.form.submit(); }
                                 ">
-                            </label>
-                        </form>
+                                </label>
+                            </form>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="truncate text-xl font-black leading-tight">{{ $user->name }}</h3>
+                            <p class="mt-0.5 truncate text-xs font-semibold text-white/70">
+                                {{ $user->job_title ?: $user->roleLabel() }}</p>
+                            <span
+                                class="mt-2 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-extrabold capitalize">{{ $user->roleLabel() }}</span>
+                        </div>
                     </div>
-                    <div class="min-w-0">
-                        <h3 class="truncate text-xl font-black leading-tight">{{ $user->name }}</h3>
-                        <p class="mt-0.5 truncate text-xs font-semibold text-white/70">
-                            {{ $user->job_title ?: $user->roleLabel() }}</p>
-                        <span
-                            class="mt-2 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-extrabold capitalize">{{ $user->roleLabel() }}</span>
+
+                    <dl class="relative mt-6 grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-2xl bg-white/10 p-4">
+                        @if ($user->division)
+                            <div class="min-w-0">
+                                <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Divisi</dt>
+                                <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->division }}</dd>
+                            </div>
+                        @endif
+                        @if ($user->manager)
+                            <div class="min-w-0">
+                                <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Atasan</dt>
+                                <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->manager->name }}</dd>
+                            </div>
+                        @endif
+                        @if ($user->job_title)
+                            <div class="min-w-0">
+                                <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Jabatan</dt>
+                                <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->job_title }}</dd>
+                            </div>
+                        @endif
+                        <div class="min-w-0">
+                            <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Sisa Cuti Tahunan
+                            </dt>
+                            <dd class="mt-0.5 text-[13px] font-bold">{{ $user->remainingAnnualLeaveDays() }} hari</dd>
+                        </div>
+                        <div class="col-span-2 min-w-0">
+                            <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Email</dt>
+                            <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->email }}</dd>
+                        </div>
+                    </dl>
+
+                    <div class="relative mt-4 flex items-center justify-between gap-3 text-[10px] font-bold text-white/60">
+                        <span class="font-mono tracking-widest">{{ $memberId }}</span>
+                        @if ($user->join_date)
+                            <span>Bergabung {{ $user->join_date->translatedFormat('M Y') }}</span>
+                        @endif
                     </div>
+                </section>
+
+                <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
+                    <p class="text-[12px] text-muted">Ketuk ikon kamera untuk ganti foto. JPG, PNG, atau WebP, maksimal 2
+                        MB.
+                    </p>
+                    @if ($user->hasAvatar())
+                        <button type="submit" form="avatar-remove-form"
+                            class="text-[12px] font-extrabold text-brand-red">Hapus
+                            Foto</button>
+                    @endif
                 </div>
-
-                <dl class="relative mt-6 grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-2xl bg-white/10 p-4">
-                    @if ($user->division)
-                        <div class="min-w-0">
-                            <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Divisi</dt>
-                            <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->division }}</dd>
-                        </div>
-                    @endif
-                    @if ($user->manager)
-                        <div class="min-w-0">
-                            <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Atasan</dt>
-                            <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->manager->name }}</dd>
-                        </div>
-                    @endif
-                    @if ($user->job_title)
-                        <div class="min-w-0">
-                            <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Jabatan</dt>
-                            <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->job_title }}</dd>
-                        </div>
-                    @endif
-                    <div class="min-w-0">
-                        <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Sisa Cuti Tahunan</dt>
-                        <dd class="mt-0.5 text-[13px] font-bold">{{ $user->remainingAnnualLeaveDays() }} hari</dd>
-                    </div>
-                    <div class="col-span-2 min-w-0">
-                        <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Email</dt>
-                        <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->email }}</dd>
-                    </div>
-                </dl>
-
-                <div class="relative mt-4 flex items-center justify-between gap-3 text-[10px] font-bold text-white/60">
-                    <span class="font-mono tracking-widest">{{ $memberId }}</span>
-                    @if ($user->join_date)
-                        <span>Bergabung {{ $user->join_date->translatedFormat('M Y') }}</span>
-                    @endif
-                </div>
-            </section>
-
-            <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
-                <p class="text-[12px] text-muted">Ketuk ikon kamera untuk ganti foto. JPG, PNG, atau WebP, maksimal 2 MB.
-                </p>
+                <p x-show="tooBig" x-cloak class="mt-1 px-1 text-[12px] font-extrabold text-brand-red">Ukuran foto maksimal
+                    2
+                    MB.
+                    Pilih foto yang lebih kecil.</p>
+                @error('photo')
+                    <p class="mt-1 px-1 text-[12px] font-extrabold text-brand-red">{{ $message }}</p>
+                @enderror
                 @if ($user->hasAvatar())
-                    <button type="submit" form="avatar-remove-form" class="text-[12px] font-extrabold text-brand-red">Hapus
-                        Foto</button>
+                    <form id="avatar-remove-form" method="POST" action="{{ route('employee.profile.avatar.destroy') }}"
+                        class="hidden" data-confirm="Foto profil kamu akan dihapus dan diganti inisial."
+                        data-confirm-title="Hapus foto?" data-confirm-button="Ya, hapus" data-confirm-danger="1">
+                        @csrf
+                        @method('DELETE')
+                    </form>
                 @endif
             </div>
-            <p x-show="tooBig" x-cloak class="mt-1 px-1 text-[12px] font-extrabold text-brand-red">Ukuran foto maksimal 2
-                MB.
-                Pilih foto yang lebih kecil.</p>
-            @error('photo')
-                <p class="mt-1 px-1 text-[12px] font-extrabold text-brand-red">{{ $message }}</p>
-            @enderror
-            @if ($user->hasAvatar())
-                <form id="avatar-remove-form" method="POST" action="{{ route('employee.profile.avatar.destroy') }}"
-                    class="hidden" data-confirm="Foto profil kamu akan dihapus dan diganti inisial."
-                    data-confirm-title="Hapus foto?" data-confirm-button="Ya, hapus" data-confirm-danger="1">
-                    @csrf
-                    @method('DELETE')
-                </form>
-            @endif
-        </div>
 
-        <div class="grid content-start gap-4">
             @if ($user->must_change_password)
                 <div class="app-card app-alert">
                     <p class="text-sm font-extrabold">Ganti password dulu</p>
@@ -218,64 +224,11 @@
                 </x-sheet>
             </div>
 
-            {{-- Maskot Attendance — gambar di kartu absen Home. Bawaan = maskot WSM (5 pose sesuai jam);
-                unggahan sendiri menggantikannya sampai dikembalikan ke bawaan. Upload langsung
-                tersimpan (tanpa tombol simpan), pola yang sama dengan foto profil. --}}
-            <div class="app-card" x-data="{ tooBig: false }">
-                <div class="flex items-center gap-3">
-                    <span class="grid h-10 w-10 flex-none place-items-center rounded-2xl bg-brand-lime">
-                        <x-icon name="camera" class="h-5 w-5" />
-                    </span>
-                    <div class="min-w-0">
-                        <p class="app-card-title text-base!">Maskot Attendance</p>
-                        <p class="mt-0.5 text-xs text-muted">Gambar yang tampil di kartu absen Home.</p>
-                    </div>
-                </div>
+        </div>
 
-                <div class="mt-4 flex flex-wrap items-center gap-4">
-                    <div class="grid min-h-36 min-w-36 flex-none place-items-center rounded-3xl bg-(--app-soft) p-3">
-                        @include('employee._mascot', ['user' => $user])
-                    </div>
-                    <div class="grid min-w-0 flex-1 gap-2">
-                        <p class="text-[12px] text-muted">
-                            {{ $user->hasMascot() ? 'Kamu memakai maskot buatan sendiri.' : 'Sekarang memakai maskot bawaan WSM (berganti pose sesuai jam).' }}
-                            PNG atau WebP transparan paling cocok. JPG, PNG, atau WebP, maksimal 2 MB.
-                        </p>
-                        <form method="POST" action="{{ route('employee.profile.mascot.update') }}"
-                            enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
-                            @csrf
-                            <label class="app-btn is-sm cursor-pointer">
-                                <x-icon name="camera" class="h-3.5 w-3.5" />
-                                {{ $user->hasMascot() ? 'Ganti Maskot' : 'Upload Maskot' }}
-                                <input type="file" name="mascot" accept="image/jpeg,image/png,image/webp"
-                                    class="hidden"
-                                    @change="
-                                        tooBig = $el.files[0] && $el.files[0].size > 2097152;
-                                        if ($el.files[0] && !tooBig) { $el.form.submit(); }
-                                    ">
-                            </label>
-                            @if ($user->hasMascot())
-                                <button type="submit" form="mascot-remove-form"
-                                    class="app-btn is-sm is-ghost text-brand-red!">Kembalikan ke Bawaan</button>
-                            @endif
-                        </form>
-                        <p x-show="tooBig" x-cloak class="text-[12px] font-extrabold text-brand-red">Ukuran maskot
-                            maksimal 2 MB. Pilih gambar yang lebih kecil.</p>
-                        @error('mascot')
-                            <p class="text-[12px] font-extrabold text-brand-red">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-
-                @if ($user->hasMascot())
-                    <form id="mascot-remove-form" method="POST" action="{{ route('employee.profile.mascot.destroy') }}"
-                        class="hidden" data-confirm="Maskot buatan kamu dihapus dan diganti maskot bawaan WSM."
-                        data-confirm-title="Kembalikan ke bawaan?" data-confirm-button="Ya, kembalikan">
-                        @csrf
-                        @method('DELETE')
-                    </form>
-                @endif
-            </div>
+        <div class="grid content-start gap-4">
+            {{-- Maskot Attendance: 5 mood (pose), tiap mood bisa diganti gambar sendiri. --}}
+            @include('employee._mascot-settings', ['user' => $user])
 
         </div>
     </div>

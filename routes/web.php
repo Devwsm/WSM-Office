@@ -151,9 +151,11 @@ Route::middleware(['auth', 'role:karyawan,manajer,owner,hrd,developer'])->prefix
     Route::post('/profile/foto', [ProfileController::class, 'updateAvatar'])->middleware('throttle:10,1')->name('profile.avatar.update');
     Route::delete('/profile/foto', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
     // --- 2026-12-19: maskot attendance buatan sendiri (bawaan = sprite WSM) ---
-    Route::get('/profile/maskot', [ProfileController::class, 'mascot'])->name('profile.mascot.show');
-    Route::post('/profile/maskot', [ProfileController::class, 'updateMascot'])->middleware('throttle:10,1')->name('profile.mascot.update');
-    Route::delete('/profile/maskot', [ProfileController::class, 'destroyMascot'])->name('profile.mascot.destroy');
+    // Per mood (kerja|makan|riset|deadline|pulang); DELETE tanpa mood = kembalikan semuanya ke bawaan.
+    Route::get('/profile/maskot/{mood}', [ProfileController::class, 'mascot'])->whereIn('mood', array_keys(\App\Models\User::MASCOT_MOODS))->name('profile.mascot.show');
+    Route::post('/profile/maskot/{mood}', [ProfileController::class, 'updateMascot'])->whereIn('mood', array_keys(\App\Models\User::MASCOT_MOODS))->middleware('throttle:20,1')->name('profile.mascot.update');
+    Route::delete('/profile/maskot/{mood}', [ProfileController::class, 'destroyMascot'])->whereIn('mood', array_keys(\App\Models\User::MASCOT_MOODS))->name('profile.mascot.destroy');
+    Route::delete('/profile/maskot', [ProfileController::class, 'resetMascot'])->name('profile.mascot.reset');
     Route::patch('/profile/warna', [ProfileController::class, 'updateTheme'])->name('profile.theme.update');
     Route::delete('/profile/warna', [ProfileController::class, 'resetTheme'])->name('profile.theme.reset');
 

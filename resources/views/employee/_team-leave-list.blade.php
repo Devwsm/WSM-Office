@@ -40,9 +40,10 @@
                         aria-label="Lihat cuti {{ $row['name'] }} di kalender" class="app-row justify-start!">
                         <span class="grid h-12 w-12 flex-none place-items-center rounded-2xl leading-none"
                             style="background:{{ $row['type_bg'] }}">
-                            <span class="text-[17px] font-extrabold text-ink">{{ $row['day'] }}</span>
-                            <span
-                                class="-mt-2 text-[9px] font-extrabold uppercase text-ink/70">{{ $row['month'] }}</span>
+                            <span class="text-[17px] font-extrabold"
+                                style="color:{{ $row['type_fg'] }}">{{ $row['day'] }}</span>
+                            <span class="-mt-2 text-[9px] font-extrabold uppercase opacity-80"
+                                style="color:{{ $row['type_fg'] }}">{{ $row['month'] }}</span>
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="flex flex-wrap items-center gap-1.5">
@@ -72,5 +73,9 @@
                 x-text="all ? 'Tampilkan lebih sedikit' : 'Lihat {{ $leaveExtra }} lagi'">Lihat {{ $leaveExtra }}
                 lagi</button>
         @endif
+        {{-- Pengisi dasar kartu: kartu ini memanjang mengikuti kartu kalender di sebelahnya. --}}
+        <a href="{{ route('employee.workTracker.calendar') }}" class="app-btn is-soft is-block is-sm app-jadwal-foot">
+            <x-icon name="calendar" class="h-3.5 w-3.5" /> Buka Kalender Bersama
+        </a>
     </section>
 @endif

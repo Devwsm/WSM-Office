@@ -161,49 +161,32 @@ Alpine.data("liveClock", () => ({
 
 /**
  * moodMascot — maskot di kartu absen (padanan "Workday mascot" demo Candy
- * Bento V3.1). Sprite 5 pose (public/aset/wos-mood.webp, 2048x682) berganti
- * menurut jam WIB: <12 kerja, 12-13 makan, 13-15 riset, 15-17 deadline,
- * >=17 siap pulang. Hanya menampilkan satu bingkai lewat CSS
+ * Bento V3.1). Ada 5 mood yang berganti menurut jam WIB: <12 kerja, 12-13
+ * makan, 13-15 riset, 15-17 deadline, >=17 pulang (sama dengan
+ * User::mascotMoodAt()). Tiap mood memakai gambar buatan sendiri kalau ada
+ * (`url`, diatur di Profile -> Maskot Attendance), kalau tidak, satu bingkai
+ * dari sprite bawaan (public/aset/wos-mood.webp, 2048 px) lewat CSS
  * background-position (lihat .mood-figure di app.css).
+ *
+ * Config dari Blade (employee/_mascot.blade.php):
+ *   sprite  URL sprite bawaan (asset())
+ *   moods   [{ key, label, x, w, url|null }] urut sesuai sprite (User::mascotConfig())
  */
-const MOOD_FRAMES = [
-    {
-        x: 0,
-        w: 434,
-        caption: "Fokus kerja",
-        alt: "Maskot W.O.S sedang bekerja dengan laptop",
-    },
-    {
-        x: 434,
-        w: 394,
-        caption: "Lunch break",
-        alt: "Maskot W.O.S sedang makan siang",
-    },
-    {
-        x: 828,
-        w: 400,
-        caption: "Riset & kerja",
-        alt: "Maskot W.O.S membaca buku dan riset",
-    },
-    {
-        x: 1228,
-        w: 412,
-        caption: "Deadline mode",
-        alt: "Maskot W.O.S menghadapi deadline",
-    },
-    {
-        x: 1640,
-        w: 408,
-        caption: "Siap pulang",
-        alt: "Maskot W.O.S siap pulang dan melambai",
-    },
+const MOOD_FALLBACK = [
+    { key: "kerja", label: "Fokus kerja", x: 0, w: 434, url: null },
+    { key: "makan", label: "Lunch break", x: 434, w: 394, url: null },
+    { key: "riset", label: "Riset & kerja", x: 828, w: 400, url: null },
+    { key: "deadline", label: "Deadline mode", x: 1228, w: 412, url: null },
+    { key: "pulang", label: "Siap pulang", x: 1640, w: 408, url: null },
 ];
 
 Alpine.data("moodMascot", (config = {}) => ({
     sprite: config.sprite || "",
+    moods: config.moods && config.moods.length ? config.moods : MOOD_FALLBACK,
     index: 0,
     caption: "Fokus kerja",
-    alt: MOOD_FRAMES[0].alt,
+    alt: "Maskot W.O.S",
+    customUrl: null,
     figureStyle: "",
     _timer: null,
 
@@ -219,21 +202,18 @@ Alpine.data("moodMascot", (config = {}) => ({
         const { hour, minute } = wibParts();
         const t = hour * 60 + minute;
         const i = t < 720 ? 0 : t < 780 ? 1 : t < 900 ? 2 : t < 1020 ? 3 : 4;
-        const f = MOOD_FRAMES[i];
+        const m = this.moods[i];
         this.index = i;
-        this.alt = f.alt;
+        this.customUrl = m.url || null;
+        this.alt = `Maskot W.O.S: ${m.label}`;
         this.caption =
-            hour < 9
-                ? "Siap bekerja"
-                : hour >= 18
-                  ? "Selesai kerja"
-                  : f.caption;
+            hour < 9 ? "Siap bekerja" : hour >= 18 ? "Selesai kerja" : m.label;
         // URL sprite dari Blade (asset()), bukan path CSS: saat `npm run dev`
         // CSS disajikan dari server Vite, jadi path absolut "/aset/..." 404.
         this.figureStyle =
             (this.sprite ? `--mood-url:url('${this.sprite}');` : "") +
-            `--frame-ratio:${f.w}/545;--frame-size:${(2048 / f.w) * 100}%;` +
-            `--frame-x:${(f.x / (2048 - f.w)) * 100}%`;
+            `--frame-ratio:${m.w}/545;--frame-size:${(2048 / m.w) * 100}%;` +
+            `--frame-x:${(m.x / (2048 - m.w)) * 100}%`;
     },
 }));
 
