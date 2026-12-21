@@ -40,6 +40,8 @@ function start() {
         attributeFilter: ["style", "class", "hidden", "x-cloak"],
     });
     schedule();
+    // Halaman dipulihkan dari cache Back/Forward: hitung ulang kunci scroll.
+    window.addEventListener("pageshow", schedule);
 }
 
 if (document.readyState === "loading") {

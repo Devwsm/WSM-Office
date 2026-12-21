@@ -158,11 +158,21 @@
         days: @js($dayPopups),
         statuses: @js($statusOptions),
         returnTo() { return location.pathname + location.search + '#hari-' + this.popupKey; },
+        closePopup() {
+            this.popup = null;
+            if (location.hash.startsWith('#hari-')) {
+                history.replaceState(null, '', location.pathname + location.search);
+            }
+        },
     }" x-init="const m = location.hash.match(/^#hari-(\d{4}-\d{2}-\d{2})$/);
     if (m && days[m[1]]) {
-        popup = days[m[1]];
-        popupKey = m[1];
-    }" @keydown.escape.window="popup = null">
+        const openDay = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+            popup = days[m[1]];
+            popupKey = m[1];
+        }));
+        document.readyState === 'complete' ? openDay() : window.addEventListener('load', openDay, { once: true });
+    }" @keydown.escape.window="closePopup()"
+        @pageshow.window="if ($event.persisted) popup = null">
         <div class="grid grid-cols-7 gap-1 text-center">
             @foreach (['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as $label)
                 <div class="pb-1 text-[8px] font-black uppercase text-muted sm:text-[10px]">{{ $label }}</div>
@@ -220,14 +230,14 @@
         {{-- Popup agenda harian: info, ditambah form status & catatan untuk task milik sendiri. --}}
         <div x-show="popup" x-cloak role="dialog" aria-modal="true" aria-label="Agenda harian"
             class="app-sheet-backdrop fixed inset-0 z-50" x-transition.opacity.duration.200ms>
-            <div @click.outside="popup = null" class="app-sheet is-md">
+            <div @click.outside="closePopup()" class="app-sheet is-md">
                 <span class="app-sheet-grip" aria-hidden="true"></span>
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <p class="text-[10px] font-black uppercase tracking-[0.14em] text-muted">Agenda Harian</p>
                         <h3 class="app-sheet-title" x-text="popup ? popup.label : ''"></h3>
                     </div>
-                    <button type="button" @click="popup = null" aria-label="Tutup" class="app-iconbtn">×</button>
+                    <button type="button" @click="closePopup()" aria-label="Tutup" class="app-iconbtn">×</button>
                 </div>
                 <template x-if="popup && popup.rhythm">
                     <p class="mt-3 rounded-xl bg-(--app-soft) px-3 py-2 text-[12px] font-bold">

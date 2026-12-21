@@ -23,6 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'module' => EnsureModuleAccess::class,
         ]);
 
+        // Akun yang sudah login lalu membuka /login (mis. dari bookmark atau
+        // "remember me") diarahkan ke App Mode, bukan ke dashboard.
+        $middleware->redirectUsersTo(fn() => route('employee.home'));
+
         // Paksa ganti password sementara (reset IT / import default) di
         // SEMUA route web, tanpa perlu ditempel per grup.
         $middleware->web(append: [

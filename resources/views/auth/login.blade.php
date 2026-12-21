@@ -28,7 +28,7 @@
             WSM
         </div>
         <h1 class="text-[34px] font-black leading-none tracking-tight">WSM Office</h1>
-        <p class="mt-2 text-sm text-muted">Masuk dengan akun kamu untuk lanjut ke dashboard.</p>
+        <p class="mt-2 text-sm text-muted">Masuk dengan akun kamu untuk lanjut ke aplikasi.</p>
 
         @if ($errors->any())
             <div class="mt-5 rounded-2xl border border-[#f1c7c2] bg-[#fff0ee] px-4 py-3 text-sm text-[#a83d35]">

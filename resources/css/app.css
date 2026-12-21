@@ -706,16 +706,17 @@ input[type="week"] {
  * Ditulis di luar @layer supaya menang atas utility lama di view.
  * ===================================================================
  */
+/* Palet dasar = Klasik WSM (sama dengan User::THEME_DEFAULTS). */
 .app-mode {
-    --color-cream: #f0ddf8;
+    --color-cream: #f2efe7;
     --color-paper: #ffffff;
-    --color-ink: #172b4d;
-    --color-muted: #59677b;
-    --color-line: #dfe3ee;
-    --color-brand-green: #c0f5bc;
-    --color-brand-yellow: #f2f79f;
-    --color-brand-lime: #c0f5bc;
-    --color-brand-red: #b93648;
+    --color-ink: #101010;
+    --color-muted: #6f6a61;
+    --color-line: #e5dfd5;
+    --color-brand-green: #27c84d;
+    --color-brand-yellow: #deb92e;
+    --color-brand-lime: #b4ef4b;
+    --color-brand-red: #f16c61;
     --app-lilac: #efd0f7;
     --app-blue: #e1e9fa;
     --app-soft: #f4f5f9;

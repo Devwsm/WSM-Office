@@ -73,8 +73,16 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         // Semua akun (termasuk Owner) masuk ke App Mode dulu; dashboard dibuka dari tombol di header.
-        // Kalau sebelum login user sedang menuju halaman tertentu (tautan langsung), tujuan itu dihormati.
-        return redirect()->intended(route('employee.home'));
+        // Tautan langsung hanya dihormati kalau tujuannya halaman App Mode (/app/...). Tujuan lain
+        // (mis. /dashboard dari sesi lama yang kedaluwarsa) diabaikan supaya login selalu mendarat di App Mode.
+        $intended = $request->session()->pull('url.intended');
+        $path = $intended ? trim((string) parse_url($intended, PHP_URL_PATH), '/') : '';
+
+        if ($path === 'app' || str_starts_with($path, 'app/')) {
+            return redirect()->to($intended);
+        }
+
+        return redirect()->route('employee.home');
     }
 
     private function throttleKey(Request $request, string $email): string

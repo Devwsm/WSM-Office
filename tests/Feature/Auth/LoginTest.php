@@ -83,14 +83,24 @@ class LoginTest extends TestCase
         }
     }
 
-    public function test_after_login_user_returns_to_the_originally_requested_url(): void
+    public function test_after_login_user_returns_to_the_requested_app_mode_url(): void
+    {
+        $user = $this->makeUser('karyawan');
+
+        $this->get('/app/riwayat')->assertRedirect('/login');
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(url('/app/riwayat'));
+    }
+
+    public function test_requested_url_outside_app_mode_is_ignored_so_login_lands_on_app_home(): void
     {
         $owner = $this->makeUser('owner');
 
         $this->get('/owner/pengaturan-kantor')->assertRedirect('/login');
 
         $this->post('/login', ['email' => $owner->email, 'password' => 'password'])
-            ->assertRedirect(url('/owner/pengaturan-kantor'));
+            ->assertRedirect(route('employee.home'));
     }
 
     public function test_logged_in_user_cannot_see_login_form_again(): void

@@ -254,8 +254,17 @@ Alpine.data("attendanceWidget", (config) => ({
         window.__wosAttendanceReady = this.canAct;
         const onOpen = () => this.openSheet();
         window.addEventListener("open-attendance", onOpen);
+        // Halaman dipulihkan dari cache tombol Back/Forward: keadaan popup lama
+        // (terbuka, atau tombol kirim terkunci) ikut terbawa, jadi reset di sini.
+        const onShow = (e) => {
+            if (!e.persisted) return;
+            this.submitting = false;
+            this.closeSheet();
+        };
+        window.addEventListener("pageshow", onShow);
         this.$el.addEventListener("alpine:destroy", () => {
             window.removeEventListener("open-attendance", onOpen);
+            window.removeEventListener("pageshow", onShow);
             window.__wosAttendanceReady = false;
         });
         const url = new URL(window.location.href);
@@ -266,8 +275,20 @@ Alpine.data("attendanceWidget", (config) => ({
                 "",
                 url.pathname + url.search + url.hash,
             );
-            this.$nextTick(() => this.openSheet());
+            this.openWhenReady();
         }
+    },
+
+    // Popup dari halaman lain (?absen=1): tunggu halaman selesai dimuat dan
+    // digambar dulu, baru dibuka. Dibuka di tengah proses memuat membuat
+    // popup/animasinya tersangkut.
+    openWhenReady() {
+        const go = () =>
+            requestAnimationFrame(() =>
+                requestAnimationFrame(() => this.openSheet()),
+            );
+        if (document.readyState === "complete") go();
+        else window.addEventListener("load", go, { once: true });
     },
 
     openSheet() {

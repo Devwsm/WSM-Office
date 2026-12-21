@@ -224,6 +224,47 @@
                 </x-sheet>
             </div>
 
+            {{-- Pengisi ruang kosong di bawah Security pada layar lebar: ringkasan masa kerja + tips akun.
+                Disembunyikan di HP supaya halaman tidak makin panjang. --}}
+            @php
+                $serviceLabel = $user->serviceDurationLabel();
+                $anniversary = $user->nextWorkAnniversaryOccurrence();
+            @endphp
+            <div class="app-card hidden lg:block">
+                <p class="app-card-title text-base!">Perjalanan di WSM</p>
+                <p class="mt-0.5 text-xs text-muted">Ringkasan singkat akun kamu.</p>
+
+                @if ($serviceLabel || $anniversary)
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                        @if ($serviceLabel)
+                            <div class="rounded-2xl bg-(--app-soft) p-4">
+                                <p class="text-xs font-extrabold uppercase tracking-widest text-muted">Lama bekerja</p>
+                                <p class="mt-1 text-sm font-extrabold">{{ $serviceLabel }}</p>
+                            </div>
+                        @endif
+                        @if ($anniversary)
+                            <div class="rounded-2xl bg-(--app-soft) p-4">
+                                <p class="text-xs font-extrabold uppercase tracking-widest text-muted">Anniversary</p>
+                                <p class="mt-1 text-sm font-extrabold">
+                                    {{ $anniversary['days'] === 0 ? 'Hari ini!' : $anniversary['days'] . ' hari lagi' }}
+                                </p>
+                                <p class="mt-0.5 text-xs text-muted">Tahun ke-{{ $anniversary['years'] }} ·
+                                    {{ $anniversary['date']->translatedFormat('d M Y') }}</p>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
+                <ul class="mt-4 grid gap-2 text-xs text-muted">
+                    <li class="rounded-2xl bg-(--app-soft) px-4 py-3">🔒 Ganti password secara berkala dan jangan
+                        dibagikan ke siapa pun.</li>
+                    <li class="rounded-2xl bg-(--app-soft) px-4 py-3">🐻 Atur maskot absensi di sebelah kanan supaya
+                        tiap mood punya gaya sendiri.</li>
+                    <li class="rounded-2xl bg-(--app-soft) px-4 py-3">🎨 Coba template dan warna di Personal Colors
+                        untuk tampilan yang paling nyaman di mata.</li>
+                </ul>
+            </div>
+
         </div>
 
         <div class="grid content-start gap-4">
@@ -252,7 +293,9 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('employee.profile.theme.update') }}" class="mt-5 grid gap-5">
+        <form method="POST" action="{{ route('employee.profile.theme.update') }}" class="mt-5 grid gap-5"
+            data-confirm="Warna tampilan baru ini akan disimpan dan dipakai di akun kamu."
+            data-confirm-title="Simpan warna?" data-confirm-button="Ya, simpan">
             @csrf
             @method('PATCH')
 

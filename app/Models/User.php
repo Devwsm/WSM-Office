@@ -136,17 +136,17 @@ class User extends Authenticatable
 
     /**
      * Warna tampilan pribadi (padanan V22_THEME_DEFAULT di prototype).
-     * Key = nama field di form Profile, value = warna bawaan WSM (palet "Candy Bento",
-     * 2026-12-18; sama dengan variabel di blok App Mode v3 app.css).
+     * Key = nama field di form Profile, value = warna dasar WSM (palet "Klasik WSM":
+     * krem + hitam; sama dengan variabel `.app-mode` di app.css).
      */
     public const THEME_DEFAULTS = [
-        'background' => '#f0ddf8',
-        'text' => '#172b4d',
-        'primary' => '#172b4d',
-        'success' => '#c0f5bc',
-        'attention' => '#f2f79f',
-        'danger' => '#b93648',
-        'leave' => '#c0f5bc',
+        'background' => '#f2efe7',
+        'text' => '#101010',
+        'primary' => '#101010',
+        'success' => '#27c84d',
+        'attention' => '#deb92e',
+        'danger' => '#f16c61',
+        'leave' => '#b4ef4b',
     ];
 
     /**
@@ -161,18 +161,10 @@ class User extends Authenticatable
         'espresso' => ['label' => 'Espresso Dark', 'note' => 'Gelap, cokelat hangat', 'dark' => true],
     ];
 
-    /** Warna bawaan tiap template (key `candy` = THEME_DEFAULTS). */
+    /** Warna bawaan tiap template (`candy` dan `klasik` = palet dasar THEME_DEFAULTS). */
     public const THEME_PRESETS = [
         'candy' => self::THEME_DEFAULTS,
-        'klasik' => [
-            'background' => '#f2efe7',
-            'text' => '#101010',
-            'primary' => '#101010',
-            'success' => '#27c84d',
-            'attention' => '#deb92e',
-            'danger' => '#f16c61',
-            'leave' => '#b4ef4b',
-        ],
+        'klasik' => self::THEME_DEFAULTS,
         // Template gelap (2026-12-19). `text` = `primary` karena di tema gelap warna utama
         // (garis, tombol, judul) adalah warna terang yang sama dengan teks.
         'midnight' => [
