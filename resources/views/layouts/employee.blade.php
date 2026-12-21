@@ -32,7 +32,7 @@
 </head>
 
 <body
-    class="app-mode tpl-{{ auth()->user()?->appTemplate() ?? 'candy' }}{{ auth()->user()?->isDarkTemplate() ? ' tpl-dark' : '' }} bg-cream text-ink antialiased"
+    class="app-mode tpl-{{ auth()->user()?->appTemplate() ?? \App\Models\User::DEFAULT_TEMPLATE }}{{ auth()->user()?->isDarkTemplate() ? ' tpl-dark' : '' }} bg-cream text-ink antialiased"
     @if (auth()->user()?->hasCustomTheme()) style="{{ auth()->user()->themeStyle() }}" @endif>
     @include('partials.flash-data')
 

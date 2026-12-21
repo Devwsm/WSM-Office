@@ -165,7 +165,7 @@ class ProfileController extends Controller
         $me = Auth::user();
 
         $data = $request->validated();
-        $template = $data['template'] ?? 'candy';
+        $template = $data['template'] ?? User::DEFAULT_TEMPLATE;
         unset($data['template']);
 
         $me->update(['theme_colors' => ['template' => $template] + array_map('strtolower', $data)]);
@@ -178,11 +178,10 @@ class ProfileController extends Controller
         /** @var User $me */
         $me = Auth::user();
 
-        // Reset mengembalikan warna ke bawaan template yang sedang dipakai (template tidak ikut berubah).
-        $template = $me->appTemplate();
-        $me->update(['theme_colors' => $template === 'candy' ? null : ['template' => $template]]);
+        // Reset selalu kembali ke bawaan: template Klasik WSM beserta warnanya.
+        $me->update(['theme_colors' => null]);
 
-        return back()->with('status', 'Warna tampilan dikembalikan ke bawaan.');
+        return back()->with('status', 'Tampilan dikembalikan ke template Klasik WSM.');
     }
 
     public function updatePassword(UpdatePasswordRequest $request)

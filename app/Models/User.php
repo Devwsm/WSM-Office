@@ -150,13 +150,15 @@ class User extends Authenticatable
     ];
 
     /**
-     * Template tampilan App Mode (2026-12-18). `candy` = Candy Bento (template
-     * Office Manager, dari demo; bawaan semua karyawan), `klasik` = palet lama
-     * WSM (krem + hitam). Disimpan di theme_colors['template'].
+     * Template tampilan App Mode. `klasik` = palet WSM (krem + hitam), bawaan semua
+     * karyawan sejak 2026-12-21; `candy` = Candy Bento (template Office Manager).
+     * Disimpan di theme_colors['template'].
      */
+    public const DEFAULT_TEMPLATE = 'klasik';
+
     public const TEMPLATES = [
+        'klasik' => ['label' => 'Klasik WSM', 'note' => 'Bawaan WSM', 'dark' => false],
         'candy' => ['label' => 'Candy Bento', 'note' => 'Template Office Manager', 'dark' => false],
-        'klasik' => ['label' => 'Klasik WSM', 'note' => 'Template lama', 'dark' => false],
         'midnight' => ['label' => 'Midnight Bento', 'note' => 'Gelap, biru malam', 'dark' => true],
         'espresso' => ['label' => 'Espresso Dark', 'note' => 'Gelap, cokelat hangat', 'dark' => true],
     ];
@@ -187,12 +189,12 @@ class User extends Authenticatable
         ],
     ];
 
-    /** Template yang dipilih user (candy kalau belum memilih / nilainya tidak dikenal). */
+    /** Template yang dipilih user (Klasik WSM kalau belum memilih / nilainya tidak dikenal). */
     public function appTemplate(): string
     {
         $saved = is_array($this->theme_colors) ? ($this->theme_colors['template'] ?? null) : null;
 
-        return is_string($saved) && isset(self::TEMPLATES[$saved]) ? $saved : 'candy';
+        return is_string($saved) && isset(self::TEMPLATES[$saved]) ? $saved : self::DEFAULT_TEMPLATE;
     }
 
     /** True kalau template yang dipilih bertema gelap (body dapat class `tpl-dark`). */

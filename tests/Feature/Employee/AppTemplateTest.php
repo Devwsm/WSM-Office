@@ -10,7 +10,7 @@ use Tests\Concerns\CreatesWsmFixtures;
 use Tests\TestCase;
 
 /**
- * Template tampilan App Mode (Candy Bento = bawaan, Klasik WSM = lama),
+ * Template tampilan App Mode (Klasik WSM = bawaan, Candy Bento = pilihan),
  * login selalu ke App Mode, dan kalender mini cuti di Home.
  */
 class AppTemplateTest extends TestCase
@@ -31,14 +31,14 @@ class AppTemplateTest extends TestCase
         return User::factory()->create(['role' => 'karyawan', 'join_date' => '2025-01-06'] + $attrs);
     }
 
-    public function test_default_template_is_candy_bento_without_inline_colors(): void
+    public function test_default_template_is_klasik_wsm_without_inline_colors(): void
     {
         $user = $this->user();
 
         $html = $this->actingAs($user)->get(route('employee.home'))->assertOk()->getContent();
 
-        $this->assertSame('candy', $user->appTemplate());
-        $this->assertStringContainsString('app-mode tpl-candy', $html);
+        $this->assertSame('klasik', $user->appTemplate());
+        $this->assertStringContainsString('app-mode tpl-klasik', $html);
         $this->assertStringNotContainsString('--color-cream:', $html);
     }
 
@@ -66,15 +66,27 @@ class AppTemplateTest extends TestCase
         $this->assertNull($user->fresh()->theme_colors);
     }
 
-    public function test_reset_returns_colors_to_the_template_defaults_but_keeps_the_template(): void
+    public function test_reset_always_returns_to_the_klasik_wsm_template(): void
     {
-        $user = $this->user(['theme_colors' => ['template' => 'klasik', 'background' => '#112233']]);
+        $user = $this->user(['theme_colors' => ['template' => 'midnight', 'background' => '#112233']]);
 
         $this->actingAs($user)->delete(route('employee.profile.theme.reset'))->assertRedirect();
 
         $fresh = $user->fresh();
         $this->assertSame('klasik', $fresh->appTemplate());
         $this->assertSame(User::THEME_PRESETS['klasik'], $fresh->themeColors());
+        $this->assertNull($fresh->theme_colors);
+    }
+
+    public function test_popups_are_teleported_to_body_so_they_cover_the_whole_screen(): void
+    {
+        $user = $this->user();
+
+        foreach (['employee.home', 'employee.profile.index'] as $route) {
+            $html = $this->actingAs($user)->get(route($route))->assertOk()->getContent();
+
+            $this->assertMatchesRegularExpression('/<template x-teleport="body">\s*<div x-show=/', $html);
+        }
     }
 
     public function test_every_role_lands_on_app_mode_home_after_login(): void

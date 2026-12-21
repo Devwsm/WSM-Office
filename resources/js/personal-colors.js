@@ -43,7 +43,7 @@ export function onInkColor(hex) {
 
 Alpine.data("personalColors", (config = {}) => ({
     colors: config.colors || {},
-    template: config.template || "candy",
+    template: config.template || "klasik",
     presets: config.presets || {},
     templates: config.templates || {},
 

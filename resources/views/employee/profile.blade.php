@@ -276,7 +276,7 @@
 
     {{-- Personal Colors. Teks hex & swatch saling sinkron; halaman ini ikut berubah
         langsung (pratinjau), tapi baru tersimpan setelah "Simpan Warna".
-        "Reset" menghapus warna tersimpan dan mengembalikan bawaan WSM. --}}
+        "Reset" menghapus pilihan tersimpan dan kembali ke template Klasik WSM. --}}
     <div class="app-card" x-data="personalColors({
         colors: @js($colorsInit),
         template: @js($user->appTemplate()),
@@ -375,7 +375,7 @@
             </div>
         </form>
         <form id="theme-reset-form" method="POST" action="{{ route('employee.profile.theme.reset') }}" class="hidden"
-            data-confirm="Warna tampilan kamu dikembalikan ke bawaan WSM." data-confirm-title="Reset warna?"
+            data-confirm="Tampilan kamu dikembalikan ke template Klasik WSM." data-confirm-title="Reset warna?"
             data-confirm-button="Ya, reset">
             @csrf
             @method('DELETE')

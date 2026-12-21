@@ -228,93 +228,97 @@
         </div>
 
         {{-- Popup agenda harian: info, ditambah form status & catatan untuk task milik sendiri. --}}
-        <div x-show="popup" x-cloak role="dialog" aria-modal="true" aria-label="Agenda harian"
-            class="app-sheet-backdrop fixed inset-0 z-50" x-transition.opacity.duration.200ms>
-            <div @click.outside="closePopup()" class="app-sheet is-md">
-                <span class="app-sheet-grip" aria-hidden="true"></span>
-                <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-black uppercase tracking-[0.14em] text-muted">Agenda Harian</p>
-                        <h3 class="app-sheet-title" x-text="popup ? popup.label : ''"></h3>
+        {{-- Dipindah ke <body> supaya overlay menutupi layar penuh, bukan hanya grid kalender. --}}
+        <template x-teleport="body">
+            <div x-show="popup" x-cloak role="dialog" aria-modal="true" aria-label="Agenda harian"
+                class="app-sheet-backdrop fixed inset-0 z-50" x-transition.opacity.duration.200ms>
+                <div @click.outside="closePopup()" class="app-sheet is-md">
+                    <span class="app-sheet-grip" aria-hidden="true"></span>
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-black uppercase tracking-[0.14em] text-muted">Agenda Harian</p>
+                            <h3 class="app-sheet-title" x-text="popup ? popup.label : ''"></h3>
+                        </div>
+                        <button type="button" @click="closePopup()" aria-label="Tutup" class="app-iconbtn">×</button>
                     </div>
-                    <button type="button" @click="closePopup()" aria-label="Tutup" class="app-iconbtn">×</button>
-                </div>
-                <template x-if="popup && popup.rhythm">
-                    <p class="mt-3 rounded-xl bg-(--app-soft) px-3 py-2 text-[12px] font-bold">
-                        <span x-text="popup.rhythm.focus"></span>
-                        <span class="text-muted"> · <span x-text="popup.rhythm.mode"></span> · <span
-                                x-text="popup.rhythm.hours"></span></span>
-                    </p>
-                </template>
-                <div class="mt-3 grid gap-2">
-                    {{-- Cuti tim hari itu: popup info, lengkap dengan alasannya (hanya cuti tahunan/izin pribadi yang disetujui). --}}
-                    <template x-for="(lv, li) in (popup ? popup.leaves : [])" :key="'cuti' + li">
-                        <div class="rounded-2xl border border-dashed px-3 py-2.5 text-ink"
-                            :style="'background:' + lv.type_bg + ';border-color:' + lv.type_line">
-                            <span class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-[12px]" aria-hidden="true">🌴</span>
-                                <strong class="text-[12px] font-black" x-text="lv.name"></strong>
-                                <span x-show="lv.mine"
-                                    class="rounded-full bg-ink px-1.5 py-0.5 text-[9px] font-extrabold text-white">Kamu</span>
-                                {{-- Badge jenis cuti: hijau = Cuti Tahunan, ungu = Izin Pribadi. --}}
-                                <span class="rounded-full px-2 py-0.5 text-[9px] font-extrabold text-white"
-                                    :style="'background:' + lv.type_fg" x-text="lv.type"></span>
-                            </span>
-                            <span class="mt-0.5 block text-[10px] font-bold opacity-80" x-text="lv.range"></span>
-                            <span class="mt-1.5 block rounded-xl bg-white/70 px-2.5 py-1.5 text-[11px] leading-snug"
-                                x-show="lv.reason">
-                                <span class="block text-[9px] font-extrabold uppercase text-muted">Alasan</span>
-                                <span x-text="lv.reason"></span>
-                            </span>
-                        </div>
+                    <template x-if="popup && popup.rhythm">
+                        <p class="mt-3 rounded-xl bg-(--app-soft) px-3 py-2 text-[12px] font-bold">
+                            <span x-text="popup.rhythm.focus"></span>
+                            <span class="text-muted"> · <span x-text="popup.rhythm.mode"></span> · <span
+                                    x-text="popup.rhythm.hours"></span></span>
+                        </p>
                     </template>
-                    <template x-if="popup && popup.items.length === 0 && popup.leaves.length === 0">
-                        <p class="rounded-xl bg-paper px-3 py-4 text-center text-[12px] text-muted">Tidak ada item di
-                            tanggal ini.</p>
-                    </template>
-                    <template x-for="(it, i) in (popup ? popup.items : [])" :key="i">
-                        <div class="rounded-2xl border-l-4 border-black/20 px-3 py-2.5"
-                            :style="`background:${it.color};color:${it.text};${it.done ? 'opacity:.65' : ''}`">
-                            <span class="block text-[12px] font-black leading-snug" x-text="it.title"></span>
-                            <span class="mt-0.5 block text-[10px] font-bold opacity-80"
-                                x-text="[it.project, it.section].filter(Boolean).join(' · ')"></span>
-                            <span class="mt-0.5 block text-[10px] font-bold opacity-80"
-                                x-text="[it.pic ? 'PIC: ' + it.pic : null, it.progress, it.priority, it.focus].filter(Boolean).join(' · ')"></span>
-                            {{-- Hanya muncul untuk PIC task ini (server hanya mengirim alamat simpan ke PIC). --}}
-                            <template x-if="it.mine">
-                                <div class="mt-2.5 grid gap-2 rounded-xl bg-paper p-2.5 text-ink">
-                                    <form method="POST" :action="it.progress_url">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="return_to" :value="returnTo()">
-                                        <label
-                                            class="mb-1 block text-[9px] font-extrabold uppercase text-muted">Status</label>
-                                        <select name="progress" class="input-wsm py-1.5! text-xs"
-                                            onchange="this.form.submit()">
-                                            <template x-for="opt in statuses" :key="opt">
-                                                <option :value="opt" :selected="opt === it.progress"
-                                                    x-text="opt"></option>
-                                            </template>
-                                        </select>
-                                    </form>
-                                    <form method="POST" :action="it.note_url" class="grid gap-1.5">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="return_to" :value="returnTo()">
-                                        <label class="block text-[9px] font-extrabold uppercase text-muted">Catatan</label>
-                                        <textarea name="notes" rows="2" maxlength="2000" :value="it.notes ?? ''"
-                                            placeholder="Tulis perkembangan atau kendala singkat..." class="input-wsm text-xs"></textarea>
-                                        <button type="submit"
-                                            class="btn-wsm-black justify-self-end py-1.5! px-3.5! text-xs!">Simpan
-                                            Catatan</button>
-                                    </form>
-                                </div>
-                            </template>
-                        </div>
-                    </template>
+                    <div class="mt-3 grid gap-2">
+                        {{-- Cuti tim hari itu: popup info, lengkap dengan alasannya (hanya cuti tahunan/izin pribadi yang disetujui). --}}
+                        <template x-for="(lv, li) in (popup ? popup.leaves : [])" :key="'cuti' + li">
+                            <div class="rounded-2xl border border-dashed px-3 py-2.5 text-ink"
+                                :style="'background:' + lv.type_bg + ';border-color:' + lv.type_line">
+                                <span class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[12px]" aria-hidden="true">🌴</span>
+                                    <strong class="text-[12px] font-black" x-text="lv.name"></strong>
+                                    <span x-show="lv.mine"
+                                        class="rounded-full bg-ink px-1.5 py-0.5 text-[9px] font-extrabold text-white">Kamu</span>
+                                    {{-- Badge jenis cuti: hijau = Cuti Tahunan, ungu = Izin Pribadi. --}}
+                                    <span class="rounded-full px-2 py-0.5 text-[9px] font-extrabold text-white"
+                                        :style="'background:' + lv.type_fg" x-text="lv.type"></span>
+                                </span>
+                                <span class="mt-0.5 block text-[10px] font-bold opacity-80" x-text="lv.range"></span>
+                                <span class="mt-1.5 block rounded-xl bg-white/70 px-2.5 py-1.5 text-[11px] leading-snug"
+                                    x-show="lv.reason">
+                                    <span class="block text-[9px] font-extrabold uppercase text-muted">Alasan</span>
+                                    <span x-text="lv.reason"></span>
+                                </span>
+                            </div>
+                        </template>
+                        <template x-if="popup && popup.items.length === 0 && popup.leaves.length === 0">
+                            <p class="rounded-xl bg-paper px-3 py-4 text-center text-[12px] text-muted">Tidak ada item di
+                                tanggal ini.</p>
+                        </template>
+                        <template x-for="(it, i) in (popup ? popup.items : [])" :key="i">
+                            <div class="rounded-2xl border-l-4 border-black/20 px-3 py-2.5"
+                                :style="`background:${it.color};color:${it.text};${it.done ? 'opacity:.65' : ''}`">
+                                <span class="block text-[12px] font-black leading-snug" x-text="it.title"></span>
+                                <span class="mt-0.5 block text-[10px] font-bold opacity-80"
+                                    x-text="[it.project, it.section].filter(Boolean).join(' · ')"></span>
+                                <span class="mt-0.5 block text-[10px] font-bold opacity-80"
+                                    x-text="[it.pic ? 'PIC: ' + it.pic : null, it.progress, it.priority, it.focus].filter(Boolean).join(' · ')"></span>
+                                {{-- Hanya muncul untuk PIC task ini (server hanya mengirim alamat simpan ke PIC). --}}
+                                <template x-if="it.mine">
+                                    <div class="mt-2.5 grid gap-2 rounded-xl bg-paper p-2.5 text-ink">
+                                        <form method="POST" :action="it.progress_url">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="return_to" :value="returnTo()">
+                                            <label
+                                                class="mb-1 block text-[9px] font-extrabold uppercase text-muted">Status</label>
+                                            <select name="progress" class="input-wsm py-1.5! text-xs"
+                                                onchange="this.form.submit()">
+                                                <template x-for="opt in statuses" :key="opt">
+                                                    <option :value="opt" :selected="opt === it.progress"
+                                                        x-text="opt"></option>
+                                                </template>
+                                            </select>
+                                        </form>
+                                        <form method="POST" :action="it.note_url" class="grid gap-1.5">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="return_to" :value="returnTo()">
+                                            <label
+                                                class="block text-[9px] font-extrabold uppercase text-muted">Catatan</label>
+                                            <textarea name="notes" rows="2" maxlength="2000" :value="it.notes ?? ''"
+                                                placeholder="Tulis perkembangan atau kendala singkat..." class="input-wsm text-xs"></textarea>
+                                            <button type="submit"
+                                                class="btn-wsm-black justify-self-end py-1.5! px-3.5! text-xs!">Simpan
+                                                Catatan</button>
+                                        </form>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
                 </div>
             </div>
-        </div>
+        </template>
     </div>
 
     {{-- Legend warna project --}}
