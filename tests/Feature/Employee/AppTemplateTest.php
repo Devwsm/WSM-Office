@@ -150,6 +150,15 @@ class AppTemplateTest extends TestCase
         $this->assertStringNotContainsString('tpl-dark', $html);
     }
 
+    public function test_candy_bento_has_its_own_palette_matching_the_stylesheet(): void
+    {
+        $candy = User::THEME_PRESETS['candy'];
+        $this->assertNotSame(User::THEME_PRESETS['klasik'], $candy);
+
+        $css = file_get_contents(resource_path('css/app.css'));
+        $this->assertMatchesRegularExpression('/\.app-mode\.tpl-candy \{[^}]*' . $candy['background'] . '/', $css);
+    }
+
     public function test_every_template_preset_has_all_seven_colors_and_dark_ones_use_light_text(): void
     {
         foreach (array_keys(User::TEMPLATES) as $template) {

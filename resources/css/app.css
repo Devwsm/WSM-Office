@@ -2429,9 +2429,21 @@ html.wsm-scroll-locked .app-mode .app-flower {
     animation-play-state: paused;
 }
 
-/* --- Template "Klasik WSM" (template lama): palet krem + hitam, font Inter.
-   Template "Candy Bento" (bawaan) memakai variabel di `.app-mode`. Dipilih
-   per user di Profile -> Personal Colors; Personal Colors tetap menimpa. --- */
+/* --- Template "Candy Bento": lilac + navy. Sama dengan User::THEME_PRESETS['candy']. --- */
+.app-mode.tpl-candy {
+    --color-cream: #f0ddf8;
+    --color-ink: #172b4d;
+    --color-muted: #59677b;
+    --color-line: #dfe3ee;
+    --color-brand-green: #c0f5bc;
+    --color-brand-yellow: #f2f79f;
+    --color-brand-lime: #c0f5bc;
+    --color-brand-red: #b93648;
+    color: #172b4d;
+}
+
+/* --- Template "Klasik WSM" (bawaan): palet krem + hitam, font Inter.
+   Dipilih per user di Profile -> Personal Colors; Personal Colors tetap menimpa. --- */
 .app-mode.tpl-klasik {
     --color-cream: #f2efe7;
     --color-ink: #101010;

@@ -163,9 +163,18 @@ class User extends Authenticatable
         'espresso' => ['label' => 'Espresso Dark', 'note' => 'Gelap, cokelat hangat', 'dark' => true],
     ];
 
-    /** Warna bawaan tiap template (`candy` dan `klasik` = palet dasar THEME_DEFAULTS). */
+    /** Warna bawaan tiap template (`klasik` = palet dasar THEME_DEFAULTS). */
     public const THEME_PRESETS = [
-        'candy' => self::THEME_DEFAULTS,
+        // Palet asli Candy Bento; harus sama dengan `.app-mode.tpl-candy` di app.css.
+        'candy' => [
+            'background' => '#f0ddf8',
+            'text' => '#172b4d',
+            'primary' => '#172b4d',
+            'success' => '#c0f5bc',
+            'attention' => '#f2f79f',
+            'danger' => '#b93648',
+            'leave' => '#c0f5bc',
+        ],
         'klasik' => self::THEME_DEFAULTS,
         // Template gelap (2026-12-19). `text` = `primary` karena di tema gelap warna utama
         // (garis, tombol, judul) adalah warna terang yang sama dengan teks.
