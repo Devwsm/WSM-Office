@@ -67,33 +67,103 @@
     @endif
 
     <div class="grid min-w-0 gap-4 lg:grid-cols-3 lg:items-start">
-        {{-- Identitas: selalu terlihat --}}
-        <section class="app-card min-w-0" aria-label="Kartu member {{ $user->name }}" x-data="{ tooBig: false }">
-            <div class="flex items-center gap-4">
-                <div class="relative flex-none">
-                    <x-avatar :user="$user" class="h-20 w-20 rounded-3xl bg-brand-yellow! text-2xl text-ink!" />
-                    <form method="POST" action="{{ route('employee.profile.avatar.update') }}"
-                        enctype="multipart/form-data">
-                        @csrf
-                        <label
-                            class="absolute -bottom-1.5 -right-1.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 border-paper bg-brand-yellow text-ink shadow transition hover:scale-110"
-                            title="{{ $user->hasAvatar() ? 'Ganti foto' : 'Tambah foto' }}">
-                            <x-icon name="camera" class="h-4 w-4" />
-                            <span class="sr-only">{{ $user->hasAvatar() ? 'Ganti Foto' : 'Tambah Foto' }}</span>
-                            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="hidden"
-                                @change="
+        {{-- Identitas: access card dua sisi + ringkasan kerja --}}
+        <section class="mx-auto grid w-full min-w-0 max-w-sm gap-4" aria-label="Kartu member {{ $user->name }}"
+            x-data="{ tooBig: false, flipped: false }">
+            <div class="perspective-distant">
+                <div class="grid transform-3d transition-transform duration-700 motion-reduce:transition-none"
+                    :class="flipped && 'rotate-y-180'">
+
+                    {{-- Depan: data karyawan --}}
+                    <div class="col-start-1 row-start-1 flex min-w-0 flex-col items-center rounded-3xl bg-ink p-4 text-center shadow-xl backface-hidden"
+                        style="color: var(--color-on-ink, var(--color-paper))" :inert="flipped">
+                        <span class="h-2 w-16 rounded-full bg-paper" aria-hidden="true"></span>
+                        <div class="mt-4 flex w-full items-center justify-between gap-2">
+                            <span class="rounded-xl bg-brand-yellow px-2 py-1 text-xs font-black text-ink">WSM</span>
+                            <span class="text-xs font-bold uppercase tracking-widest opacity-60">Access Card</span>
+                        </div>
+                        <div class="mt-5">
+                            <div class="relative flex-none">
+                                <x-avatar :user="$user"
+                                    class="h-28 w-28 rounded-3xl bg-brand-yellow! text-2xl text-ink!" />
+                                <form method="POST" action="{{ route('employee.profile.avatar.update') }}"
+                                    enctype="multipart/form-data">
+                                    @csrf
+                                    <label
+                                        class="absolute -bottom-1.5 -right-1.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 border-ink bg-brand-yellow text-ink shadow transition hover:scale-110"
+                                        title="{{ $user->hasAvatar() ? 'Ganti foto' : 'Tambah foto' }}">
+                                        <x-icon name="camera" class="h-4 w-4" />
+                                        <span class="sr-only">{{ $user->hasAvatar() ? 'Ganti Foto' : 'Tambah Foto' }}</span>
+                                        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"
+                                            class="hidden"
+                                            @change="
                                     tooBig = $el.files[0] && $el.files[0].size > 2097152;
                                     if ($el.files[0] && !tooBig) { $el.form.submit(); }
                                 ">
-                        </label>
-                    </form>
-                </div>
-                <div class="min-w-0">
-                    <h2 class="truncate text-xl font-black leading-tight">{{ $user->name }}</h2>
-                    <p class="truncate text-xs text-muted">{{ $user->job_title ?: $user->roleLabel() }}</p>
-                    <span class="app-pill is-mint mt-2 capitalize">{{ $user->roleLabel() }}</span>
+                                    </label>
+                                </form>
+                            </div>
+                        </div>
+                        <h2 class="mt-4 w-full text-2xl font-black leading-tight wrap-anywhere">{{ $user->name }}</h2>
+                        <p class="text-sm opacity-60">{{ $user->job_title ?: $user->roleLabel() }}</p>
+                        <span class="app-pill is-mint mt-2 capitalize">{{ $user->roleLabel() }}</span>
+
+                        <dl class="mt-5 grid w-full grid-cols-2 gap-3 rounded-2xl bg-paper p-4 text-left text-ink">
+                            @foreach (array_filter(['Divisi' => $user->division, 'Atasan' => $user->manager?->name, 'ID Karyawan' => $memberId]) as $label => $value)
+                                <div class="min-w-0">
+                                    <dt class="text-xs text-muted">{{ $label }}</dt>
+                                    <dd class="text-sm font-black wrap-anywhere">{{ $value }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                        @if ($user->join_date)
+                            <p class="mt-3 text-xs font-bold opacity-60">
+                                {{ 'Bergabung ' . $user->join_date->translatedFormat('M Y') }}</p>
+                        @endif
+                        <div class="mt-auto flex w-full gap-1 pt-4" aria-hidden="true">
+                            <span class="h-1.5 flex-1 rounded-full bg-brand-green"></span>
+                            <span class="h-1.5 flex-1 rounded-full bg-brand-yellow"></span>
+                            <span class="h-1.5 flex-1 rounded-full bg-brand-red"></span>
+                        </div>
+                    </div>
+
+                    {{-- Belakang: identitas WSM, sama untuk semua karyawan --}}
+                    <div class="relative col-start-1 row-start-1 min-w-0 rotate-y-180 overflow-hidden rounded-3xl bg-ink shadow-xl backface-hidden"
+                        style="color: var(--color-on-ink, var(--color-paper))" :inert="!flipped">
+                        {{-- Komposisi abstrak: piringan hitam, matahari, dan gelombang suara --}}
+                        <svg class="absolute inset-0 h-full w-full" viewBox="0 0 320 460"
+                            preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+                            <circle cx="250" cy="120" r="150" class="fill-brand-yellow" />
+                            <g class="stroke-ink" stroke-width="1.5" opacity=".35">
+                                @foreach ([132, 114, 96, 78, 60] as $r)
+                                    <circle cx="250" cy="120" r="{{ $r }}" />
+                                @endforeach
+                            </g>
+                            <circle cx="250" cy="120" r="38" class="fill-brand-red" />
+                            <circle cx="250" cy="120" r="8" class="fill-paper" />
+                            <path d="M0 150a105 105 0 0 1 105 105H0z" class="fill-brand-green" />
+                            <path d="M105 255a70 70 0 0 0 140 0z" class="fill-brand-lime" />
+                            <g class="stroke-paper" stroke-width="2" stroke-linecap="round">
+                                <path d="M-10 318C40 270 70 360 120 318s80-48 120 0 60 20 90-14" />
+                                <path d="M-10 332C40 290 75 372 125 332s75-40 115 0 60 24 90-6" opacity=".5" />
+                                <path d="M-10 346C40 312 80 384 130 346s70-30 110 0 60 28 90 2" opacity=".25" />
+                            </g>
+                            <path d="M38 44v28M24 58h28M28 48l20 20M48 48 28 68" class="stroke-brand-lime" stroke-width="4"
+                                stroke-linecap="round" />
+                        </svg>
+                        <div class="relative flex h-full flex-col justify-end p-6">
+                            <p class="text-7xl font-black leading-none tracking-tighter">WSM</p>
+                            <div class="mt-3 flex items-center gap-3">
+                                <span class="h-1 w-10 flex-none rounded-full bg-brand-yellow"></span>
+                                <p class="text-xs font-black uppercase tracking-widest">Whisnu Santika Musik</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+
+            <button type="button" class="app-btn is-block" @click="flipped = !flipped" :aria-pressed="flipped">Balik
+                kartu</button>
             @if ($user->hasAvatar())
                 <button type="submit" form="avatar-remove-form" class="mt-3 text-xs font-bold text-brand-red">Hapus
                     Foto</button>
@@ -114,40 +184,37 @@
                 </form>
             @endif
 
-            <div class="mt-4 grid grid-cols-2 gap-2">
-                <div class="rounded-2xl bg-brand-lime/30 p-3">
-                    <p class="text-2xl font-black">{{ $user->remainingAnnualLeaveDays() }} <span class="text-xs">hari</span>
-                    </p>
-                    <p class="text-xs text-muted">Sisa Cuti Tahunan</p>
-                </div>
-                <div class="rounded-2xl bg-brand-yellow/30 p-3">
-                    <p class="text-2xl font-black">{{ $anniversary ? $anniversary['days'] : '-' }} <span
-                            class="text-xs">hari</span></p>
-                    <p class="text-xs text-muted">
-                        {{ $anniversary ? 'Menuju tahun ke-' . $anniversary['years'] : 'Anniversary' }}</p>
-                </div>
-            </div>
-            @if ($anniversary)
-                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/10" role="progressbar"
-                    aria-label="Menuju anniversary" aria-valuenow="{{ $yearPct }}" aria-valuemin="0"
-                    aria-valuemax="100">
-                    <div class="h-full rounded-full bg-brand-green" style="width: {{ $yearPct }}%"></div>
-                </div>
-            @endif
 
-            <dl class="mt-4 divide-y divide-ink/10 text-sm">
-                @foreach ($facts as $label => $value)
-                    <div class="flex justify-between gap-3 py-2">
-                        <dt class="flex-none text-muted">{{ $label }}</dt>
-                        <dd class="min-w-0 text-right font-bold wrap-anywhere">{{ $value }}</dd>
+            <div class="app-card">
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="rounded-2xl bg-brand-lime/30 p-3">
+                        <p class="text-2xl font-black">{{ $user->remainingAnnualLeaveDays() }} <span
+                                class="text-xs">hari</span></p>
+                        <p class="text-xs text-muted">Sisa Cuti Tahunan</p>
                     </div>
-                @endforeach
-            </dl>
-            <div class="mt-2 flex justify-between gap-3 text-xs text-muted">
-                <span>{{ $memberId }}</span>
-                @if ($user->join_date)
-                    <span>Bergabung {{ $user->join_date->translatedFormat('M Y') }}</span>
+                    <div class="rounded-2xl bg-brand-yellow/30 p-3">
+                        <p class="text-2xl font-black">{{ $anniversary ? $anniversary['days'] : '-' }} <span
+                                class="text-xs">hari</span></p>
+                        <p class="text-xs text-muted">
+                            {{ $anniversary ? 'Menuju tahun ke-' . $anniversary['years'] : 'Anniversary' }}</p>
+                    </div>
+                </div>
+                @if ($anniversary)
+                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/10" role="progressbar"
+                        aria-label="Menuju anniversary" aria-valuenow="{{ $yearPct }}" aria-valuemin="0"
+                        aria-valuemax="100">
+                        <div class="h-full rounded-full bg-brand-green" style="width: {{ $yearPct }}%"></div>
+                    </div>
                 @endif
+
+                <dl class="mt-3 divide-y divide-ink/10 text-sm">
+                    @foreach (array_diff_key($facts, ['Divisi' => 1, 'Atasan' => 1]) as $label => $value)
+                        <div class="flex justify-between gap-3 py-2">
+                            <dt class="flex-none text-muted">{{ $label }}</dt>
+                            <dd class="min-w-0 text-right font-bold wrap-anywhere">{{ $value }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
             </div>
         </section>
 
