@@ -18,17 +18,29 @@
     $anyCustom = $user->hasMascot();
 @endphp
 <div class="app-card app-mood-card">
-    <div class="flex items-start gap-3">
-        <span class="grid h-10 w-10 flex-none place-items-center rounded-2xl bg-brand-lime">
-            <x-icon name="camera" class="h-5 w-5" />
-        </span>
-        <div class="min-w-0 flex-1">
+    <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
             <p class="app-card-title text-base!">Maskot Attendance</p>
             <p class="mt-0.5 text-[12.5px] leading-relaxed text-muted">Maskot di kartu absen Home berganti pose sesuai
                 jam
-                kerja (WIB). Ganti gambar tiap pose dengan gambarmu sendiri, atau biarkan memakai bawaan WSM.</p>
+                kerja (WIB). Ganti tiap pose dengan gambarmu, atau pakai bawaan WSM.</p>
         </div>
+        <span
+            class="app-pill flex-none">{{ collect(\App\Models\User::MASCOT_MOODS)->keys()->filter(fn($k) => $user->hasMascot($k))->count() }}/{{ count(\App\Models\User::MASCOT_MOODS) }}
+            kustom</span>
     </div>
+
+    {{-- Rundown: urutan pose sepanjang hari, yang sedang tampil disorot. --}}
+    <ol class="app-rundown" aria-label="Urutan pose hari ini">
+        @foreach (\App\Models\User::MASCOT_MOODS as $key => $mood)
+            <li class="{{ $key === $nowMood ? 'is-now' : '' }}"
+                @if ($key === $nowMood) aria-current="true" @endif>
+                <i></i>
+                <strong>{{ $mood['label'] }}</strong>
+                <span>{{ $mood['time'] }}</span>
+            </li>
+        @endforeach
+    </ol>
 
     <div class="app-mood-grid mt-4">
         @foreach (\App\Models\User::MASCOT_MOODS as $key => $mood)

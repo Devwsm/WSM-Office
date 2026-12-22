@@ -41,6 +41,10 @@
             ],
         ];
         $memberId = 'WSM-' . str_pad((string) $user->id, 4, '0', STR_PAD_LEFT);
+        $serviceLabel = $user->serviceDurationLabel();
+        $anniversary = $user->nextWorkAnniversaryOccurrence();
+        $yearPct = $anniversary ? max(0, min(100, (int) round(((365 - $anniversary['days']) / 365) * 100))) : 0;
+        $leaveUsed = max(0, (int) $user->annual_leave_entitlement - $user->remainingAnnualLeaveDays());
         $passwordHasErrors = $errors->has('current_password') || $errors->has('password');
     @endphp
 
@@ -52,91 +56,141 @@
     <div class="app-split is-even">
         <div class="grid content-start gap-4">
             {{-- Kartu member. Latar = warna "Primary" user (bg-ink), jadi ikut tema pribadi. --}}
-            <div x-data="{ tooBig: false }">
-                <section class="app-member" aria-label="Kartu member {{ $user->name }}">
-                    <span class="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-white/10"></span>
-                    <span
-                        class="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border-16 border-white/10"></span>
-
-                    <div class="relative flex items-center justify-between gap-3">
-                        <div class="flex min-w-0 items-center gap-2.5">
-                            <span
-                                class="grid h-9 w-9 flex-none place-items-center rounded-xl bg-brand-yellow text-[9px] font-black text-ink">WSM</span>
-                            <span
-                                class="truncate text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">Whisnu
-                                Santika Musik</span>
-                        </div>
+            <div x-data="{ tooBig: false, back: false }">
+                <div class="app-idcard" :class="back && 'is-back'">
+                    <section class="app-member" aria-label="Kartu member {{ $user->name }}" :inert="back">
                         <span
-                            class="flex-none rounded-full border border-white/25 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-white/80">Employee</span>
-                    </div>
+                            class="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-white/10"></span>
+                        <span
+                            class="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border-16 border-white/10"></span>
 
-                    <div class="relative mt-6 flex items-center gap-4">
-                        <div class="relative flex-none">
-                            <x-avatar :user="$user"
-                                class="h-20 w-20 rounded-3xl bg-brand-yellow! text-2xl text-ink! ring-2 ring-white/40" />
-                            <form method="POST" action="{{ route('employee.profile.avatar.update') }}"
-                                enctype="multipart/form-data">
-                                @csrf
-                                <label
-                                    class="absolute -bottom-1.5 -right-1.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 border-ink bg-brand-yellow text-ink shadow transition hover:scale-110"
-                                    title="{{ $user->hasAvatar() ? 'Ganti foto' : 'Tambah foto' }}">
-                                    <x-icon name="camera" class="h-4 w-4" />
-                                    <span class="sr-only">{{ $user->hasAvatar() ? 'Ganti Foto' : 'Tambah Foto' }}</span>
-                                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"
-                                        class="hidden"
-                                        @change="
+                        <div class="relative flex items-center justify-between gap-3">
+                            <div class="flex min-w-0 items-center gap-2.5">
+                                <span
+                                    class="grid h-9 w-9 flex-none place-items-center rounded-xl bg-brand-yellow text-[9px] font-black text-ink">WSM</span>
+                                <span
+                                    class="truncate text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">Whisnu
+                                    Santika Musik</span>
+                            </div>
+                            <span
+                                class="flex-none rounded-full border border-white/25 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-white/80">Employee</span>
+                        </div>
+
+                        <div class="relative mt-6 flex items-center gap-4">
+                            <div class="relative flex-none">
+                                <x-avatar :user="$user"
+                                    class="h-20 w-20 rounded-3xl bg-brand-yellow! text-2xl text-ink! ring-2 ring-white/40" />
+                                <form method="POST" action="{{ route('employee.profile.avatar.update') }}"
+                                    enctype="multipart/form-data">
+                                    @csrf
+                                    <label
+                                        class="absolute -bottom-1.5 -right-1.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 border-ink bg-brand-yellow text-ink shadow transition hover:scale-110"
+                                        title="{{ $user->hasAvatar() ? 'Ganti foto' : 'Tambah foto' }}">
+                                        <x-icon name="camera" class="h-4 w-4" />
+                                        <span class="sr-only">{{ $user->hasAvatar() ? 'Ganti Foto' : 'Tambah Foto' }}</span>
+                                        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"
+                                            class="hidden"
+                                            @change="
                                     tooBig = $el.files[0] && $el.files[0].size > 2097152;
                                     if ($el.files[0] && !tooBig) { $el.form.submit(); }
                                 ">
-                                </label>
-                            </form>
+                                    </label>
+                                </form>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="truncate text-xl font-black leading-tight">{{ $user->name }}</h3>
+                                <p class="mt-0.5 truncate text-xs font-semibold text-white/70">
+                                    {{ $user->job_title ?: $user->roleLabel() }}</p>
+                                <span
+                                    class="mt-2 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-extrabold capitalize">{{ $user->roleLabel() }}</span>
+                            </div>
                         </div>
-                        <div class="min-w-0">
-                            <h3 class="truncate text-xl font-black leading-tight">{{ $user->name }}</h3>
-                            <p class="mt-0.5 truncate text-xs font-semibold text-white/70">
-                                {{ $user->job_title ?: $user->roleLabel() }}</p>
+
+                        <dl class="relative mt-6 grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-2xl bg-white/10 p-4">
+                            @if ($user->division)
+                                <div class="min-w-0">
+                                    <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Divisi
+                                    </dt>
+                                    <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->division }}</dd>
+                                </div>
+                            @endif
+                            @if ($user->manager)
+                                <div class="min-w-0">
+                                    <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Atasan
+                                    </dt>
+                                    <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->manager->name }}</dd>
+                                </div>
+                            @endif
+                            @if ($user->job_title)
+                                <div class="min-w-0">
+                                    <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Jabatan
+                                    </dt>
+                                    <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->job_title }}</dd>
+                                </div>
+                            @endif
+                            <div class="min-w-0">
+                                <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">
+                                    {{ 'Sisa Cuti Tahunan' }}</dt>
+                                <dd class="mt-0.5 text-[13px] font-bold">{{ $user->remainingAnnualLeaveDays() }} hari</dd>
+                            </div>
+                            <div class="col-span-2 min-w-0">
+                                <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Email</dt>
+                                <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->email }}</dd>
+                            </div>
+                        </dl>
+
+                        <div
+                            class="relative mt-4 flex items-center justify-between gap-3 text-[10px] font-bold text-white/60">
+                            <span class="font-mono tracking-widest">{{ $memberId }}</span>
+                            @if ($user->join_date)
+                                <span>Bergabung {{ $user->join_date->translatedFormat('M Y') }}</span>
+                            @endif
+                        </div>
+                    </section>
+
+                    <section class="app-member app-member-back" aria-label="Sisi belakang kartu member"
+                        :inert="!back" inert>
+                        <span
+                            class="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-white/10"></span>
+                        <span
+                            class="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full border-16 border-white/10"></span>
+
+                        <div class="relative flex items-center justify-between gap-3">
+                            <div class="flex min-w-0 items-center gap-2.5">
+                                <span
+                                    class="grid h-9 w-9 flex-none place-items-center rounded-xl bg-brand-yellow text-[9px] font-black text-ink">WSM</span>
+                                <span
+                                    class="truncate text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">Whisnu
+                                    Santika Musik</span>
+                            </div>
                             <span
-                                class="mt-2 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-extrabold capitalize">{{ $user->roleLabel() }}</span>
+                                class="flex-none rounded-full border border-white/25 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-white/80">Employee</span>
                         </div>
-                    </div>
+                        <p class="relative mt-5 text-xl font-black leading-tight wrap-anywhere">{{ $user->name }}</p>
+                        <dl class="relative mt-4 grid grid-cols-2 gap-2.5">
+                            @foreach (array_filter([
+            'Tim kerja' => $user->workTeam() !== 'other' ? $user->workTeamLabel() : null,
+            'Ulang tahun' => $user->birth_date?->translatedFormat('d F'),
+            'Tanggal masuk' => $user->join_date?->translatedFormat('d M Y'),
+            'Lama bekerja' => $serviceLabel,
+            'Jatah cuti setahun' => $user->annual_leave_entitlement !== null ? $user->annual_leave_entitlement . ' hari' : null,
+            'Nomor member' => $memberId,
+        ]) as $label => $value)
+                                <div class="min-w-0 rounded-2xl bg-white/10 px-3.5 py-3">
+                                    <dt class="text-[11px] font-semibold opacity-60">{{ $label }}</dt>
+                                    <dd class="mt-0.5 text-[13px] font-extrabold wrap-anywhere">{{ $value }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                        <p class="relative mt-4 text-[10px] font-bold opacity-60">Kartu digital milik Whisnu Santika Musik.
+                        </p>
+                    </section>
+                </div>
 
-                    <dl class="relative mt-6 grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-2xl bg-white/10 p-4">
-                        @if ($user->division)
-                            <div class="min-w-0">
-                                <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Divisi</dt>
-                                <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->division }}</dd>
-                            </div>
-                        @endif
-                        @if ($user->manager)
-                            <div class="min-w-0">
-                                <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Atasan</dt>
-                                <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->manager->name }}</dd>
-                            </div>
-                        @endif
-                        @if ($user->job_title)
-                            <div class="min-w-0">
-                                <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Jabatan</dt>
-                                <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->job_title }}</dd>
-                            </div>
-                        @endif
-                        <div class="min-w-0">
-                            <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Sisa Cuti Tahunan
-                            </dt>
-                            <dd class="mt-0.5 text-[13px] font-bold">{{ $user->remainingAnnualLeaveDays() }} hari</dd>
-                        </div>
-                        <div class="col-span-2 min-w-0">
-                            <dt class="text-[9px] font-extrabold uppercase tracking-widest text-white/50">Email</dt>
-                            <dd class="mt-0.5 truncate text-[13px] font-bold">{{ $user->email }}</dd>
-                        </div>
-                    </dl>
+                <button type="button" class="app-btn is-block mt-3" @click="back = !back" :aria-pressed="back.toString()">
+                    <span x-text="back ? 'Lihat sisi depan' : 'Balik kartu'">Balik kartu</span>
+                </button>
 
-                    <div class="relative mt-4 flex items-center justify-between gap-3 text-[10px] font-bold text-white/60">
-                        <span class="font-mono tracking-widest">{{ $memberId }}</span>
-                        @if ($user->join_date)
-                            <span>Bergabung {{ $user->join_date->translatedFormat('M Y') }}</span>
-                        @endif
-                    </div>
-                </section>
 
                 <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
                     <p class="text-[12px] text-muted">Ketuk ikon kamera untuk ganti foto. JPG, PNG, atau WebP, maksimal 2
@@ -179,15 +233,39 @@
         server baru saja menolak isian (error harus tetap kelihatan) atau
         password masih sementara. --}}
             <div class="app-card" x-data="{ open: {{ $passwordHasErrors || $user->must_change_password ? 'true' : 'false' }} }" @keydown.escape.window="open = false">
-                <div class="flex items-center justify-between gap-3">
+                <div class="app-vault-head">
+                    <span class="app-vault-ring {{ $user->must_change_password ? 'is-warn' : '' }}">
+                        <x-icon name="lock" class="h-6 w-6" />
+                    </span>
                     <div class="min-w-0">
                         <p class="app-card-title text-base!">Security</p>
-                        <p class="mt-0.5 text-xs text-muted">Minimal 8 karakter. Kamu tetap login setelah ganti password.
+                        <p class="mt-0.5 text-xs text-muted">
+                            {{ $user->must_change_password ? 'Password masih sementara, ganti sekarang.' : 'Akunmu terkunci dengan password pribadi.' }}
                         </p>
                     </div>
-                    <button type="button" @click="open = true" class="btn-wsm-black flex-none px-4! py-2.5! text-xs!">Ganti
-                        Password</button>
                 </div>
+
+                <dl class="app-vault-list">
+                    <div>
+                        <dt>Email login</dt>
+                        <dd>{{ $user->email }}</dd>
+                    </div>
+                    <div>
+                        <dt>Login terakhir</dt>
+                        <dd>{{ $user->last_login_at?->translatedFormat('d M Y, H:i') ?? 'Belum tercatat' }}</dd>
+                    </div>
+                    <div>
+                        <dt>Level akun</dt>
+                        <dd>{{ $user->roleLabel() }}</dd>
+                    </div>
+                </dl>
+
+                <div class="app-vault-pass">
+                    <span aria-hidden="true">••••••••</span>
+                    <button type="button" @click="open = true"
+                        class="btn-wsm-black flex-none px-4! py-2.5! text-xs!">Ganti Password</button>
+                </div>
+                <p class="mt-2 text-[11px] text-muted">Minimal 8 karakter. Kamu tetap login setelah ganti password.</p>
 
                 <x-sheet show="open" sheet-id="password-modal-title" eyebrow="Security" title="Ganti Password"
                     sub="Minimal 8 karakter dan harus berbeda dari password saat ini." size="sm">
@@ -197,16 +275,16 @@
                         @method('PATCH')
                         <div>
                             <label class="field-label-wsm mb-1.5">Password Saat Ini</label>
-                            <input type="password" name="current_password" x-ref="current" autocomplete="current-password"
-                                class="input-wsm" required>
+                            <input type="password" name="current_password" x-ref="current"
+                                autocomplete="current-password" class="input-wsm" required>
                             @error('current_password')
                                 <p class="mt-1 text-[12px] font-extrabold text-brand-red">{{ $message }}</p>
                             @enderror
                         </div>
                         <div>
                             <label class="field-label-wsm mb-1.5">Password Baru</label>
-                            <input type="password" name="password" autocomplete="new-password" class="input-wsm" required
-                                minlength="8">
+                            <input type="password" name="password" autocomplete="new-password" class="input-wsm"
+                                required minlength="8">
                             @error('password')
                                 <p class="mt-1 text-[12px] font-extrabold text-brand-red">{{ $message }}</p>
                             @enderror
@@ -224,38 +302,48 @@
                 </x-sheet>
             </div>
 
-            {{-- Pengisi ruang kosong di bawah Security pada layar lebar: ringkasan masa kerja + tips akun.
-                Disembunyikan di HP supaya halaman tidak makin panjang. --}}
-            @php
-                $serviceLabel = $user->serviceDurationLabel();
-                $anniversary = $user->nextWorkAnniversaryOccurrence();
-            @endphp
-            <div class="app-card hidden lg:block">
+            {{-- Perjalanan kerja bergaya tiket konser: badan tiket + sobekan hitung mundur. --}}
+            <div class="app-card">
                 <p class="app-card-title text-base!">Perjalanan di WSM</p>
-                <p class="mt-0.5 text-xs text-muted">Ringkasan singkat akun kamu.</p>
+                <p class="mt-0.5 text-xs text-muted">Tiket menuju anniversary kamu berikutnya.</p>
 
-                @if ($serviceLabel || $anniversary)
-                    <div class="mt-4 grid grid-cols-2 gap-3">
-                        @if ($serviceLabel)
-                            <div class="rounded-2xl bg-(--app-soft) p-4">
-                                <p class="text-xs font-extrabold uppercase tracking-widest text-muted">Lama bekerja</p>
-                                <p class="mt-1 text-sm font-extrabold">{{ $serviceLabel }}</p>
-                            </div>
-                        @endif
+                <div class="app-ticket mt-4">
+                    <div class="app-ticket-main">
+                        <p class="text-[11px] font-bold opacity-70">Whisnu Santika Music presents</p>
+                        <p class="mt-1 text-2xl font-black leading-tight tracking-tight">
+                            {{ $anniversary ? 'Tahun ke-' . $anniversary['years'] : 'Perjalananmu' }}
+                        </p>
+                        <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5">
+                            @foreach ([
+            'Lama bekerja' => $serviceLabel ?? 'Belum diisi',
+            'Tanggal masuk' => $user->join_date?->translatedFormat('d M Y') ?? 'Belum diisi',
+            'Ulang tahun' => $user->birth_date?->translatedFormat('d F') ?? 'Belum diisi',
+            'Cuti terpakai' => $leaveUsed . ' hari',
+        ] as $label => $value)
+                                <div class="min-w-0">
+                                    <dt class="text-[11px] opacity-65">{{ $label }}</dt>
+                                    <dd class="text-[13px] font-extrabold wrap-anywhere">{{ $value }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </div>
+                    <div class="app-ticket-stub">
                         @if ($anniversary)
-                            <div class="rounded-2xl bg-(--app-soft) p-4">
-                                <p class="text-xs font-extrabold uppercase tracking-widest text-muted">Anniversary</p>
-                                <p class="mt-1 text-sm font-extrabold">
-                                    {{ $anniversary['days'] === 0 ? 'Hari ini!' : $anniversary['days'] . ' hari lagi' }}
-                                </p>
-                                <p class="mt-0.5 text-xs text-muted">Tahun ke-{{ $anniversary['years'] }} ·
-                                    {{ $anniversary['date']->translatedFormat('d M Y') }}</p>
+                            <strong>{{ $anniversary['days'] === 0 ? '🎉' : $anniversary['days'] }}</strong>
+                            <span>{{ $anniversary['days'] === 0 ? 'Hari ini!' : 'hari lagi' }}</span>
+                            <div class="app-ticket-bar" role="progressbar" aria-label="Menuju anniversary"
+                                aria-valuenow="{{ $yearPct }}" aria-valuemin="0" aria-valuemax="100">
+                                <i style="width: {{ $yearPct }}%"></i>
                             </div>
+                            <span>{{ $anniversary['date']->translatedFormat('d M Y') }}</span>
+                        @else
+                            <strong>?</strong>
+                            <span>Tanggal masuk belum diisi</span>
                         @endif
                     </div>
-                @endif
+                </div>
 
-                <ul class="mt-4 grid gap-2 text-xs text-muted">
+                <ul class="mt-4 hidden gap-2 text-xs text-muted lg:grid">
                     <li class="rounded-2xl bg-(--app-soft) px-4 py-3">🔒 Ganti password secara berkala dan jangan
                         dibagikan ke siapa pun.</li>
                     <li class="rounded-2xl bg-(--app-soft) px-4 py-3">🐻 Atur maskot absensi di sebelah kanan supaya

@@ -5,6 +5,7 @@
 import Alpine from "alpinejs";
 import "./alerts";
 import "./attendance";
+import "./date-fields";
 import "./entry-popups";
 import "./mini-calendar";
 import "./org-chart";
