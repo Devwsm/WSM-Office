@@ -21,28 +21,15 @@
     <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
             <p class="app-card-title text-base!">Maskot Attendance</p>
-            <p class="mt-0.5 text-[12.5px] leading-relaxed text-muted">Maskot di kartu absen Home berganti pose sesuai
-                jam
-                kerja (WIB). Ganti tiap pose dengan gambarmu, atau pakai bawaan WSM.</p>
+            <p class="mt-0.5 text-[12.5px] leading-relaxed text-muted">Maskot di kartu absen Home berganti otomatis
+                sesuai jam (WIB).</p>
         </div>
         <span
             class="app-pill flex-none">{{ collect(\App\Models\User::MASCOT_MOODS)->keys()->filter(fn($k) => $user->hasMascot($k))->count() }}/{{ count(\App\Models\User::MASCOT_MOODS) }}
             kustom</span>
     </div>
 
-    {{-- Rundown: urutan pose sepanjang hari, yang sedang tampil disorot. --}}
-    <ol class="app-rundown" aria-label="Urutan pose hari ini">
-        @foreach (\App\Models\User::MASCOT_MOODS as $key => $mood)
-            <li class="{{ $key === $nowMood ? 'is-now' : '' }}"
-                @if ($key === $nowMood) aria-current="true" @endif>
-                <i></i>
-                <strong>{{ $mood['label'] }}</strong>
-                <span>{{ $mood['time'] }}</span>
-            </li>
-        @endforeach
-    </ol>
-
-    <div class="app-mood-grid mt-4">
+    <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         @foreach (\App\Models\User::MASCOT_MOODS as $key => $mood)
             @php
                 $custom = $user->hasMascot($key);
@@ -108,26 +95,17 @@
             @endif
         @endforeach
 
-        {{-- Kartu keenam: panduan gambar + tombol kembalikan semua --}}
-        <aside class="app-mood-tile is-info">
-            <div class="flex items-center gap-2 text-[13px] font-extrabold">
-                <x-icon name="star" class="h-4 w-4" /> Tips gambar
-            </div>
-            <ul class="app-mood-tips">
-                <li>PNG atau WebP transparan paling cocok.</li>
-                <li>JPG, PNG, atau WebP, maksimal 2 MB, minimal 80×80 piksel.</li>
-                <li>Pose berganti otomatis sesuai jam WIB; yang belum diganti memakai bawaan WSM.</li>
-            </ul>
-            @if ($anyCustom)
-                <form method="POST" action="{{ route('employee.profile.mascot.reset') }}" class="mt-auto"
-                    data-confirm="Semua gambar maskot buatanmu dihapus dan kembali ke maskot bawaan WSM."
-                    data-confirm-title="Kembalikan semua ke bawaan?" data-confirm-button="Ya, kembalikan semua">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="app-btn is-sm is-block">Kembalikan semua ke bawaan</button>
-                </form>
-            @endif
-        </aside>
     </div>
 
+    <p class="mt-3 text-xs text-muted">JPG, PNG, atau WebP (transparan paling cocok), maksimal 2 MB, minimal 80×80
+        piksel.</p>
+    @if ($anyCustom)
+        <form method="POST" action="{{ route('employee.profile.mascot.reset') }}" class="mt-3"
+            data-confirm="Semua gambar maskot buatanmu dihapus dan kembali ke maskot bawaan WSM."
+            data-confirm-title="Kembalikan semua ke bawaan?" data-confirm-button="Ya, kembalikan semua">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="app-btn is-sm w-full sm:w-auto">Kembalikan semua ke bawaan</button>
+        </form>
+    @endif
 </div>
