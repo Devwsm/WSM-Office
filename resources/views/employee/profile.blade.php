@@ -74,56 +74,101 @@
                 <div class="grid transform-3d transition-transform duration-700 motion-reduce:transition-none"
                     :class="flipped && 'rotate-y-180'">
 
-                    {{-- Depan: data karyawan --}}
-                    <div class="col-start-1 row-start-1 flex min-w-0 flex-col items-center rounded-3xl bg-ink p-4 text-center shadow-xl backface-hidden"
-                        style="color: var(--color-on-ink, var(--color-paper))" :inert="flipped">
-                        <span class="h-2 w-16 rounded-full bg-paper" aria-hidden="true"></span>
-                        <div class="mt-4 flex w-full items-center justify-between gap-2">
-                            <span class="rounded-xl bg-brand-yellow px-2 py-1 text-xs font-black text-ink">WSM</span>
-                            <span class="text-xs font-bold uppercase tracking-widest opacity-60">Access Card</span>
+                    {{-- Depan: artist pass, senada dengan seni di sisi belakang --}}
+                    <div class="relative col-start-1 row-start-1 flex min-w-0 flex-col overflow-hidden rounded-3xl border border-ink bg-paper text-ink shadow-xl backface-hidden"
+                        :inert="flipped">
+                        <div class="relative h-36 flex-none overflow-hidden bg-ink">
+                            <svg class="absolute inset-0 h-full w-full" viewBox="0 0 320 144"
+                                preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+                                <circle cx="286" cy="26" r="92" class="fill-brand-yellow" />
+                                <g class="stroke-ink" stroke-width="1.5" opacity=".35">
+                                    <circle cx="286" cy="26" r="74" />
+                                    <circle cx="286" cy="26" r="58" />
+                                    <circle cx="286" cy="26" r="42" />
+                                </g>
+                                <circle cx="286" cy="26" r="24" class="fill-brand-red" />
+                                <path d="M0 62a82 82 0 0 1 82 82H0z" class="fill-brand-green" />
+                                <path d="M82 144a38 38 0 0 1 76 0z" class="fill-brand-lime" />
+                                <path d="M-10 108C30 70 62 132 104 100s70-40 108-4 74 26 120-20" class="stroke-paper"
+                                    stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                            <span class="absolute left-1/2 top-3 h-2 w-16 -translate-x-1/2 rounded-full bg-paper"
+                                aria-hidden="true"></span>
+                            <p class="absolute left-4 top-8 text-3xl font-black leading-none tracking-tighter"
+                                style="color: var(--color-on-ink, var(--color-paper))">WSM</p>
                         </div>
-                        <div class="mt-5">
-                            <div class="relative flex-none">
-                                <x-avatar :user="$user"
-                                    class="h-28 w-28 rounded-3xl bg-brand-yellow! text-2xl text-ink!" />
-                                <form method="POST" action="{{ route('employee.profile.avatar.update') }}"
-                                    enctype="multipart/form-data">
-                                    @csrf
-                                    <label
-                                        class="absolute -bottom-1.5 -right-1.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 border-ink bg-brand-yellow text-ink shadow transition hover:scale-110"
-                                        title="{{ $user->hasAvatar() ? 'Ganti foto' : 'Tambah foto' }}">
-                                        <x-icon name="camera" class="h-4 w-4" />
-                                        <span class="sr-only">{{ $user->hasAvatar() ? 'Ganti Foto' : 'Tambah Foto' }}</span>
-                                        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"
-                                            class="hidden"
-                                            @change="
+
+                        <div class="relative -mt-14 flex justify-center">
+                            <div class="relative">
+                                <span class="absolute -inset-2 -rotate-6 rounded-3xl bg-brand-lime"
+                                    aria-hidden="true"></span>
+                                <span class="absolute -inset-2 rotate-3 rounded-3xl border-2 border-ink"
+                                    aria-hidden="true"></span>
+                                <div class="relative flex-none">
+                                    <x-avatar :user="$user"
+                                        class="h-28 w-28 rounded-3xl bg-brand-yellow! text-2xl text-ink!" />
+                                    <form method="POST" action="{{ route('employee.profile.avatar.update') }}"
+                                        enctype="multipart/form-data">
+                                        @csrf
+                                        <label
+                                            class="absolute -bottom-1.5 -right-1.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 border-paper bg-brand-yellow text-ink shadow transition hover:scale-110"
+                                            title="{{ $user->hasAvatar() ? 'Ganti foto' : 'Tambah foto' }}">
+                                            <x-icon name="camera" class="h-4 w-4" />
+                                            <span
+                                                class="sr-only">{{ $user->hasAvatar() ? 'Ganti Foto' : 'Tambah Foto' }}</span>
+                                            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"
+                                                class="hidden"
+                                                @change="
                                     tooBig = $el.files[0] && $el.files[0].size > 2097152;
                                     if ($el.files[0] && !tooBig) { $el.form.submit(); }
                                 ">
-                                    </label>
-                                </form>
+                                        </label>
+                                    </form>
+                                </div>
                             </div>
                         </div>
-                        <h2 class="mt-4 w-full text-2xl font-black leading-tight wrap-anywhere">{{ $user->name }}</h2>
-                        <p class="text-sm opacity-60">{{ $user->job_title ?: $user->roleLabel() }}</p>
-                        <span class="app-pill is-mint mt-2 capitalize">{{ $user->roleLabel() }}</span>
 
-                        <dl class="mt-5 grid w-full grid-cols-2 gap-3 rounded-2xl bg-paper p-4 text-left text-ink">
-                            @foreach (array_filter(['Divisi' => $user->division, 'Atasan' => $user->manager?->name, 'ID Karyawan' => $memberId]) as $label => $value)
+                        <div class="px-5 pt-5 text-center">
+                            <h2 class="text-3xl font-black uppercase leading-none tracking-tighter wrap-anywhere">
+                                {{ $user->name }}</h2>
+                            <p
+                                class="mt-2 inline-block -rotate-2 rounded-lg bg-brand-yellow px-3 py-1 text-xs font-black uppercase tracking-widest text-ink">
+                                {{ $user->job_title ?: $user->roleLabel() }}</p>
+                        </div>
+
+                        <dl class="mt-4 grid grid-cols-2 gap-3 px-5">
+                            @foreach (array_filter(['Divisi' => $user->division, 'Atasan' => $user->manager?->name]) as $label => $value)
                                 <div class="min-w-0">
-                                    <dt class="text-xs text-muted">{{ $label }}</dt>
+                                    <dt class="text-xs font-bold uppercase tracking-widest text-muted">{{ $label }}
+                                    </dt>
                                     <dd class="text-sm font-black wrap-anywhere">{{ $value }}</dd>
                                 </div>
                             @endforeach
                         </dl>
-                        @if ($user->join_date)
-                            <p class="mt-3 text-xs font-bold opacity-60">
-                                {{ 'Bergabung ' . $user->join_date->translatedFormat('M Y') }}</p>
-                        @endif
-                        <div class="mt-auto flex w-full gap-1 pt-4" aria-hidden="true">
-                            <span class="h-1.5 flex-1 rounded-full bg-brand-green"></span>
-                            <span class="h-1.5 flex-1 rounded-full bg-brand-yellow"></span>
-                            <span class="h-1.5 flex-1 rounded-full bg-brand-red"></span>
+
+                        {{-- Sobekan tiket --}}
+                        <div class="relative mt-auto pt-4" aria-hidden="true">
+                            <div class="border-t-2 border-dashed border-ink/20"></div>
+                            <span
+                                class="absolute -left-3 bottom-0 h-6 w-6 translate-y-3 rounded-full border border-ink bg-cream"></span>
+                            <span
+                                class="absolute -right-3 bottom-0 h-6 w-6 translate-y-3 rounded-full border border-ink bg-cream"></span>
+                        </div>
+
+                        <div class="flex items-end justify-between gap-3 px-5 pb-4 pt-4">
+                            <div class="min-w-0">
+                                <p class="text-lg font-black leading-tight">{{ $memberId }}</p>
+                                @if ($user->join_date)
+                                    <p class="text-xs font-bold text-muted">
+                                        {{ 'Bergabung ' . $user->join_date->translatedFormat('M Y') }}</p>
+                                @endif
+                                <p class="text-xs font-bold text-muted">{{ $user->roleLabel() . ' · Access Card' }}</p>
+                            </div>
+                            <div class="flex h-10 flex-none items-end gap-1" aria-hidden="true">
+                                @foreach (['h-4 bg-brand-green', 'h-7 bg-ink', 'h-10 bg-brand-red', 'h-6 bg-ink', 'h-9 bg-brand-yellow', 'h-5 bg-ink', 'h-8 bg-brand-green'] as $bar)
+                                    <span class="w-1.5 rounded-full {{ $bar }}"></span>
+                                @endforeach
+                            </div>
                         </div>
                     </div>
 
@@ -148,8 +193,8 @@
                                 <path d="M-10 332C40 290 75 372 125 332s75-40 115 0 60 24 90-6" opacity=".5" />
                                 <path d="M-10 346C40 312 80 384 130 346s70-30 110 0 60 28 90 2" opacity=".25" />
                             </g>
-                            <path d="M38 44v28M24 58h28M28 48l20 20M48 48 28 68" class="stroke-brand-lime" stroke-width="4"
-                                stroke-linecap="round" />
+                            <path d="M38 44v28M24 58h28M28 48l20 20M48 48 28 68" class="stroke-brand-lime"
+                                stroke-width="4" stroke-linecap="round" />
                         </svg>
                         <div class="relative flex h-full flex-col justify-end p-6">
                             <p class="text-7xl font-black leading-none tracking-tighter">WSM</p>
